@@ -2,7 +2,7 @@
 
 ## Now
 - Phase 0 (branch `phase-0-setup`, draft PR https://github.com/Sathwik-0/goldtag/pull/1). Steps 1 to 8 done. Stop A approved 2026-12-19. Phase 0 complete.
-- Phase 1 (branch `phase-1-stills`, based on `phase-0-setup` because main is not merged yet). Next: step 1, visual system.
+- Phase 1 (branch `phase-1-stills`, based on `phase-0-setup` because main is not merged yet). Done: stills pipeline. Next: visual system, copy, top bar, menu, footer.
 
 ## Done
 - Phase 0 step 1: smoke test (see Environment below).
@@ -13,6 +13,8 @@
 - Phase 0 step 6: originals backed up to art/stills/originals, art/refs/originals, art/clips/originals. Sparkle marks cleaned on 24 stills plus refs/hero.png (scripts/cleanup/cleanup.py, boxes in scripts/cleanup/marks.json). Clip marks mapped; frames are cleaned when cut (scripts/cleanup/clean_frames.py via npm run frames), the hero loop video is cleaned before its loop crossfade (clean_video.py). Review crops in review/cleanup/.
 - Phase 0 step 7: trims and loops (scripts/trim.sh, all from originals, audio stripped, full clips stream copied). Loops cleaned of marks, then crossfaded: s01_loop 5.50 s, s20_loop 7.50 s. Review frames in review/trims/ (scripts/trim_review.py). 720p softness check in review/softness/.
 - Phase 0 step 8: hero check at 1440 x 900 and 390 x 844 with the real hero copy, review/hero/.
+
+- Phase 1 stills pipeline: scripts/stills.py (npm run stills). Per still: 2560 wide (q78), 1600 wide (q76), 1080 x 1920 portrait at the phone focus point (q74), in public/stills. Hero: poster.webp 1600 (103 KB), poster_1280.webp (70 KB), poster_portrait.webp 720 x 1280 (56 KB); og.jpg 1200 x 630 (140 KB); hero/loop.mp4 793 KB, hero/footer-loop.mp4 952 KB. Stills total 2560 tier 5.6 MB, 1600 tier 2.5 MB. s02_last and s06_last stay at their native 1672.
 
 ## Waiting on Sathwik
 - Nothing open. Stop B questions come at the end of Phase 1.
