@@ -37,7 +37,7 @@ function Terms() {
     <div className="block terms">
       <h2 className="h-section">{terms.headline}</h2>
       <p className="body-copy block__body">{terms.body}</p>
-      <ol className="terms__steps" data-draft="">
+      <ol className="terms__steps">
         {terms.steps.items.map((s, i) => (
           <li key={i}>
             <span className="label terms__n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>

@@ -85,9 +85,8 @@ export const selectedWork = {
 export const terms = {
   headline: "One doubt first. Keep what turns gold.",
   body: "The pilot covers your biggest doubt. If the ads don’t earn their place, you stop there.",
-  // draft: approve at Stop B
+  // approved at Stop B (2026-12-19)
   steps: {
-    draft: true,
     items: [
       "I read your buyers and find the biggest doubt.",
       "I make the ads that answer it. You run them, or I run them as Meta campaigns with your access.",
@@ -185,7 +184,7 @@ export const pages = {
   },
   services: {
     // Shown as proposed until real clients exist (HANDOFF.md, Every other page).
-    // draft: the word PROPOSED and the Monthly lines are derived from HANDOFF notes; approve at Stop B
+    // the word PROPOSED and the Monthly lines: derived from HANDOFF notes, approved at Stop B (2026-12-19)
     proposedLabel: "PROPOSED",
     offers: [
       {
@@ -206,9 +205,8 @@ export const pages = {
     ],
   },
   notFound: {
-    // draft: approve at Stop B
+    // approved at Stop B (2026-12-19)
     headline: "This page wandered off.",
-    draft: true,
   },
 } as const;
 

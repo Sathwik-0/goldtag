@@ -3,7 +3,7 @@ import PageHero from "@/components/PageHero";
 import Footer from "@/components/Footer";
 import { pages, site, topBar } from "@/content/copy";
 
-// Headline is a draft, approved at Stop B.
+// Headline approved at Stop B (2026-12-19).
 export default function NotFound() {
   return (
     <>

@@ -16,7 +16,7 @@ export default function About() {
   return (
     <>
       <main>
-        {/* Opening still: about_terrace (recommended); s14_last is the other option. Asked at Stop B. */}
+        {/* Opening still: about_terrace, approved at Stop B. */}
         <PageHero
           still="about_terrace"
           alt="Two women rest on a marble terrace above a river valley, and a golden retriever lies by the balustrade."

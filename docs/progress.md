@@ -2,7 +2,8 @@
 
 ## Now
 - Phase 0 (branch `phase-0-setup`, draft PR https://github.com/Sathwik-0/goldtag/pull/1). Steps 1 to 8 done. Stop A approved 2026-12-19. Phase 0 complete.
-- Phase 1 (branch `phase-1-stills`, draft PR https://github.com/Sathwik-0/goldtag/pull/2, based on `phase-0-setup` because main is not merged yet). Done: stills pipeline; visual system, copy, top bar, menu, footer, skip link; home still story (first full pass, shots checked at 1440 x 900 and 390 x 844). Done: inner pages, 404, sitemap, robots, metadata; phone pass (mobile-native), impeccable audit (detector clean, contrast and aria fixes), Lighthouse home mobile 97/96/100/100, desktop 100 performance; review/phase1 shots. **At Stop B, waiting on Sathwik** (review/phase1/STOP_B.md).
+- Phase 1 (branch `phase-1-stills`, draft PR https://github.com/Sathwik-0/goldtag/pull/2, based on `phase-0-setup` because main is not merged yet). Done: stills pipeline; visual system, copy, top bar, menu, footer, skip link; home still story (first full pass, shots checked at 1440 x 900 and 390 x 844). Done: inner pages, 404, sitemap, robots, metadata; phone pass (mobile-native), impeccable audit (detector clean, contrast and aria fixes), Lighthouse home mobile 97/96/100/100, desktop 100 performance; review/phase1 shots. Stop B approved 2026-12-19 ("approve at stop b", recommendations taken). Phase 1 complete apart from items that need Sathwik (below).
+- Phase 2 (branch `phase-2-engine`, based on `phase-1-stills`): engine and chapter 1. Starting.
 
 ## Done
 - Phase 1 home story: server rendered scenes (every still and line is real HTML), client engine components/story/Story.tsx (GSAP ScrollTrigger, useGSAP scope, matchMedia for phone and laptop). Live mode only when html has class live (set before paint unless reduced motion). Crossfades between scenes and between first and last stills, copy in after the picture settles and out before the next, running head, The Work counter, questions carousel (scroll, buttons, arrow keys, swipe), form scene with Canis Major SVG (lines draw in on scroll, Sirius brightens on send), footer panel in scene 20. Phone: copy in a soft panel in the lower third, hero option (b), top bar gets a soft ground once the page moves. Form posts to app/api/audit (honeypot, Turnstile when keyed, Formspree or Resend, dev stub without keys, error in production without keys). npm run shoot -- tour shoots one frame per scene.
@@ -18,10 +19,15 @@
 - Phase 1 stills pipeline: scripts/stills.py (npm run stills). Per still: 2560 wide (q78), 1600 wide (q76), 1080 x 1920 portrait at the phone focus point (q74), in public/stills. Hero: poster.webp 1600 (103 KB), poster_1280.webp (70 KB), poster_portrait.webp 720 x 1280 (56 KB); og.jpg 1200 x 630 (140 KB); hero/loop.mp4 793 KB, hero/footer-loop.mp4 952 KB. Stills total 2560 tier 5.6 MB, 1600 tier 2.5 MB. s02_last and s06_last stay at their native 1672.
 
 ## Waiting on Sathwik
-- Stop B (2026-12-19): the questions in review/phase1/STOP_B.md, plus running /review-animations himself (it cannot be started automatically).
+- From Stop B, still open (not blocking Phase 2):
+  - add in Vercel: SITE_EMAIL, NEXT_PUBLIC_TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY, FORMSPREE_FORM_ID (the form shows its error line until then);
+  - exact LinkedIn, X and GitHub links for About;
+  - [TODO] copy: About paragraph, My Toolkit, Beyond Work, purpose lines for Services and About, the three Creative Strategy columns, privacy note, contact link labels;
+  - run /review-animations himself (it cannot be started automatically).
 - Optional, his to do: create the Goldtag cloud environment (HANDOFF Step 4) for later sessions. Until then each session installs cwebp and OpenCV by hand (`apt-get install -y webp`, `pip install pillow opencv-python-headless numpy`).
 
 ## Decisions
+- Stop B (2026-12-19), approved with my recommendations: scene 13 pilot steps as drafted; 404 headline This page wandered off.; form service Formspree; About still about_terrace.png; Services label PROPOSED and Monthly lines as derived; phone top bar ground, questions cream band and phone scroll length kept for now.
 - 2026-12-19, Sathwik: "Approve with your picks" at Stop A. That means: sparkle cleanup approved; clip trims and loop seams approved; phone hero uses option (b) now (headline only in the sky band, the rest of the hero block on a cream panel under the painting), option (a) a tall 9:16 hero later from him; s09_first.png is ignored (first frame of s09.mp4 is used, as HANDOFF says); soft 720p clips s09, s14 and small stills s02_last, s06_last kept for launch (a 1080p s09 would help most); repo size fine; no sample ads, so scene 12 and Work stay hidden.
 - 2026-12-19, Sathwik in chat: "Commit and push after every step ... Never push to main." Stop only at A, B, C, D or a choice that is his.
 
