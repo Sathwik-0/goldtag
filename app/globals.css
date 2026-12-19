@@ -819,3 +819,26 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   /* phones keep the bar's hairline only */
   .hl { display: none !important; }
 }
+
+/* ---------- 404: full bleed dog painting, words on the calm wall ---------- */
+.nope { position: relative; min-height: 100svh; display: flex; align-items: center; overflow: hidden; background: var(--parchment); }
+.nope .pic { position: absolute; inset: 0; }
+.nope__copy {
+  position: relative;
+  width: min(30rem, 40vw);
+  margin-left: var(--gutter);
+  padding-top: var(--bar-h);
+}
+.nope__code { display: flex; align-items: center; gap: 12px; margin: 0 0 1.4rem; }
+.nope__code::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--ink) 34%, transparent); }
+.nope__title { font-size: clamp(2.6rem, 5vw, 4.8rem); }
+.nope__home { margin-top: 2rem; text-transform: none; font-family: var(--font-serif), Georgia, serif; font-size: 18px; letter-spacing: 0; }
+@media (max-width: 899px) {
+  .nope { align-items: flex-end; }
+  .nope__copy {
+    width: auto;
+    margin: 0 12px max(12px, env(safe-area-inset-bottom));
+    padding: 22px 20px 24px;
+    background: color-mix(in srgb, var(--cream) 90%, transparent);
+  }
+}
