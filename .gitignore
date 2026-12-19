@@ -39,3 +39,4 @@ ehthumbs.db
 *.pem
 .pnpm-debug.log*
 /review/shots
+/reference
