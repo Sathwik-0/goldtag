@@ -40,3 +40,4 @@ ehthumbs.db
 .pnpm-debug.log*
 /review/shots
 /reference
+/review/polish*
