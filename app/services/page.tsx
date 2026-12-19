@@ -26,7 +26,7 @@ export default function Services() {
               <li key={o.name} className="plate offer">
                 <p className="label offer__proposed">{pages.services.proposedLabel}</p>
                 <h2 className="h-section mt-3">{o.name}</h2>
-                <p className="label mt-3 text-gold-deep">{o.line}</p>
+                <p className="label mt-3">{o.line}</p>
                 <hr className="rule my-5" />
                 <p className="body-copy">{o.detail}</p>
               </li>

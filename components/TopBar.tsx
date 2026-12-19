@@ -15,7 +15,7 @@ export default function TopBar() {
   return (
     <>
       <header className="topbar" data-tone="light" data-solid={onHome ? undefined : ""} id="topbar">
-        <Link href="/" className="topbar__brand" aria-label="goldtag. home">
+        <Link href="/" className="topbar__brand">
           <Wordmark tone="light" className="topbar__wm" />
         </Link>
         <button

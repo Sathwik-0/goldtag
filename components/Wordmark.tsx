@@ -34,7 +34,7 @@ export function TagGlyph({ className, metal = "gold" }: { className?: string; me
 
 export default function Wordmark({ tone = "light", className = "" }: { tone?: "light" | "dark"; className?: string }) {
   return (
-    <span className={`wordmark wordmark--${tone} ${className}`} aria-label="goldtag.">
+    <span className={`wordmark wordmark--${tone} ${className}`} role="img" aria-label="goldtag.">
       <span aria-hidden="true">g</span>
       <TagGlyph className="wordmark__tag" />
       <span aria-hidden="true">ldtag</span>

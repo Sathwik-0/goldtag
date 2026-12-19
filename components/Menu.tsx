@@ -11,7 +11,7 @@ export default function Menu({ ref, path }: { ref: Ref<HTMLDialogElement>; path:
   const close = (e: React.MouseEvent) => (e.currentTarget.closest("dialog") as HTMLDialogElement | null)?.close();
   return (
     <dialog ref={ref} id="site-menu" className="menu" aria-label="Menu">
-      <Link href="/" className="menu__brand" onClick={close} aria-label="goldtag. home">
+      <Link href="/" className="menu__brand" onClick={close}>
         <Wordmark tone="dark" />
       </Link>
       <button type="button" className="menu__close label" onClick={close} autoFocus>

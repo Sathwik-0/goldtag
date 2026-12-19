@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Pinyon_Script, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import SkipLink from "@/components/SkipLink";
@@ -9,7 +9,6 @@ const serif = Source_Serif_4({
   variable: "--font-serif",
   subsets: ["latin"],
   axes: ["opsz"],
-  style: ["normal", "italic"],
 });
 
 const sans = Geist({ variable: "--font-sans", subsets: ["latin"] });
@@ -30,6 +29,16 @@ export const metadata: Metadata = {
   description: site.longLine,
   openGraph: { images: [{ url: "/og.jpg", width: 1200, height: 630 }], siteName: "Goldtag", type: "website" },
   twitter: { card: "summary_large_image" },
+};
+
+// viewport-fit=cover so the bar and panels can pad themselves clear of the notch (env safe-area insets).
+// The site has one light look; the status bar matches the cream top of the inner pages and menu-less home sky.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+  themeColor: "#f4efe3",
 };
 
 // Runs before first paint: the scroll story only goes live when motion is welcome and data is not scarce.

@@ -35,7 +35,7 @@ async function save(page, name) {
 }
 
 for (const size of sizes) {
-  const page = await browser.newPage({ viewport: { width: size.w, height: size.h } });
+  const page = await browser.newPage({ viewport: { width: size.w, height: size.h }, reducedMotion: process.env.REDUCED ? "reduce" : "no-preference" });
   page.on("console", (m) => { if (m.type() === "error") console.log(`[console ${size.tag}] ${m.text()}`); });
   page.on("pageerror", (e) => console.log(`[pageerror ${size.tag}] ${e.message}`));
   for (const t of targets) {
