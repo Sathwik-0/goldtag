@@ -29,6 +29,9 @@
 | all | | | 392 | 20.1 MB | 51 KB |
 At the original q72 and 12 fps the five scenes were 40 MB (88 KB a frame). Both HANDOFF levers are now used (quality lowered per scene, s04 and s05 at 8 fps). The paintings are dense (leaves, drapery, bark), so 25 KB a frame is not reachable without visible loss: q30 is still 48 to 91 KB on the heavy scenes. Chapter 1 alone takes 20 MB of the 22 MB total for all scrub frames. 768 tier: s02 1.8 MB (the only phone scrub).
 
+## Brief 2: presentation layer (received 2026-12-19)
+Sathwik's brief: a HairlineLayer (hairline grid, section label with ticks, frame and sparkle marks per scene, tag chip, fixed text grid, progress ruler, header backing, Questions connector). To be built after Phase 2 chapter 1 is stable. He sent two screenshots as a method reference only, one of them pear.no; his message overrides the HANDOFF rule against using pear.no as input, for method only (no images, wording, logo or exact layout). Step 1 (comparison table) sent in chat; waiting for his yes and his answers on the open points before step 2.
+
 ## Waiting on Sathwik
 - Frame budget (HANDOFF: lower quality, then 8 fps, then ask): chapter 1 is 20 MB against 22 MB for the whole site. Options for Stop C: (a) raise the frame budget, since frames stream and only about 90 load at once; (b) cut later scenes to stills; (c) halve frame counts again. Recommendation (a). Not blocking the engine work.
 - From Stop B, still open (not blocking Phase 2):
