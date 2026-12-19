@@ -1,7 +1,7 @@
 # Goldtag progress
 
 ## Now
-- Phase 0 (branch `phase-0-setup`, draft PR https://github.com/Sathwik-0/goldtag/pull/1). Steps 1 to 5 done. Next: step 6, sparkle cleanup.
+- Phase 0 (branch `phase-0-setup`, draft PR https://github.com/Sathwik-0/goldtag/pull/1). Steps 1 to 6 done. Next: step 7, clip trims and loops.
 
 ## Done
 - Phase 0 step 1: smoke test (see Environment below).
@@ -9,6 +9,7 @@
 - Phase 0 step 3: this file.
 - Phase 0 step 4: Next.js 16.5.3 skeleton (App Router, TS, Tailwind 4.3.3, no src), gsap 3.15.1 and @gsap/react 2.1.2, playwright package (no browser download), fonts via next/font (Source Serif 4 with opsz axis, Geist, Geist Mono, Pinyon Script), colour variables, folder layout, .vercelignore, cache headers on /films /stills /hero, npm scripts (frames, shoot, check:copy, budget real; stills and scrollclip stubs until Phase 1 and 2). Build, lint, check:copy and shoot pass.
 - Phase 0 step 5: asset inventory (scripts/inventory.py), table and findings in Asset report.
+- Phase 0 step 6: originals backed up to art/stills/originals, art/refs/originals, art/clips/originals. Sparkle marks cleaned on 24 stills plus refs/hero.png (scripts/cleanup/cleanup.py, boxes in scripts/cleanup/marks.json). Clip marks mapped; frames are cleaned when cut (scripts/cleanup/clean_frames.py via npm run frames), the hero loop video is cleaned before its loop crossfade (clean_video.py). Review crops in review/cleanup/.
 
 ## Waiting on Sathwik
 - Nothing yet.
@@ -107,6 +108,14 @@ Inventory from scripts/inventory.py, 2026-12-19.
 - Every clip has an audio track. All trims and frames strip audio.
 - Clips are 24 fps; frames are cut at 12 fps.
 
+
+## Sparkle cleanup notes
+- Method: the star's shape is matched at a fixed spot (120 px in from the bottom right on 2720 wide stills). Fill copies the neighbouring patch whose surrounding ring matches best, with a feathered edge, so grain and halftone dots continue. HANDOFF's Telea inpaint smeared texture in every test, so it is the fallback only.
+- No mark: s02_last.png and s06_last.png (s06_last was remade; confirmed clean).
+- s19_last.png carries a double size star; s19.mp4 ends and s20.mp4 starts with it.
+- s16.png: the star sits on a branch fork; filled with a patch taken along the branch (fixed offset 60, 70).
+- hero.png and s01.png (stills) have only the corner star. The second star "near the trees" exists in s01_loop.mp4 only, at about (1741, 899), on every frame. It is filled with foliage from just to its right.
+- Clips carry the corner star at (1835, 996) in 1080p units. In some clips it shows on every frame, in others only where the clip starts or ends on a marked still, and in s01_loop it fades in and out. Clip frames are filled with one fixed source offset per clip (no jitter), weighted per frame by how strongly the star shows.
 
 ## Known issues
 - None yet.

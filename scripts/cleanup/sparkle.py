@@ -99,3 +99,40 @@ def fill(img, mark, search=None, pad=None):
 def telea(img, mark):
     m = mask_for(img.shape[:2], mark)
     return cv2.inpaint(img, m * 255, 5, cv2.INPAINT_TELEA)
+
+
+def find_offset(img, mark, search=None):
+    """Best source offset (dx, dy) for a mark, or None. Same matching as fill()."""
+    _, how, off = fill(img, mark, search=search)
+    return tuple(off) if how == "patch" else None
+
+
+def apply_offset(img, mark, off, weight=1.0):
+    """Blend the patch at a fixed offset into the mark, scaled by weight (0 to 1)."""
+    if weight <= 0:
+        return img
+    h, w = img.shape[:2]
+    m = mask_for((h, w), mark)
+    feather = cv2.GaussianBlur(cv2.dilate(m, np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 2.5)
+    feather = (np.clip(feather * 1.4, 0, 1) * weight)[..., None]
+    ys, xs = np.nonzero(feather[..., 0] > 0.001)
+    Y0, Y1, X0, X1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    dx, dy = off
+    sy0, sx0 = min(max(Y0 + dy, 0), h - (Y1 - Y0)), min(max(X0 + dx, 0), w - (X1 - X0))
+    src = img[sy0:sy0 + Y1 - Y0, sx0:sx0 + X1 - X0].astype(np.float32)
+    out = img.copy()
+    f = feather[Y0:Y1, X0:X1]
+    out[Y0:Y1, X0:X1] = (img[Y0:Y1, X0:X1].astype(np.float32) * (1 - f) + src * f).round().clip(0, 255).astype(np.uint8)
+    return out
+
+
+def score_at(img, mark, sizes):
+    """Star match score near a fixed centre, best over the given window sizes (image pixels)."""
+    best = 0.0
+    for n in sizes:
+        r = n // 2 + 8
+        x0, y0 = max(mark["cx"] - r, 0), max(mark["cy"] - r, 0)
+        d = detect(img, x0, y0, mark["cx"] + r, mark["cy"] + r, scales=(n / 96,), smooth=2.0 * img.shape[1] / 1920)
+        if d:
+            best = max(best, d["score"])
+    return best

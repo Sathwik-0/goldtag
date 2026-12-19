@@ -1,35 +1,325 @@
 {
   "_note": "Sparkle marks, confirmed by eye on 4x crops (2026-12-19). cx, cy = centre in original pixels; size = 96 px detection window (star about half that). Clips list frame space marks in the clip's own pixels.",
   "stills": {
-    "about_terrace.png": [{"cx": 2600, "cy": 1410, "size": 96}],
-    "s01.png": [{"cx": 2600, "cy": 1410, "size": 96}],
+    "about_terrace.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96
+      }
+    ],
+    "s01.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96
+      }
+    ],
     "s02_last.png": [],
-    "s03_first.png": [{"cx": 2600, "cy": 1410, "size": 96}],
-    "s03_last.png": [{"cx": 2600, "cy": 1410, "size": 96}],
-    "s04_last.png": [{"cx": 2600, "cy": 1410, "size": 96}],
-    "s05_first.png": [{"cx": 2600, "cy": 1410, "size": 96}],
-    "s05_last.png": [{"cx": 2600, "cy": 1410, "size": 96}],
-    "s06_first.png": [{"cx": 2600, "cy": 1410, "size": 96}],
+    "s03_first.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96
+      }
+    ],
+    "s03_last.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96
+      }
+    ],
+    "s04_last.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96
+      }
+    ],
+    "s05_first.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96
+      }
+    ],
+    "s05_last.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96
+      }
+    ],
+    "s06_first.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96
+      }
+    ],
     "s06_last.png": [],
-    "s08.png": [{"cx": 2600, "cy": 1410, "size": 96}],
-    "s09_first.png": [{"cx": 2600, "cy": 1410, "size": 96}],
-    "s09_last.png": [{"cx": 2600, "cy": 1410, "size": 96}],
-    "s10_last.png": [{"cx": 2600, "cy": 1410, "size": 96}],
-    "s11_last.png": [{"cx": 2600, "cy": 1410, "size": 96}],
-    "s13_first.png": [{"cx": 2600, "cy": 1410, "size": 96}],
-    "s13_last.png": [{"cx": 2600, "cy": 1410, "size": 96}],
-    "s14_first.png": [{"cx": 2600, "cy": 1410, "size": 96}],
-    "s14_last.png": [{"cx": 2600, "cy": 1410, "size": 96}],
-    "s15.png": [{"cx": 2600, "cy": 1410, "size": 96}],
-    "s15_last.png": [{"cx": 2600, "cy": 1410, "size": 96}],
-    "s16.png": [{"cx": 2600, "cy": 1410, "size": 96, "method": "telea"}],
-    "s17_last.png": [{"cx": 2600, "cy": 1410, "size": 96}],
-    "s18.png": [{"cx": 2600, "cy": 1410, "size": 96}],
-    "s19_last.png": [{"cx": 2576, "cy": 1400, "size": 192}],
-    "s20_last.png": [{"cx": 2600, "cy": 1410, "size": 96}]
+    "s08.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96
+      }
+    ],
+    "s09_first.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96
+      }
+    ],
+    "s09_last.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96
+      }
+    ],
+    "s10_last.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96
+      }
+    ],
+    "s11_last.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96
+      }
+    ],
+    "s13_first.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96
+      }
+    ],
+    "s13_last.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96
+      }
+    ],
+    "s14_first.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96
+      }
+    ],
+    "s14_last.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96
+      }
+    ],
+    "s15.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96
+      }
+    ],
+    "s15_last.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96
+      }
+    ],
+    "s16.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96,
+        "offset": [
+          60,
+          70
+        ],
+        "why": "star sits on a branch fork; patch taken along the branch"
+      }
+    ],
+    "s17_last.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96
+      }
+    ],
+    "s18.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96
+      }
+    ],
+    "s19_last.png": [
+      {
+        "cx": 2576,
+        "cy": 1400,
+        "size": 192
+      }
+    ],
+    "s20_last.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96
+      }
+    ]
   },
   "refs": {
-    "hero.png": [{"cx": 2600, "cy": 1410, "size": 96}]
+    "hero.png": [
+      {
+        "cx": 2600,
+        "cy": 1410,
+        "size": 96
+      }
+    ]
   },
-  "clips": {}
+  "clips": {
+    "s02": [
+      {
+        "cx": 1835,
+        "cy": 996,
+        "size": 68
+      }
+    ],
+    "s03": [
+      {
+        "cx": 1835,
+        "cy": 996,
+        "size": 68
+      }
+    ],
+    "s04": [
+      {
+        "cx": 1835,
+        "cy": 996,
+        "size": 68
+      }
+    ],
+    "s05": [
+      {
+        "cx": 1835,
+        "cy": 996,
+        "size": 68
+      }
+    ],
+    "s06": [
+      {
+        "cx": 1835,
+        "cy": 996,
+        "size": 68
+      }
+    ],
+    "s09": [
+      {
+        "cx": 1835,
+        "cy": 996,
+        "size": 68
+      }
+    ],
+    "s10": [
+      {
+        "cx": 1835,
+        "cy": 996,
+        "size": 68
+      }
+    ],
+    "s11": [
+      {
+        "cx": 1835,
+        "cy": 996,
+        "size": 68
+      }
+    ],
+    "s13": [
+      {
+        "cx": 1835,
+        "cy": 996,
+        "size": 68
+      }
+    ],
+    "s14": [
+      {
+        "cx": 1835,
+        "cy": 996,
+        "size": 68
+      }
+    ],
+    "s15": [
+      {
+        "cx": 1835,
+        "cy": 996,
+        "size": 68
+      }
+    ],
+    "s17": [
+      {
+        "cx": 1835,
+        "cy": 996,
+        "size": 68
+      }
+    ],
+    "s18": [
+      {
+        "cx": 1835,
+        "cy": 996,
+        "size": 68
+      }
+    ],
+    "s20_loop": [
+      {
+        "cx": 1835,
+        "cy": 996,
+        "size": 68
+      }
+    ],
+    "s19": [
+      {
+        "cx": 1836,
+        "cy": 996,
+        "size": 136,
+        "sizes": [
+          68,
+          136
+        ]
+      }
+    ],
+    "s20": [
+      {
+        "cx": 1836,
+        "cy": 996,
+        "size": 136,
+        "sizes": [
+          68,
+          136
+        ]
+      }
+    ],
+    "s01_loop": [
+      {
+        "cx": 1835,
+        "cy": 996,
+        "size": 68
+      },
+      {
+        "cx": 1741,
+        "cy": 899,
+        "size": 144,
+        "always": true
+      }
+    ]
+  },
+  "_clips_note": "Clip marks in 1920 wide units (1280 wide clips are scaled). s01_loop has a second star by the trees, present in every frame. s19 ends and s20 starts on the double size star of s19_last."
 }

@@ -19,7 +19,9 @@ for group in ("stills", "refs"):
             print(f"{name}: no mark, unchanged")
             continue
         for mk in marks:
-            if mk.get("method") == "telea":
+            if "offset" in mk:
+                img, how, off = sparkle.apply_offset(img, mk, tuple(mk["offset"])), "patch (fixed)", mk["offset"]
+            elif mk.get("method") == "telea":
                 img, how, off = sparkle.telea(img, mk), "telea", None
             else:
                 img, how, off = sparkle.fill(img, mk)
