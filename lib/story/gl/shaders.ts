@@ -1,0 +1,217 @@
+// The one fragment shader of the story canvas (HANDOFF.md, WebGL2 compositor). Written fresh for Goldtag.
+// Two image slots (uA current, uB next), every effect driven by uniforms:
+//   cover and pan (uZoom, uPan, uAspect), dither breakup (uDither, uPixelSize, uLapis), pixel flood
+//   (uFloodOrigin, uFlood), halftone (uDot, uDotSize), noise burn (uBurn, uBurnEdge, uGlow), paper (uPaper),
+//   rainbow fringe (uFringe), grain and drift (uTime, uDrift).
+// uMode picks how A and B meet: 0 A only, 1 crossfade, 2 breakup (edges into lapis pixels), 3 pixel flood,
+// 4 noise burn, 5 paper draw. Screen coordinates run top left to bottom right, like the images.
+
+export const VERT = `#version 300 es
+in vec2 aPos;
+void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
+`;
+
+export const FRAG = `#version 300 es
+precision highp float;
+
+uniform sampler2D uA;
+uniform sampler2D uB;
+uniform vec2 uRes;          // canvas size in device pixels
+uniform vec4 uAspect;       // image sizes: A.w, A.h, B.w, B.h
+uniform vec2 uZoom;         // zoom of A and B (1 = cover)
+uniform vec4 uPan;          // zoom origins in image uv: A.xy, B.xy
+uniform int uMode;
+uniform float uT;           // transition amount for the modes that use it
+uniform float uDither;      // arrival: 1 coarse lapis pixels, 0 sharp
+uniform float uPixelSize;   // largest pixel block, device pixels
+uniform vec3 uLapis;
+uniform vec2 uFloodOrigin;  // screen uv
+uniform float uFlood;
+uniform float uDot;         // halftone strength at the flood's clearing edge
+uniform float uDotSize;     // halftone cell, device pixels
+uniform float uBurn;
+uniform float uBurnEdge;
+uniform vec3 uGlow;
+uniform vec3 uFlash;        // screen uv x, y, strength (the bowl's flash in scene 2)
+uniform float uPaper;
+uniform float uFringe;
+uniform float uTime;
+uniform float uDrift;
+
+out vec4 outColor;
+
+const vec3 CREAM = vec3(0.957, 0.937, 0.890);
+const vec3 INK = vec3(0.30, 0.22, 0.14);
+
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
+}
+
+float fbm(vec2 p) {
+  float s = 0.0, a = 0.5;
+  for (int k = 0; k < 4; k++) { s += a * vnoise(p); p = p * 2.03 + 17.1; a *= 0.5; }
+  return s / 0.9375;
+}
+
+float bayer4(vec2 cell) {
+  ivec2 c = ivec2(mod(cell, 4.0));
+  int i = c.x + c.y * 4;
+  float m[16] = float[16](0., 8., 2., 10., 12., 4., 14., 6., 3., 11., 1., 9., 15., 7., 13., 5.);
+  return (m[i] + 0.5) / 16.0;
+}
+
+float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+
+// cover: the image fills the screen like CSS object-fit cover, zoomed about an origin, drifting slightly
+vec2 cover(vec2 p, vec2 img, float zoom, vec2 org) {
+  float sa = uRes.x / uRes.y, ia = img.x / img.y;
+  vec2 s = sa > ia ? vec2(1.0, ia / sa) : vec2(sa / ia, 1.0);
+  vec2 q = (p - 0.5) * s + 0.5;
+  float z = zoom * (1.0 + 0.012 * uDrift);
+  vec2 drift = uDrift * 0.0035 * vec2(sin(uTime * 0.071), cos(uTime * 0.053));
+  return org + (q - org) / z + drift;
+}
+
+// one image tap, with a thin colour split on bright gold edges
+vec3 tap(sampler2D t, vec2 uv) {
+  vec3 c = texture(t, uv).rgb;
+  if (uFringe > 0.0) {
+    float gold = smoothstep(0.55, 0.85, c.r) * smoothstep(0.08, 0.3, c.r - c.b);
+    if (gold > 0.0) {
+      vec2 d = normalize(uv - 0.5 + 1e-4) * uFringe * gold / uRes.x;
+      c.r = mix(c.r, texture(t, uv + d).r, 0.9);
+      c.b = mix(c.b, texture(t, uv - d).b, 0.9);
+    }
+  }
+  return c;
+}
+
+vec3 imgA(vec2 p) { return tap(uA, cover(p, uAspect.xy, uZoom.x, uPan.xy)); }
+vec3 imgB(vec2 p) { return tap(uB, cover(p, uAspect.zw, uZoom.y, uPan.zw)); }
+
+// lapis two tone ordered dither of a colour, pixel by pixel
+vec3 lapisDither(vec3 c, vec2 cell) {
+  float l = luma(c) + (bayer4(cell) - 0.5) * 0.55;
+  vec3 light = mix(uLapis, vec3(0.78, 0.84, 0.95), 0.7);
+  return l > 0.52 ? light : uLapis;
+}
+
+vec2 toTopLeft(vec2 fc) { return vec2(fc.x, uRes.y - fc.y); }
+
+void main() {
+  vec2 px = toTopLeft(gl_FragCoord.xy);
+  vec2 p = px / uRes;
+  float aspect = uRes.x / uRes.y;
+  vec3 col;
+
+  if (uMode == 0) {
+    // arrival: blocky pixels with ordered dither that resolve into the sharp painting
+    if (uDither > 0.004) {
+      float bs = max(1.0, floor(uPixelSize * uDither * uDither));
+      vec2 cell = floor(px / bs);
+      vec2 pc = (cell + 0.5) * bs / uRes;
+      vec3 c = imgA(pc);
+      float lv = mix(24.0, 3.0, uDither);
+      vec3 q = floor(c * lv + bayer4(cell)) / lv;
+      q = mix(q, lapisDither(c, cell), 0.45 * smoothstep(0.35, 1.0, uDither));
+      vec3 sharp = imgA(p);
+      col = mix(sharp, q, smoothstep(0.0, 0.25, uDither));
+    } else {
+      col = imgA(p);
+    }
+  } else if (uMode == 1) {
+    col = mix(imgA(p), imgB(p), uT);
+  } else if (uMode == 2) {
+    // breakup: the frame's edges fall into lapis pixels and close again while A becomes B underneath
+    float bs = max(4.0, uPixelSize * 0.5);
+    vec2 cell = floor(px / bs);
+    vec2 pc = (cell + 0.5) * bs / uRes;
+    float edge = min(min(pc.x, 1.0 - pc.x) * aspect, min(pc.y, 1.0 - pc.y)) * 2.0;
+    float h = edge + (bayer4(cell) - 0.5) * 0.18 + (hash(cell) - 0.5) * 0.08;
+    float e = sin(3.14159 * uT) * 0.55;
+    float mixT = smoothstep(0.35, 0.65, uT);
+    if (h < e) {
+      col = lapisDither(mix(imgA(pc), imgB(pc), mixT), cell);
+    } else if (h < e + 0.14) {
+      col = mix(imgA(pc), imgB(pc), mixT);
+    } else {
+      col = mix(imgA(p), imgB(p), mixT);
+    }
+  } else if (uMode == 3) {
+    // pixel flood: lapis pixels pour out from a point over A, then clear to B through a halftone screen
+    float bs = max(4.0, uPixelSize * 0.42);
+    vec2 cell = floor(px / bs);
+    vec2 pc = (cell + 0.5) * bs / uRes;
+    vec2 o = uFloodOrigin * vec2(aspect, 1.0);
+    float far = 0.0;
+    far = max(far, distance(o, vec2(0.0, 0.0)));
+    far = max(far, distance(o, vec2(aspect, 0.0)));
+    far = max(far, distance(o, vec2(0.0, 1.0)));
+    far = max(far, distance(o, vec2(aspect, 1.0)));
+    float d = distance(pc * vec2(aspect, 1.0), o) / far;
+    float n = (bayer4(cell) - 0.5) * 0.1 + (hash(cell) - 0.5) * 0.08;
+    float cover1 = clamp(uFlood * 1.75, 0.0, 1.0) * 1.15;
+    float clear1 = clamp((uFlood - 0.45) * 1.9, 0.0, 1.0) * 1.3;
+    float dd = d + n;
+    if (dd < clear1 - 0.2 || (dd < clear1 && uFlood > 0.999)) {
+      col = imgB(p);
+    } else if (dd < clear1) {
+      // the clearing edge: a lapis dot screen thins out over the sky
+      float k = (clear1 - dd) / 0.2;
+      vec2 hc = floor(px / uDotSize);
+      vec2 f = fract(px / uDotSize) - 0.5;
+      float r = (1.0 - k) * 0.62 * uDot;
+      col = length(f) < r ? uLapis : imgB(p);
+    } else if (dd < cover1) {
+      col = mix(uLapis, uLapis * 0.82, step(0.5, bayer4(cell)) * step(0.5, hash(cell + 3.1)));
+    } else if (dd < cover1 + 0.07) {
+      col = mix(imgA(pc), uLapis, 0.35);
+    } else {
+      col = imgA(p);
+    }
+  } else if (uMode == 4) {
+    // noise burn: B eats through A along a noisy edge with a gold glow; A blooms toward warm white first
+    float n = fbm(p * vec2(aspect, 1.0) * 2.4 + 3.7);
+    float thr = uBurn * 1.35 - 0.2;
+    vec3 a = mix(imgA(p), vec3(1.0, 0.97, 0.9), smoothstep(0.0, 0.7, uBurn) * 0.55);
+    vec3 b = imgB(p);
+    float w = max(uBurnEdge, 0.001);
+    float k = clamp((n - thr) / w, 0.0, 1.0);
+    float glow = (1.0 - abs(k * 2.0 - 1.0)) * step(0.0, n - thr) * step(n - thr, w);
+    col = mix(b, a, k) + uGlow * glow * 0.9;
+  } else {
+    // paper draw: ink lines of B draw in on A's paper, then the colour washes in
+    vec2 tx = 1.5 / uRes;
+    float l = luma(imgB(p + vec2(tx.x, 0.0))) - luma(imgB(p - vec2(tx.x, 0.0)));
+    float m = luma(imgB(p + vec2(0.0, tx.y))) - luma(imgB(p - vec2(0.0, tx.y)));
+    float ink = smoothstep(0.06, 0.22, length(vec2(l, m)));
+    float rn = fbm(p * vec2(aspect, 1.0) * 3.0 + 9.2);
+    float drawn = ink * smoothstep(rn - 0.05, rn + 0.05, uT * 2.4 - 0.1);
+    vec3 paper = mix(imgA(p), INK, drawn * 0.85);
+    float wash = smoothstep(rn - 0.18, rn + 0.18, (uT - 0.45) * 2.2);
+    col = mix(paper, imgB(p), wash);
+  }
+
+  // the bowl's flash (scene 2)
+  if (uFlash.z > 0.0) {
+    vec2 fd = (p - uFlash.xy) * vec2(aspect, 1.0);
+    col += vec3(1.0, 0.88, 0.62) * uFlash.z * exp(-dot(fd, fd) / 0.035);
+  }
+
+  // paper grain and fibre, then slow film grain, over everything
+  float fibre = vnoise(px * vec2(0.9, 0.06)) * 0.6 + vnoise(px * 0.35) * 0.4;
+  col *= 1.0 - uPaper * (fibre - 0.5) * 0.06;
+  float g = hash(px + floor(uTime * 24.0) * 7.13) - 0.5;
+  col += g * 0.032 * uPaper;
+
+  outColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+}
+`;

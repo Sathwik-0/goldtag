@@ -1,0 +1,185 @@
+// Frame streaming (HANDOFF.md, Frame loader).
+// Each film has /films/sNN/manifest.json. Files are fetched as blobs (cheap) for the current and next chapter,
+// frames near the reader first, then every fourth frame, then the rest. Only frames near the current position
+// are decoded to ImageBitmaps; bitmaps behind are closed. A frame that is not ready yet is replaced by the
+// nearest decoded one. Nothing here ever blocks scrolling.
+
+export type Tier = "1440" | "768";
+type Manifest = { fps: number; tiers: Record<string, { count: number }> };
+
+const FETCHES = 6;
+const DECODES = 2;
+
+export class FrameLoader {
+  readonly tier: Tier;
+  private films: string[];
+  private counts = new Map<string, number>();
+  private blobs = new Map<string, Blob>();
+  private bitmaps = new Map<string, ImageBitmap>();
+  private fetching = new Set<string>();
+  private decoding = new Set<string>();
+  private allowed: string[] = [];
+  private focusFilm = "";
+  private focusIdx = 0;
+  private behind: number;
+  private ahead: number;
+  private started = false;
+  private dead = false;
+  private abort = new AbortController();
+  onFrame?: () => void;
+
+  constructor(films: string[], tier: Tier) {
+    this.films = films;
+    this.tier = tier;
+    // about 90 bitmaps on the small tier; fewer on 1440, where each one is about 4.7 MB decoded
+    this.behind = tier === "768" ? 24 : 16;
+    this.ahead = tier === "768" ? 66 : 48;
+  }
+
+  async init() {
+    await Promise.all(
+      this.films.map(async (f) => {
+        try {
+          const r = await fetch(`/films/${f}/manifest.json`, { signal: this.abort.signal });
+          const m = (await r.json()) as Manifest;
+          this.counts.set(f, m.tiers[this.tier]?.count ?? 0);
+        } catch {
+          this.counts.set(f, 0);
+        }
+      }),
+    );
+  }
+
+  count(film: string) { return this.counts.get(film) ?? 0; }
+
+  /** Start network work (after the poster and the hero loop). */
+  start() {
+    this.started = true;
+    this.pump();
+  }
+
+  /** Where the reader is, and which films may load now (the current chapter and the next). */
+  focus(film: string, idx: number, allowed: string[]) {
+    const changed = film !== this.focusFilm || Math.abs(idx - this.focusIdx) >= 2 || allowed.join() !== this.allowed.join();
+    this.focusFilm = film;
+    this.focusIdx = idx;
+    this.allowed = allowed;
+    if (changed) this.pump();
+  }
+
+  /** The bitmap for a frame, or the nearest decoded one in the same film, or null. */
+  frame(film: string, idx: number): { key: string; bmp: ImageBitmap } | null {
+    const n = this.count(film);
+    for (let d = 0; d < n; d++) {
+      for (const k of d === 0 ? [idx] : [idx - d, idx + d]) {
+        if (k < 0 || k >= n) continue;
+        const key = `${film}:${k}`;
+        const b = this.bitmaps.get(key);
+        if (b) return { key, bmp: b };
+      }
+      if (d > 40) break;
+    }
+    return null;
+  }
+
+  private url(film: string, i: number) {
+    return `/films/${film}/${this.tier}/f_${String(i + 1).padStart(3, "0")}.webp`;
+  }
+
+  // every frame the loader may touch, in story order, and where the reader is in that list
+  private order() {
+    const list: [string, number][] = [];
+    let g = 0;
+    for (const f of this.allowed) {
+      const n = this.count(f);
+      if (f === this.focusFilm) g = list.length + Math.min(this.focusIdx, Math.max(0, n - 1));
+      for (let i = 0; i < n; i++) list.push([f, i]);
+    }
+    if (!this.allowed.includes(this.focusFilm)) g = 0;
+    return { list, g };
+  }
+
+  private pump() {
+    if (!this.started || this.dead) return;
+    const { list, g } = this.order();
+    const lo = g - this.behind;
+    const hi = g + this.ahead;
+
+    // close bitmaps outside the window
+    const keep = new Set<string>();
+    for (let k = Math.max(0, lo); k <= Math.min(list.length - 1, hi); k++) keep.add(`${list[k][0]}:${list[k][1]}`);
+    for (const [key, b] of this.bitmaps) {
+      if (!keep.has(key)) { b.close(); this.bitmaps.delete(key); }
+    }
+
+    // decode inside the window, nearest first
+    if (this.decoding.size < DECODES) {
+      const want: number[] = [];
+      for (let k = Math.max(0, lo); k <= Math.min(list.length - 1, hi); k++) {
+        const key = `${list[k][0]}:${list[k][1]}`;
+        if (!this.bitmaps.has(key) && !this.decoding.has(key) && this.blobs.has(key)) want.push(k);
+      }
+      want.sort((x, y) => Math.abs(x - g) - Math.abs(y - g));
+      for (const k of want.slice(0, DECODES - this.decoding.size)) this.decode(`${list[k][0]}:${list[k][1]}`);
+    }
+
+    // fetch: near frames first, then every fourth frame, then the rest; frames behind count double
+    if (this.fetching.size < FETCHES) {
+      const score = (k: number) => {
+        const d = k - g;
+        const dist = d >= 0 ? d : -d * 2;
+        if (dist < 24) return dist;
+        return dist + (k % 4 === 0 ? 0 : 1000);
+      };
+      const cand: number[] = [];
+      for (let k = 0; k < list.length; k++) {
+        const key = `${list[k][0]}:${list[k][1]}`;
+        if (!this.blobs.has(key) && !this.fetching.has(key)) cand.push(k);
+      }
+      cand.sort((x, y) => score(x) - score(y));
+      for (const k of cand.slice(0, FETCHES - this.fetching.size)) this.fetchOne(list[k][0], list[k][1]);
+    }
+  }
+
+  private async fetchOne(film: string, i: number) {
+    const key = `${film}:${i}`;
+    this.fetching.add(key);
+    try {
+      const r = await fetch(this.url(film, i), { signal: this.abort.signal });
+      if (r.ok) this.blobs.set(key, await r.blob());
+    } catch {
+      /* aborted or offline: the nearest frame stands in */
+    } finally {
+      this.fetching.delete(key);
+      this.pump();
+    }
+  }
+
+  private async decode(key: string) {
+    const blob = this.blobs.get(key);
+    if (!blob) return;
+    this.decoding.add(key);
+    try {
+      const bmp = await createImageBitmap(blob);
+      if (this.dead) bmp.close();
+      else {
+        this.bitmaps.get(key)?.close();
+        this.bitmaps.set(key, bmp);
+        this.onFrame?.();
+      }
+    } catch {
+      /* a bad file: skip it */
+    } finally {
+      this.decoding.delete(key);
+      this.pump();
+    }
+  }
+
+  destroy() {
+    this.dead = true;
+    this.abort.abort();
+    for (const b of this.bitmaps.values()) b.close();
+    this.bitmaps.clear();
+    this.blobs.clear();
+  }
+}
