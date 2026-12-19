@@ -122,8 +122,8 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   min-height: 44px;
   padding: 13px 20px;
   border: 1px solid var(--gold);
-  background: transparent;
-  color: inherit;
+  background: var(--ink);
+  color: var(--cream);
   font-family: var(--font-mono), ui-monospace, monospace;
   font-weight: 500;
   font-size: 12px;
@@ -134,7 +134,8 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
-  transition: background-color var(--dur-ui) ease, color var(--dur-ui) ease, transform var(--dur-press) var(--ease-out);
+  transition: background-color var(--dur-ui) ease, color var(--dur-ui) ease, border-color var(--dur-ui) ease,
+    transform var(--dur-press) var(--ease-out);
 }
 .btn:active { transform: scale(0.98); }
 @media (hover: hover) and (pointer: fine) {
@@ -217,29 +218,36 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   padding: 0 var(--gutter);
   padding-top: env(safe-area-inset-top);
   color: var(--ink);
-  transition: color var(--dur-ui) ease, background-color var(--dur-overlay) ease;
+  /* a soft solid ground on every page and every scene, so no words ever show through the bar */
+  background: color-mix(in srgb, var(--cream) 88%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  transition: color var(--dur-ui) ease, background-color var(--dur-overlay) ease, border-color var(--dur-overlay) ease;
 }
-.topbar[data-tone="dark"] { color: var(--cream); }
-.topbar[data-solid] { background: color-mix(in srgb, var(--cream) 90%, transparent); }
-.topbar[data-solid][data-tone="dark"] { background: color-mix(in srgb, var(--night) 90%, transparent); }
-@media (max-width: 899px) {
-  /* phones: a soft ground once the page moves, so words never collide with the bar */
-  .topbar[data-scrolled] { background: color-mix(in srgb, var(--cream) 90%, transparent); }
-  .topbar[data-scrolled][data-tone="dark"] { background: color-mix(in srgb, var(--night) 90%, transparent); }
+.topbar[data-tone="dark"] {
+  color: var(--cream);
+  background: color-mix(in srgb, var(--night) 86%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--cream) 18%, transparent);
 }
 .topbar__brand { justify-self: start; font-size: 24px; text-decoration: none; }
 .topbar .wordmark { color: inherit; transition: color var(--dur-ui) ease; }
 .topbar__menu { justify-self: center; }
-.topbar__audit { justify-self: end; text-decoration: none; text-align: right; padding: 14px 0 14px 8px; }
 .topbar button { background: none; border: 0; color: inherit; cursor: pointer; padding: 12px 8px; }
 .topbar .label { white-space: nowrap; }
+/* the bar's audit link is an ink button with a thin gold outline */
+.topbar__audit { justify-self: end; min-height: 38px; padding: 10px 14px; font-size: 11.5px; white-space: nowrap; }
 @media (max-width: 599px) {
   :root { --bar-h: 56px; }
   .topbar__brand { font-size: 21px; }
   .topbar .label { font-size: 10.5px; letter-spacing: 0.12em; }
+  .topbar__audit { padding: 9px 9px; min-height: 36px; font-size: 10px; letter-spacing: 0.08em; }
+}
+@media (max-width: 379px) {
+  .topbar__audit { letter-spacing: 0.04em; padding-inline: 7px; }
 }
 @media (hover: hover) and (pointer: fine) {
-  .topbar__audit:hover, .topbar__menu:hover { text-decoration: underline; text-decoration-color: var(--gold); }
+  .topbar__menu:hover { text-decoration: underline; text-decoration-color: var(--gold); }
 }
 
 /* ---------- menu overlay: one entrance, the panel carries its content ---------- */
@@ -467,7 +475,6 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 /* footer panel inside scene 20 */
 .footer-panel--story { background: color-mix(in srgb, var(--cream) 94%, transparent); border: 1px solid var(--gold); }
 
-.runhead, .counter { display: none; }
 
 /* ---------------- live: the scroll film ---------------- */
 .live .scene { height: calc(var(--screens) * 100svh); }
@@ -547,24 +554,6 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   from { opacity: 0; transform: translateY(10px); }
 }
 
-/* running head and The Work counter */
-.live .runhead, .live .counter {
-  display: block;
-  position: fixed;
-  top: 50%;
-  z-index: 30;
-  margin: 0;
-  writing-mode: vertical-rl;
-  color: var(--ink);
-  pointer-events: none;
-  transition: color var(--dur-ui) ease, opacity var(--dur-overlay) ease;
-}
-.live .runhead { left: calc(var(--gutter) * 0.32); transform: translateY(-50%) rotate(180deg); }
-.live .runhead:empty { opacity: 0; }
-.live .counter { right: calc(var(--gutter) * 0.32); transform: translateY(-50%); writing-mode: horizontal-tb; opacity: 0; }
-.live .counter[data-on] { opacity: 1; }
-.live .runhead[data-tone="dark"], .live .counter[data-tone="dark"] { color: var(--cream); }
-
 /* questions carousel */
 .live .copy--questions .copy__inner {
   width: 100%;
@@ -590,7 +579,6 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 
 /* phone: copy rises in a soft panel in the lower third; hero headline in the sky, the rest on cream */
 @media (max-width: 899px) {
-  .live .runhead, .live .counter { display: none; }
   .live .scene { height: calc(var(--screens-m) * 100svh); }
   .live .scene[data-flow] { min-height: calc(var(--screens-m) * 100svh); }
   .live .copy { align-items: flex-end; padding: calc(var(--bar-h) + 2vh) 12px max(12px, env(safe-area-inset-bottom)); }
@@ -617,4 +605,118 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   .live .qs__list { --w: 84vw; }
   .live .qs__item { padding-inline: 14px; }
   .live .qs__q { font-size: 1.6rem; }
+}
+
+/* =====================================================================
+   Hairline layer (components/HairlineLayer.tsx): the printed plate.
+   Rails sit in the outer half of the gutter, so they never cross words.
+   ===================================================================== */
+.hl {
+  --line: color-mix(in srgb, var(--ink) 34%, transparent);
+  --spark: var(--gold-deep);
+  --rail: calc(var(--gutter) * 0.5);
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  color: var(--ink);
+  transition: color var(--dur-ui) ease;
+}
+.hl[data-tone="dark"] { --line: color-mix(in srgb, var(--cream) 42%, transparent); --spark: var(--gold-light); color: var(--cream); }
+.hl--page { z-index: 30; }
+.hl--page .hl__base { display: none; }
+.hl--story { display: none; }
+.live .hl--story { display: block; }
+.hl i { position: absolute; display: block; background: var(--line); transition: background-color var(--dur-ui) ease; }
+.hl__rail { top: var(--bar-h); bottom: 0; width: 1px; }
+.hl__rail--l { left: var(--rail); }
+.hl__rail--r { right: var(--rail); }
+/* ticks: a short mark every 8 percent of the rail, a long one at its middle */
+.hl__rail::before, .hl__rail::after { content: ""; position: absolute; top: 0; bottom: 0; }
+.hl__rail--l::before {
+  left: 0; width: 6px;
+  background: repeating-linear-gradient(to bottom, transparent 0 calc(8% - 1px), var(--line) calc(8% - 1px) 8%);
+}
+.hl__rail--r::before {
+  right: 0; width: 6px;
+  background: repeating-linear-gradient(to bottom, transparent 0 calc(8% - 1px), var(--line) calc(8% - 1px) 8%);
+}
+.hl__rail--l::after { top: 50%; bottom: auto; left: 0; width: 12px; height: 1px; background: var(--line); }
+.hl__base { left: var(--rail); right: var(--rail); bottom: var(--rail); height: 1px; }
+.hl__label {
+  position: absolute;
+  top: calc(var(--bar-h) + 18px);
+  left: var(--rail);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 4px 0;
+  transition: opacity var(--dur-overlay) ease, color var(--dur-ui) ease, background-color var(--dur-overlay) ease;
+}
+.hl__label::before { content: ""; width: calc(var(--gutter) * 0.5 - 10px); min-width: 8px; height: 1px; background: var(--line); }
+.hl__label:empty { opacity: 0; }
+.hl[data-flow] .hl__label { background: color-mix(in srgb, var(--cream) 82%, transparent); }
+.hl[data-flow][data-tone="dark"] .hl__label { background: color-mix(in srgb, var(--night) 80%, transparent); }
+
+/* crop mark frame: hairlines run 14px past each corner; sparkles sit on the corners */
+.crop {
+  --o: 14px;
+  position: absolute;
+  left: var(--x, 0);
+  top: var(--y, 0);
+  width: var(--w, 0);
+  height: var(--h, 0);
+  opacity: 0;
+  transition: opacity 500ms var(--ease-out);
+}
+.crop[data-on] { opacity: 1; }
+.crop .crop__t, .crop .crop__b { left: calc(var(--o) * -1); right: calc(var(--o) * -1); height: 1px; }
+.crop .crop__l, .crop .crop__r { top: calc(var(--o) * -1); bottom: calc(var(--o) * -1); width: 1px; }
+.crop__t { top: 0; }
+.crop__b { bottom: 0; }
+.crop__l { left: 0; }
+.crop__r { right: 0; }
+.sparkle { width: 14px; height: 14px; fill: var(--spark, var(--gold-deep)); }
+.crop__s { position: absolute; transform: translate(-50%, -50%); width: 22px; height: 22px; }
+.crop__s--tl { left: 0; top: 0; }
+.crop__s--br { left: 100%; top: 100%; }
+.crop__s--tr { left: 100%; top: 0; }
+.crop__s--bl { left: 0; top: 100%; }
+
+/* The Work ruler: beside the right copy column, fills with --p; the counter sits at its foot */
+.hl__ruler {
+  --col: min(34rem, 38vw);
+  position: absolute;
+  top: calc(var(--bar-h) + 10vh);
+  bottom: calc(var(--rail) + 9vh);
+  left: calc(100% - var(--gutter) - var(--col) - 40px);
+  width: 12px;
+  opacity: 0;
+  transition: opacity var(--dur-overlay) ease;
+}
+.hl__ruler[data-on] { opacity: 1; }
+.hl__ruler .hl__ruler-line {
+  left: 0; top: 0; bottom: 0; width: 9px;
+  background:
+    linear-gradient(var(--line), var(--line)) left / 1px 100% no-repeat,
+    repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 10%) left / 9px 100% no-repeat;
+}
+.hl__ruler .hl__ruler-mark {
+  left: -3px; top: calc(var(--p, 0) * 100%); width: 7px; height: 7px; margin-top: -3px;
+  background: var(--spark);
+  transform: rotate(45deg);
+}
+.hl__count {
+  position: absolute;
+  left: -2px;
+  top: calc(100% + 14px);
+  margin: 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 899px) {
+  /* phones keep the bar's hairline only */
+  .hl { display: none !important; }
 }

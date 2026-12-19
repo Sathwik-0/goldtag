@@ -7,13 +7,13 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import HairlineLayer from "../HairlineLayer";
+import { scenes } from "@/lib/story/scenes";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export default function Story({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLElement>(null);
-  const head = useRef<HTMLParagraphElement>(null);
-  const counter = useRef<HTMLParagraphElement>(null);
 
   useGSAP(
     (_ctx, contextSafe) => {
@@ -26,6 +26,13 @@ export default function Story({ children }: { children: React.ReactNode }) {
         const sections = gsap.utils.toArray<HTMLElement>(".scene", root.current);
         const figs = sections.map((s) => s.querySelector<HTMLElement>(".fig")!);
         const topbar = document.getElementById("topbar");
+        const layer = root.current!.querySelector<HTMLElement>(".hl")!;
+        const label = layer.querySelector<HTMLElement>("[data-hl-label]")!;
+        const ruler = layer.querySelector<HTMLElement>("[data-hl-ruler]")!;
+        const count = layer.querySelector<HTMLElement>("[data-hl-count]")!;
+        const frames = new Map(
+          [...layer.querySelectorAll<HTMLElement>(".hl__frame")].map((f) => [f.dataset.for!, f]),
+        );
         let current = -1;
         const cleanups: (() => void)[] = [];
 
@@ -37,17 +44,13 @@ export default function Story({ children }: { children: React.ReactNode }) {
           figs.forEach((f, j) => f.toggleAttribute("data-near", j + 1 >= i && j <= i + 2));
           if (topbar) {
             topbar.dataset.tone = s.dataset.tone ?? "light";
-            // text scrolls under the bar in flow scenes, so the bar gets a soft ground there
-            topbar.toggleAttribute("data-solid", s.hasAttribute("data-flow"));
           }
-          if (head.current) {
-            head.current.textContent = s.dataset.label ?? "";
-            head.current.dataset.tone = s.dataset.tone ?? "light";
-          }
-          if (counter.current) {
-            counter.current.toggleAttribute("data-on", s.dataset.chapter === "work" && !!s.dataset.label);
-            counter.current.dataset.tone = s.dataset.tone ?? "light";
-          }
+          layer.dataset.tone = s.dataset.tone ?? "light";
+          layer.dataset.ground = s.dataset.ground ?? "";
+          layer.toggleAttribute("data-flow", s.hasAttribute("data-flow"));
+          label.textContent = s.dataset.label ?? "";
+          frames.forEach((f, id) => f.toggleAttribute("data-on", id === s.dataset.scene));
+          ruler.toggleAttribute("data-on", s.dataset.chapter === "work" && !!s.dataset.label);
         };
 
         sections.forEach((sec, i) => {
@@ -93,13 +96,30 @@ export default function Story({ children }: { children: React.ReactNode }) {
         // The scene under the middle of the screen owns the top bar tone, running head and counter.
         // Edges are measured on every refresh, so big jumps (keyboard, links) always land on the right scene.
         let edges: number[] = [];
-        const measure = () => { edges = sections.map((s) => s.getBoundingClientRect().top + window.scrollY); };
+        // frames are stored in image uv; the paintings are 16:9 and cover the viewport, so map them the same way
+        const placeFrames = () => {
+          const W = window.innerWidth, H = window.innerHeight;
+          const k = Math.max(W / 16, H / 9), dw = 16 * k, dh = 9 * k, ox = (W - dw) / 2, oy = (H - dh) / 2;
+          for (const sc of scenes) {
+            const f = sc.frame && frames.get(sc.id);
+            if (!f || !sc.frame) continue;
+            const [x0, y0, x1, y1] = sc.frame;
+            f.style.setProperty("--x", `${Math.round(ox + x0 * dw)}px`);
+            f.style.setProperty("--y", `${Math.round(oy + y0 * dh)}px`);
+            const w = Math.round((x1 - x0) * dw), h = Math.round((y1 - y0) * dh);
+            f.style.setProperty("--w", w + "px");
+            f.style.setProperty("--h", h + "px");
+          }
+        };
+        const measure = () => {
+          edges = sections.map((s) => s.getBoundingClientRect().top + window.scrollY);
+          placeFrames();
+        };
         const track = () => {
           const mid = window.scrollY + window.innerHeight / 2;
           let i = 0;
           while (i + 1 < edges.length && edges[i + 1] <= mid) i++;
           activate(i);
-          topbar?.toggleAttribute("data-scrolled", window.scrollY > 40);
         };
         ScrollTrigger.create({
           trigger: root.current, start: "top top", end: "bottom bottom",
@@ -107,13 +127,15 @@ export default function Story({ children }: { children: React.ReactNode }) {
           onUpdate: track,
         });
 
-        // The Work: percentage through the chapter in the right margin
+        // The Work: a ruler beside the copy column fills as you read; the counter sits at its foot
         const work = sections.filter((s) => s.dataset.chapter === "work" && s.dataset.label);
-        if (work.length && counter.current) {
-          const out = counter.current;
+        if (work.length) {
           ScrollTrigger.create({
             trigger: work[0], endTrigger: work[work.length - 1], start: "top top", end: "bottom bottom",
-            onUpdate: (self) => { out.textContent = `${Math.round(self.progress * 100)}%`; },
+            onUpdate: (self) => {
+              ruler.style.setProperty("--p", self.progress.toFixed(4));
+              count.textContent = `${Math.round(self.progress * 100)}%`;
+            },
           });
         }
 
@@ -173,8 +195,6 @@ export default function Story({ children }: { children: React.ReactNode }) {
           cleanups.forEach((c) => c());
           if (topbar) {
             topbar.dataset.tone = "light";
-            topbar.removeAttribute("data-solid");
-            topbar.removeAttribute("data-scrolled");
           }
           figs.forEach((f, j) => f.toggleAttribute("data-near", j < 2));
           video?.pause();
@@ -186,8 +206,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
 
   return (
     <main id="story" ref={root} className="story">
-      <p ref={head} className="runhead label" aria-hidden="true" />
-      <p ref={counter} className="counter label" aria-hidden="true" />
+      <HairlineLayer variant="story" scenes={scenes} />
       {children}
     </main>
   );

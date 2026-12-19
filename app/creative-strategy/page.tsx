@@ -28,6 +28,7 @@ export default function CreativeStrategy() {
           still="s04_last"
           alt="An old olive tree on a marble terrace, its branches hung with many small brass tags."
           title={p.headline}
+          section="Creative Strategy"
         />
         <div className="page-body bg-cream">
           <p className="h-small max-w-[34em]">{p.line}</p>
