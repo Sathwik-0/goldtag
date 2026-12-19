@@ -19,7 +19,6 @@
 
 ## Waiting on Sathwik
 - Stop B (2026-12-19): the questions in review/phase1/STOP_B.md, plus running /review-animations himself (it cannot be started automatically).
-- Nothing open. Stop B questions come at the end of Phase 1.
 - Optional, his to do: create the Goldtag cloud environment (HANDOFF Step 4) for later sessions. Until then each session installs cwebp and OpenCV by hand (`apt-get install -y webp`, `pip install pillow opencv-python-headless numpy`).
 
 ## Decisions
