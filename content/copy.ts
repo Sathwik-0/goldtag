@@ -1,0 +1,213 @@
+// Every visible line on the site, exactly as in HANDOFF.md (Locked decisions and full site copy).
+// Never edit wording here without Sathwik's yes. No dashes. Curly apostrophes.
+// `todo` marks a block Sathwik has not written yet: visible as [TODO] in development, hidden in production.
+// `draft` marks wording that is shown for review at Stop B and is not final.
+
+export const site = {
+  name: "Goldtag",
+  wordmark: "goldtag.",
+  longLine: "Understand what makes people choose. Create work that gives them a reason.",
+  skipLink: "Skip to the free audit",
+  place: "GOLDTAG · HYDERABAD, INDIA",
+  aiCredit: "The paintings on this site were made with AI image tools.",
+  lastUpdated: "Last updated",
+} as const;
+
+export const topBar = {
+  menu: "MENU",
+  close: "CLOSE",
+  audit: "ALMOST BOUGHT AUDIT",
+} as const;
+
+export const hero = {
+  headline: "They almost bought. I find out why they didn’t.",
+  subline:
+    "I read what your customers ask and worry about before they buy, then make the ad that answers it. For pet wellness brands.",
+  button: "FIND WHAT STOPS MY BUYERS",
+  underButton:
+    "Within a week: the 3 doubts that stopped your buyers, in their own words, and one ad concept that answers the biggest. No call, no ad account access. Yours to keep, hire me or not.",
+  scroll: "SCROLL",
+} as const;
+
+export const chapters = {
+  method: "DOUBT TO GOLD",
+  work: "THE WORK",
+  terms: "THE TERMS",
+  questions: "QUESTIONS",
+  audit: "ALMOST BOUGHT AUDIT",
+} as const;
+
+export type Block = { label?: string; headline: string; body: string };
+
+export const method: Record<"s04" | "s05" | "s06", Block> = {
+  s04: {
+    label: "CUSTOMER RESEARCH",
+    headline: "I find it.",
+    body: "Your buyers already wrote down why they chose you, and what almost stopped them. I read all of it and sort every reason and every doubt.",
+  },
+  s05: {
+    label: "STATIC ADS, UGC AND META CAMPAIGNS",
+    headline: "I make it.",
+    body: "I pick the one reason worth saying and turn it into ads: images, short videos and the hooks that open them.",
+  },
+  s06: {
+    label: "PILOT FIRST",
+    headline: "You keep what sells.",
+    body: "Start with one small paid test. Keep the ads that earn their place.",
+  },
+};
+
+export const work: Record<"s08" | "s09" | "s10", Block> = {
+  s08: {
+    headline: "Every ad starts with something a dog owner actually said.",
+    body: "No hand off from a research team to a creative team. The person who reads your reviews makes your ads.",
+  },
+  s09: {
+    label: "CUSTOMER RESEARCH",
+    headline: "Research and ads are one job here.",
+    body: "Every ad I make points back to something a customer said. If I can’t point to it, it stays out.",
+  },
+  s10: {
+    label: "FINISHED ADS",
+    headline: "Static ads and UGC, made to be tested.",
+    body: "Static ads and UGC, with the hooks that open them, made in versions you can test against each other. If you want, I run them as Meta campaigns too.",
+  },
+};
+
+export const selectedWork = {
+  headline: "See it done.",
+  cardLine: "CONCEPT · NOT A CLIENT · 2027",
+  conceptLabel: "Concept",
+  seeConcept: "See the concept",
+  seeAll: "SEE ALL WORK",
+} as const;
+
+export const terms = {
+  headline: "One doubt first. Keep what turns gold.",
+  body: "The pilot covers your biggest doubt. If the ads don’t earn their place, you stop there.",
+  // draft: approve at Stop B
+  steps: {
+    draft: true,
+    items: [
+      "I read your buyers and find the biggest doubt.",
+      "I make the ads that answer it. You run them, or I run them as Meta campaigns with your access.",
+      "We read the results together. If they earn it, I stay on monthly. If not, you keep every ad and owe nothing more.",
+    ],
+  },
+  pricing:
+    "Every brand’s doubt is different, so every pilot is too. We talk first, then I send you one fixed price.",
+  path: ["ALMOST BOUGHT AUDIT (FREE)", "SHORT CALL", "YOUR FIXED QUOTE", "THE PILOT"],
+  disclosureLabel: "FULL DISCLOSURE",
+  meta: "Want me to run your Meta campaigns too? I can, with your access. The ad budget always stays yours.",
+  honesty:
+    "I don’t promise sales numbers. I show you what the tests say, even when it’s too early to tell.",
+} as const;
+
+export const fit = {
+  whoTitle: "Who I take on",
+  who: "I take on a few brands at a time. Pet wellness brands that already sell and already have dog owners talking. If there isn’t enough to learn from yet, I’ll tell you before you pay.",
+  notFitTitle: "Not a fit",
+  notFit: "Probably not a fit if your products aren’t for dogs, or you need ads by tomorrow.",
+  me: "I’m Sathwik, an independent creative strategist in Hyderabad.",
+  moreAboutMe: "More about me",
+} as const;
+
+export const questions = {
+  // "starting" is set in Pinyon Script
+  headingLead: "Asked before",
+  headingScript: "starting",
+  items: [
+    {
+      q: "What does the pilot cost?",
+      a: "It depends on how many ads and formats you need. After a short call I send one fixed price, and nothing starts until you say yes. Ad spend is separate and stays in your own account.",
+    },
+    {
+      q: "What do I get?",
+      a: "A short read of your buyers: their reasons, their doubts and the words they use. Then finished ads made from it, ready to run.",
+    },
+    {
+      q: "How do we know it worked?",
+      a: "Before the ads go live, you and I pick one number to judge them by, such as cost per purchase. Then we compare it with what you run today.",
+    },
+    // Question 4 (How long does it take?) is hidden for now: the timeline comes with the fixed quote.
+    {
+      q: "What if we don’t have many reviews?",
+      a: "I can also read comments, questions, support emails and reviews of similar products. If there still isn’t enough, I’ll say so before you pay.",
+    },
+    {
+      q: "What if my reviews are mostly good?",
+      a: "Happy buyers still mention what almost stopped them. I also read your rivals’ reviews and the questions people ask before buying.",
+    },
+  ],
+} as const;
+
+export const auditForm = {
+  headline: "Get your Almost Bought Audit.",
+  body: "It’s free. Tell me your brand, and I’ll read what dog owners say about it and your rivals. Within a week you get the 3 doubts that stopped your buyers and one ad concept that answers the biggest.",
+  fields: {
+    name: "Name",
+    email: "Work email",
+    website: "Brand website",
+    worry: "What do people ask or worry about before they buy from you?",
+    optional: "(optional)",
+  },
+  button: "SEND FOR MY AUDIT",
+  // {email} is replaced with SITE_EMAIL; the sentence after "Or" is dropped when SITE_EMAIL is not set
+  underButton: "I read every message and reply within a week.",
+  orWrite: "Or write to {email}.",
+  thanks: "Thanks. I’ll reply within a week.",
+  error: "Something went wrong. Please try again, or write to {email}.",
+  errorNoEmail: "Something went wrong. Please try again.",
+  privacyTodo: "Privacy note under the form",
+} as const;
+
+export const footer = {
+  tagline: "Not ads that shout. Ads that answer.",
+  otherWork: "OTHER WORK",
+} as const;
+
+export const pages = {
+  creativeStrategy: {
+    headline: site.longLine,
+    line: "I help pet wellness brands understand what customers value, what makes them hesitate, and where their messaging misses the mark.",
+    columns: ["CUSTOMER RESEARCH", "CREATIVE STRATEGY", "CREATIVE EXECUTION"],
+  },
+  about: {
+    opening: "I’m Sathwik, an independent creative strategist in Hyderabad.",
+    openingTodo: "a short paragraph in his words",
+    approachTitle: "My Approach",
+    principles: ["evidence over assumptions", "clarity over complexity", "curiosity over convention"],
+    toolkitTitle: "My Toolkit",
+    beyondTitle: "Beyond Work",
+  },
+  contact: {
+    purpose: "Get your Almost Bought Audit.",
+  },
+  services: {
+    // Shown as proposed until real clients exist (HANDOFF.md, Every other page).
+    offers: [
+      {
+        name: "Almost Bought Audit",
+        line: "Free",
+        detail: "Within a week: the 3 doubts that stopped your buyers, in their own words, and one ad concept that answers the biggest. No call, no ad account access.",
+      },
+      {
+        name: "The pilot",
+        line: "One doubt first. Keep what turns gold.",
+        detail: "Every brand’s doubt is different, so every pilot is too. We talk first, then I send you one fixed price.",
+      },
+      {
+        name: "Monthly",
+        line: "If the pilot earns it",
+        detail: "Agreed after the pilot.",
+      },
+    ],
+  },
+  notFound: {
+    // draft: approve at Stop B
+    headline: "This page wandered off.",
+    draft: true,
+  },
+} as const;
+
+export const scrollCue = hero.scroll;

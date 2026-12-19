@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Pinyon_Script, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
+import SkipLink from "@/components/SkipLink";
+import TopBar from "@/components/TopBar";
+import { site } from "@/content/copy";
 
 const serif = Source_Serif_4({
   variable: "--font-serif",
@@ -20,18 +23,34 @@ const script = Pinyon_Script({
 });
 
 export const metadata: Metadata = {
-  title: "Goldtag",
-  description:
-    "Understand what makes people choose. Create work that gives them a reason.",
+  metadataBase: new URL(
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000",
+  ),
+  title: { default: "Goldtag", template: "%s · Goldtag" },
+  description: site.longLine,
+  openGraph: { images: [{ url: "/og.jpg", width: 1200, height: 630 }], siteName: "Goldtag", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
+
+// Runs before first paint: the scroll story only goes live when motion is welcome and data is not scarce.
+// Without it (no JS, reduced motion, Save Data) the home page stays a calm stacked story.
+const LIVE = `try{var m=matchMedia("(prefers-reduced-motion: reduce)").matches,s=navigator.connection&&navigator.connection.saveData;if(!m&&!s)document.documentElement.classList.add("live")}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
+      suppressHydrationWarning
       lang="en"
       className={`${serif.variable} ${sans.variable} ${mono.variable} ${script.variable} antialiased`}
     >
-      <body>{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: LIVE }} />
+      </head>
+      <body>
+        <SkipLink />
+        <TopBar />
+        {children}
+      </body>
     </html>
   );
 }
