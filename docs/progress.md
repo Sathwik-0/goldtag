@@ -3,7 +3,7 @@
 ## Now
 - Phase 0 (branch `phase-0-setup`, draft PR https://github.com/Sathwik-0/goldtag/pull/1). Steps 1 to 8 done. Stop A approved 2026-12-19. Phase 0 complete.
 - Phase 1 (branch `phase-1-stills`, draft PR https://github.com/Sathwik-0/goldtag/pull/2, based on `phase-0-setup` because main is not merged yet). Done: stills pipeline; visual system, copy, top bar, menu, footer, skip link; home still story (first full pass, shots checked at 1440 x 900 and 390 x 844). Done: inner pages, 404, sitemap, robots, metadata; phone pass (mobile-native), impeccable audit (detector clean, contrast and aria fixes), Lighthouse home mobile 97/96/100/100, desktop 100 performance; review/phase1 shots. Stop B approved 2026-12-19 ("approve at stop b", recommendations taken). Phase 1 complete apart from items that need Sathwik (below).
-- Phase 2 (branch `phase-2-engine`, based on `phase-1-stills`): engine and chapter 1. Starting.
+- Phase 2 (branch `phase-2-engine`, draft PR https://github.com/Sathwik-0/goldtag/pull/3, based on `phase-1-stills`): engine and chapter 1. Step 2 done: frames for s02 to s06 cut (see Frame sizes). Next: WebGL2 compositor, frame loader, engine.
 
 ## Done
 - Phase 1 home story: server rendered scenes (every still and line is real HTML), client engine components/story/Story.tsx (GSAP ScrollTrigger, useGSAP scope, matchMedia for phone and laptop). Live mode only when html has class live (set before paint unless reduced motion). Crossfades between scenes and between first and last stills, copy in after the picture settles and out before the next, running head, The Work counter, questions carousel (scroll, buttons, arrow keys, swipe), form scene with Canis Major SVG (lines draw in on scroll, Sirius brightens on send), footer panel in scene 20. Phone: copy in a soft panel in the lower third, hero option (b), top bar gets a soft ground once the page moves. Form posts to app/api/audit (honeypot, Turnstile when keyed, Formspree or Resend, dev stub without keys, error in production without keys). npm run shoot -- tour shoots one frame per scene.
@@ -18,7 +18,19 @@
 
 - Phase 1 stills pipeline: scripts/stills.py (npm run stills). Per still: 2560 wide (q78), 1600 wide (q76), 1080 x 1920 portrait at the phone focus point (q74), in public/stills. Hero: poster.webp 1600 (103 KB), poster_1280.webp (70 KB), poster_portrait.webp 720 x 1280 (56 KB); og.jpg 1200 x 630 (140 KB); hero/loop.mp4 793 KB, hero/footer-loop.mp4 952 KB. Stills total 2560 tier 5.6 MB, 1600 tier 2.5 MB. s02_last and s06_last stay at their native 1672.
 
+## Frame sizes (Phase 2 step 2, 1440 tier, target about 25 KB a frame)
+| Scene | fps | quality | frames | total | per frame |
+|---|---|---|---|---|---|
+| s02 | 12 | 40 | 72 | 3.9 MB | 54 KB |
+| s03 | 12 | 40 | 96 | 3.7 MB | 38 KB |
+| s04 | 8 | 35 | 64 | 3.9 MB | 62 KB |
+| s05 | 8 | 35 | 64 | 5.9 MB | 93 KB |
+| s06 | 12 | 50 | 96 | 2.6 MB | 27 KB |
+| all | | | 392 | 20.1 MB | 51 KB |
+At the original q72 and 12 fps the five scenes were 40 MB (88 KB a frame). Both HANDOFF levers are now used (quality lowered per scene, s04 and s05 at 8 fps). The paintings are dense (leaves, drapery, bark), so 25 KB a frame is not reachable without visible loss: q30 is still 48 to 91 KB on the heavy scenes. Chapter 1 alone takes 20 MB of the 22 MB total for all scrub frames. 768 tier: s02 1.8 MB (the only phone scrub).
+
 ## Waiting on Sathwik
+- Frame budget (HANDOFF: lower quality, then 8 fps, then ask): chapter 1 is 20 MB against 22 MB for the whole site. Options for Stop C: (a) raise the frame budget, since frames stream and only about 90 load at once; (b) cut later scenes to stills; (c) halve frame counts again. Recommendation (a). Not blocking the engine work.
 - From Stop B, still open (not blocking Phase 2):
   - add in Vercel: SITE_EMAIL, NEXT_PUBLIC_TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY, FORMSPREE_FORM_ID (the form shows its error line until then);
   - exact LinkedIn, X and GitHub links for About;
