@@ -185,6 +185,8 @@ export const pages = {
   },
   services: {
     // Shown as proposed until real clients exist (HANDOFF.md, Every other page).
+    // draft: the word PROPOSED and the Monthly lines are derived from HANDOFF notes; approve at Stop B
+    proposedLabel: "PROPOSED",
     offers: [
       {
         name: "Almost Bought Audit",

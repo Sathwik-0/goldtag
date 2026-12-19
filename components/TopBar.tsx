@@ -14,7 +14,7 @@ export default function TopBar() {
   const onHome = path === "/";
   return (
     <>
-      <header className="topbar" data-tone="light" id="topbar">
+      <header className="topbar" data-tone="light" data-solid={onHome ? undefined : ""} id="topbar">
         <Link href="/" className="topbar__brand" aria-label="goldtag. home">
           <Wordmark tone="light" className="topbar__wm" />
         </Link>

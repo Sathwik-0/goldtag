@@ -3,15 +3,23 @@
 // tone="light" for light grounds (ink letters), tone="dark" for dark grounds (cream letters).
 import { useId } from "react";
 
-export function TagGlyph({ className }: { className?: string }) {
+// metal: gold (the wordmark), brass (a doubt), or polishing (half way). Used as the Doubt to Gold icons.
+const METALS = {
+  gold: ["var(--gold-light)", "var(--gold)", "var(--gold-deep)"],
+  polishing: ["#d2b778", "#a8874a", "#6f5a36"],
+  brass: ["#a89470", "#7d6a4b", "#55472f"],
+} as const;
+
+export function TagGlyph({ className, metal = "gold" }: { className?: string; metal?: keyof typeof METALS }) {
   const id = useId().replace(/:/g, "");
+  const [a, b, c] = METALS[metal];
   return (
     <svg className={className} viewBox="0 0 100 130" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id={`g${id}`} x1="0.2" y1="0" x2="0.8" y2="1">
-          <stop offset="0" stopColor="var(--gold-light)" />
-          <stop offset="0.55" stopColor="var(--gold)" />
-          <stop offset="1" stopColor="var(--gold-deep)" />
+          <stop offset="0" stopColor={a} />
+          <stop offset="0.55" stopColor={b} />
+          <stop offset="1" stopColor={c} />
         </linearGradient>
       </defs>
       {/* ring */}
