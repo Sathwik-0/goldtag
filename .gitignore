@@ -33,3 +33,8 @@ ehthumbs.db
 
 # never commit archives
 *.zip
+
+# build output and caches
+/build
+*.pem
+.pnpm-debug.log*

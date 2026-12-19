@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+/* Goldtag palette (HANDOFF.md, Visual system). Locked. */
+:root {
+  --ink: #15120e;
+  --cream: #f4efe3;
+  --parchment: #e8dbbf;
+  --sky: #8db6dc;
+  --night: #0c1a38;
+  --lapis: #1e3a8f;
+  --gold-light: #e3c47c;
+  --gold: #c69a3f;
+  --gold-deep: #8e6a27;
+  --muted: #5c5448;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-cream: var(--cream);
+  --color-parchment: var(--parchment);
+  --color-sky: var(--sky);
+  --color-night: var(--night);
+  --color-lapis: var(--lapis);
+  --color-gold-light: var(--gold-light);
+  --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
+  --color-muted: var(--muted);
+
+  --font-serif: var(--font-serif);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-script: var(--font-script);
+}
+
+html {
+  background: var(--sky);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+}
