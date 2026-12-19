@@ -1,7 +1,8 @@
 # Goldtag progress
 
 ## Now
-- Phase 0 (branch `phase-0-setup`, draft PR https://github.com/Sathwik-0/goldtag/pull/1). Steps 1 to 8 done. **At Stop A**, waiting on Sathwik (see Waiting on Sathwik and review/STOP_A.md). Next after approval: Phase 1 on branch `phase-1-stills` (frames are cut only after the cleanup and trims are approved, in Phase 2).
+- Phase 0 (branch `phase-0-setup`, draft PR https://github.com/Sathwik-0/goldtag/pull/1). Steps 1 to 8 done. Stop A approved 2026-12-19. Phase 0 complete.
+- Phase 1 (branch `phase-1-stills`, based on `phase-0-setup` because main is not merged yet). Next: step 1, visual system.
 
 ## Done
 - Phase 0 step 1: smoke test (see Environment below).
@@ -14,19 +15,11 @@
 - Phase 0 step 8: hero check at 1440 x 900 and 390 x 844 with the real hero copy, review/hero/.
 
 ## Waiting on Sathwik
-Stop A (2026-12-19). Summary with links: review/STOP_A.md.
-1. **Sparkle cleanup**: approve? Recommendation: approve.
-2. **Clip trims and loop seams**: approve? Recommendation: approve. All cut points land outside the dissolves.
-3. **Phone hero**: no tall hero exists, and in a 9:16 crop the sky above the Keeper is only a thin band, so the hero copy runs over her head. Options: (a) you make a tall 9:16 hero with open sky in the top 45%; (b) until then, the phone shows only the headline in that sky band, and the subline, button and line sit on a cream panel right under the painting. Recommendation: (b) now, (a) when you can.
-4. **Extra still s09_first.png** (not in the Assets table, which says to use the first frame of s09.mp4). Use it for the phone still and the s08 crossfade, or ignore it? Recommendation: ignore it and follow HANDOFF (first frame of s09.mp4) unless you made it for that purpose.
-5. **Soft at 1440**: s09.mp4 and s14.mp4 are 720p and come out about half as sharp as the 1080p clips at the 1440 tier. Stills s02_last.png and s06_last.png are only 1672 wide. Recommendation: keep them for launch; if Flow can export s09 at 1080p, that helps most (it opens The Work).
-6. **Session environment**: this session ran in your Default environment (unrestricted network, no setup script), not a Goldtag environment, so cwebp and OpenCV were installed by hand. Nothing is blocked. Recommendation: create the Goldtag environment from HANDOFF Step 4 and start later sessions in it, or tell me to keep installing by hand.
-7. **Repo size**: .git is 555 MB (limit 1 GB, warning at 800). Most of it is the art and the crf 14 trimmed clips. Frames will add about 30 MB. No action needed now.
-8. **No sample ads (art/work)**: scene 12 is skipped and Work stays hidden until you add a1 to a3. No action unless you want them in Phase 1.
-
-Ahead for Stop B (no answer needed yet): scene 13 three step wording (draft), 404 line This page wandered off. (draft), form service Formspree or Resend (I recommend Formspree, no code to run), About opening still (I recommend about_terrace.png), your LinkedIn, X and GitHub links, and any [TODO] copy you want to write now.
+- Nothing open. Stop B questions come at the end of Phase 1.
+- Optional, his to do: create the Goldtag cloud environment (HANDOFF Step 4) for later sessions. Until then each session installs cwebp and OpenCV by hand (`apt-get install -y webp`, `pip install pillow opencv-python-headless numpy`).
 
 ## Decisions
+- 2026-12-19, Sathwik: "Approve with your picks" at Stop A. That means: sparkle cleanup approved; clip trims and loop seams approved; phone hero uses option (b) now (headline only in the sky band, the rest of the hero block on a cream panel under the painting), option (a) a tall 9:16 hero later from him; s09_first.png is ignored (first frame of s09.mp4 is used, as HANDOFF says); soft 720p clips s09, s14 and small stills s02_last, s06_last kept for launch (a 1080p s09 would help most); repo size fine; no sample ads, so scene 12 and Work stay hidden.
 - 2026-12-19, Sathwik in chat: "Commit and push after every step ... Never push to main." Stop only at A, B, C, D or a choice that is his.
 
 ## Environment (smoke test, 2026-12-19)
