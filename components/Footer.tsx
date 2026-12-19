@@ -48,9 +48,9 @@ export function FooterPanel({ className = "", framed = false }: { className?: st
 
 export default function Footer() {
   return (
-    <footer className="site-footer border-t border-gold">
-      <div className="mx-auto max-w-[1200px]">
-        <FooterPanel />
+    <footer className="site-footer">
+      <div className="site-footer__inner">
+        <FooterPanel className="footer-panel--page" framed />
       </div>
     </footer>
   );

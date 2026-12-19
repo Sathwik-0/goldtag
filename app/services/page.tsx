@@ -18,6 +18,7 @@ export default function Services() {
           still="s13_last"
           alt="A framed plan seen from above, with a Greek key border and a paw print in each corner: a crew sets the golden bowl on its plinth."
           title="Services"
+          place="right"
         />
         <div className="page-body bg-cream">
           {/* Shown as proposed until real clients exist (HANDOFF.md, Every other page). */}
@@ -42,12 +43,13 @@ export default function Services() {
               <p className="body-copy mt-3">{fit.notFit}</p>
             </div>
           </section>
-          <section>
-            <p className="label">{terms.disclosureLabel}</p>
-            <p className="body-copy mt-3">{terms.meta}</p>
+          <section className="split">
+            <div>
+            <p className="label chip">{terms.disclosureLabel}</p>
+            <p className="body-copy mt-4">{terms.meta}</p>
             <p className="body-copy mt-3">{terms.honesty}</p>
-          </section>
-          <section>
+            </div>
+            <div>
             <h2 className="h-section">
               {questions.headingLead} <span className="script qs__script">{questions.headingScript}</span>
             </h2>
@@ -58,6 +60,7 @@ export default function Services() {
                   <p className="body-copy">{q.a}</p>
                 </details>
               ))}
+            </div>
             </div>
           </section>
           <p>

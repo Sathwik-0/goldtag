@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import Todo from "@/components/Todo";
 import { TagGlyph } from "@/components/Wordmark";
 import { chapters, method, pages, topBar } from "@/content/copy";
+import { isProd } from "@/lib/env";
 
 const p = pages.creativeStrategy;
 
@@ -29,10 +30,12 @@ export default function CreativeStrategy() {
           alt="An old olive tree on a marble terrace, its branches hung with many small brass tags."
           title={p.headline}
           section="Creative Strategy"
+          place="left"
         />
         <div className="page-body bg-cream">
-          <p className="h-small max-w-[34em]">{p.line}</p>
-          <div className="cols">
+          <p className="h-section cs__line">{p.line}</p>
+          {/* the three columns have no words yet: development only */}
+          {!isProd && <div className="cols">
             {p.columns.map((c) => (
               <section key={c} className="col">
                 <h2 className="label">{c}</h2>
@@ -40,9 +43,9 @@ export default function CreativeStrategy() {
                 <Todo what={`${c.toLowerCase()} copy`} />
               </section>
             ))}
-          </div>
+          </div>}
           <section>
-            <h2 className="label">{chapters.method}</h2>
+            <h2 className="label chip">{chapters.method}</h2>
             <ol className="steps">
               {steps.map(({ b, metal }) => (
                 <li key={b.headline} className="step">
