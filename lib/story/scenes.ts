@@ -54,7 +54,7 @@ export const scenes: Scene[] = [
     alt: "An old olive tree on a marble terrace, its branches hung with many small brass tags.",
   },
   {
-    id: "s05", frame: [0.52, 0.33, 0.68, 0.60], num: 5, chapter: "method", label: chapters.method, mode: "still", finalMode: "scrub", screens: 1.5,
+    id: "s05", frame: [0.52, 0.33, 0.655, 0.60], num: 5, chapter: "method", label: chapters.method, mode: "still", finalMode: "scrub", screens: 1.5,
     stills: ["s05_first", "s05_last"], enter: "crossfade", copy: "s05", copySide: "left", ground: "cream", tone: "light",
     alt: "Among the brass tags on the olive tree one tag turns gold, and a hand holds the golden tag up against a cream ground.",
   },

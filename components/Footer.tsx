@@ -6,13 +6,15 @@ import { liveMain, liveQuiet } from "@/content/nav";
 import { siteEmail } from "@/lib/env";
 import Wordmark from "./Wordmark";
 import Todo from "./Todo";
+import { CropFrame } from "./HairlineLayer";
 
 const BUILT = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 
-export function FooterPanel({ className = "" }: { className?: string }) {
+export function FooterPanel({ className = "", framed = false }: { className?: string; framed?: boolean }) {
   const email = siteEmail();
   return (
     <div className={`footer-panel ${className}`}>
+      {framed && <CropFrame className="footer-panel__frame" all />}
       <Wordmark tone="light" />
       <p className="h-small mt-4">{footer.tagline}</p>
       <hr className="rule my-8" />
