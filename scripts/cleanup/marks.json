@@ -1,0 +1,35 @@
+{
+  "_note": "Sparkle marks, confirmed by eye on 4x crops (2026-12-19). cx, cy = centre in original pixels; size = 96 px detection window (star about half that). Clips list frame space marks in the clip's own pixels.",
+  "stills": {
+    "about_terrace.png": [{"cx": 2600, "cy": 1410, "size": 96}],
+    "s01.png": [{"cx": 2600, "cy": 1410, "size": 96}],
+    "s02_last.png": [],
+    "s03_first.png": [{"cx": 2600, "cy": 1410, "size": 96}],
+    "s03_last.png": [{"cx": 2600, "cy": 1410, "size": 96}],
+    "s04_last.png": [{"cx": 2600, "cy": 1410, "size": 96}],
+    "s05_first.png": [{"cx": 2600, "cy": 1410, "size": 96}],
+    "s05_last.png": [{"cx": 2600, "cy": 1410, "size": 96}],
+    "s06_first.png": [{"cx": 2600, "cy": 1410, "size": 96}],
+    "s06_last.png": [],
+    "s08.png": [{"cx": 2600, "cy": 1410, "size": 96}],
+    "s09_first.png": [{"cx": 2600, "cy": 1410, "size": 96}],
+    "s09_last.png": [{"cx": 2600, "cy": 1410, "size": 96}],
+    "s10_last.png": [{"cx": 2600, "cy": 1410, "size": 96}],
+    "s11_last.png": [{"cx": 2600, "cy": 1410, "size": 96}],
+    "s13_first.png": [{"cx": 2600, "cy": 1410, "size": 96}],
+    "s13_last.png": [{"cx": 2600, "cy": 1410, "size": 96}],
+    "s14_first.png": [{"cx": 2600, "cy": 1410, "size": 96}],
+    "s14_last.png": [{"cx": 2600, "cy": 1410, "size": 96}],
+    "s15.png": [{"cx": 2600, "cy": 1410, "size": 96}],
+    "s15_last.png": [{"cx": 2600, "cy": 1410, "size": 96}],
+    "s16.png": [{"cx": 2600, "cy": 1410, "size": 96, "method": "telea"}],
+    "s17_last.png": [{"cx": 2600, "cy": 1410, "size": 96}],
+    "s18.png": [{"cx": 2600, "cy": 1410, "size": 96}],
+    "s19_last.png": [{"cx": 2576, "cy": 1400, "size": 192}],
+    "s20_last.png": [{"cx": 2600, "cy": 1410, "size": 96}]
+  },
+  "refs": {
+    "hero.png": [{"cx": 2600, "cy": 1410, "size": 96}]
+  },
+  "clips": {}
+}
