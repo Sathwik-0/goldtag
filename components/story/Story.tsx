@@ -139,6 +139,20 @@ export default function Story({ children }: { children: React.ReactNode }) {
                   { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: dur.enter, clearProps: "filter" }, gap.settle)
                 .fromTo(support, { autoAlpha: 0, y: move.riseSmall },
                   { autoAlpha: 1, y: 0, duration: dur.follow, stagger: 0.06 }, `<${gap.follow}`);
+              // a script word in the headline writes itself on, left to right, as the headline lands
+              const script = lead?.querySelector<HTMLElement>(".script");
+              if (script) {
+                enter.fromTo(script, { clipPath: "inset(-20% 100% -40% -5%)" },
+                  { clipPath: "inset(-20% -5% -40% -5%)", duration: 0.9, ease: ease.inOut, clearProps: "clipPath" }, gap.settle + 0.15);
+              }
+              // Questions: the card strip grows from small with the scroll as the scene opens
+              const strip = block.querySelector<HTMLElement>(".qs__viewport");
+              if (strip) {
+                gsap.fromTo(strip, { scale: 0.78 }, {
+                  scale: 1, ease: ease.scrub,
+                  scrollTrigger: { trigger: sec, start: copyIn ? `top -${copyIn}%` : "top 8%", end: `top -${copyIn + 30}%`, scrub: true },
+                });
+              }
               let leave: gsap.core.Tween | null = null;
               const show = () => { leave?.kill(); enter.restart(); };
               const hide = () => {

@@ -775,8 +775,9 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 .live .qs__head { text-shadow: 0 0 24px color-mix(in srgb, var(--cream) 85%, transparent); }
 .live .qs__q { font-size: clamp(1.7rem, 3vw, 2.6rem); }
 .live .qs__count { display: inline-block; text-shadow: 0 0 10px var(--cream), 0 0 20px var(--cream); }
-.live .qs__a { opacity: 0; transition: opacity 300ms ease; }
-.live .qs__item[data-on] .qs__a { opacity: 1; transition-delay: 150ms; }
+/* the answer waits for its card to settle, then sharpens from a blur (leaves quickly, no wait) */
+.live .qs__a { opacity: 0; filter: blur(6px); transition: opacity var(--dur-exit) var(--ease-out), filter var(--dur-exit) var(--ease-out); }
+.live .qs__item[data-on] .qs__a { opacity: 1; filter: none; transition-duration: var(--dur-enter); transition-delay: 320ms; }
 .live .qs__count { margin-top: 1.4rem; }
 
 /* phone: copy rises in a soft panel in the lower third; hero headline in the sky, the rest on cream */
