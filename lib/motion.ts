@@ -43,3 +43,7 @@ export const move = {
   rise: 14, // px a headline rises
   riseSmall: 8, // px supporting lines rise
 } as const;
+
+/** How far a painting slowly pushes in across its scene (scrubbed). Desktop stills are 2560 wide, so
+ *  1.15 stays sharp at 1440; phone portraits have no spare pixels, so they barely move. */
+export const push = { desk: 1.15, phone: 1.06 } as const;

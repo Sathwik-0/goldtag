@@ -9,7 +9,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import HairlineLayer from "../HairlineLayer";
 import { scenes } from "@/lib/story/scenes";
-import { setupMotion, ease, dur, gap, move } from "@/lib/motion";
+import { setupMotion, ease, dur, gap, move, push } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -83,6 +83,20 @@ export default function Story({ children }: { children: React.ReactNode }) {
             copyIn = 50;
           }
 
+          // 2b. no dead holds: the painting keeps a slow push in for as long as it is on screen, toward the
+          //     detail its crop frame marks (or the centre), so the page never sits still for long
+          const sc = scenes.find((x) => x.id === sec.dataset.scene);
+          const fr = !phone && sc?.frame;
+          // a scene that opens on the same still the last one ended on carries on from where that push stopped
+          const prev = scenes[scenes.indexOf(sc!) - 1];
+          const amount = phone ? push.phone : push.desk;
+          const from = prev && sc && prev.stills.at(-1) === sc.stills[0] ? amount : 1;
+          gsap.fromTo(fig, { scale: from }, {
+            scale: from + (amount - 1), ease: ease.scrub,
+            transformOrigin: fr ? `${((fr[0] + fr[2]) / 2) * 100}% ${((fr[1] + fr[3]) / 2) * 100}%` : "50% 50%",
+            scrollTrigger: { trigger: sec, start: i === 0 ? "top top" : "top bottom", end: "bottom top", scrub: true },
+          });
+
           // 3. copy: the words wait until the picture has settled, then play once (not scrubbed):
           //    the headline sharpens from a blur as it rises, the chip, hairline and body follow a beat later.
           //    They leave together in a quick blur fade before the next picture arrives, and replay on the way back.
@@ -111,7 +125,8 @@ export default function Story({ children }: { children: React.ReactNode }) {
                 leave = gsap.to(copy, { autoAlpha: 0, y: -move.riseSmall, filter: "blur(4px)", duration: dur.exit, ease: ease.out });
               };
               ScrollTrigger.create({
-                trigger: sec, start: `top -${copyIn}%`, end: "bottom 55%",
+                // starts as the picture finishes arriving; leaves just before the next picture starts (bottom 35%)
+                trigger: sec, start: copyIn ? `top -${copyIn}%` : "top 8%", end: "bottom 45%",
                 onEnter: show, onEnterBack: show, onLeave: hide, onLeaveBack: hide,
               });
             }
