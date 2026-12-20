@@ -226,14 +226,46 @@ export default function Story({ children }: { children: React.ReactNode }) {
           cleanups.push(() => qs.removeEventListener("gt:q-pick", onPick));
         }
 
-        // Scene 18: lines of light join the stars as the scene enters
+        // Scene 18 as one chain, picture first (docs/pear-motion-study.md, Q): the Herald rises in from the left,
+        // Sirius flares, the other stars light outward from it, the lines join them; then the words and the glass
+        // fields arrive. The picture part follows the scroll; the words play once.
         const lines = root.current!.querySelectorAll<SVGLineElement>(".cm__line");
         const s18 = lines[0]?.closest<HTMLElement>(".scene");
         if (s18) {
-          gsap.fromTo(lines, { strokeDashoffset: 1 }, {
-            strokeDashoffset: 0, ease: "none", stagger: 0.12,
-            scrollTrigger: { trigger: s18, start: "top 20%", end: "top -40%", scrub: true },
+          const cm = s18.querySelector<SVGSVGElement>(".cm")!;
+          const sirius = cm.querySelector<SVGCircleElement>("#sirius")!;
+          const glow = cm.querySelector<SVGCircleElement>("#sirius-glow")!;
+          const sx = +sirius.getAttribute("cx")!, sy = +sirius.getAttribute("cy")!;
+          const others = [...cm.querySelectorAll<SVGCircleElement>(".cm__star")]
+            .filter((c) => c !== sirius)
+            .sort((a, b) => Math.hypot(+a.getAttribute("cx")! - sx, +a.getAttribute("cy")! - sy) - Math.hypot(+b.getAttribute("cx")! - sx, +b.getAttribute("cy")! - sy));
+          const chain = gsap.timeline({
+            defaults: { ease: ease.scrub },
+            scrollTrigger: { trigger: s18, start: "top 60%", end: "top -45%", scrub: true },
           });
+          if (!phone) chain.fromTo(s18.querySelectorAll(".pic"), { xPercent: -7, yPercent: 3 }, { xPercent: 0, yPercent: 0, ease: ease.out, duration: 0.35 }, 0);
+          chain
+            .fromTo(sirius, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04 }, 0.3)
+            .fromTo(glow, { attr: { r: 0 }, autoAlpha: 0 }, { attr: { r: 4.4 }, autoAlpha: 1, duration: 0.08 }, 0.3)
+            .to(glow, { attr: { r: 2.2 }, duration: 0.1 }, ">")
+            .fromTo(others, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05, stagger: 0.025 }, 0.36)
+            .fromTo(lines, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.3, stagger: 0.04 }, 0.45);
+
+          const block = s18.querySelector<HTMLElement>(".copy .block");
+          if (block) {
+            const head = block.querySelector<HTMLElement>("h2");
+            const body = block.querySelector<HTMLElement>(".block__body");
+            const fields = block.querySelectorAll<HTMLElement>(".audit-form > *");
+            const enter = gsap.timeline({ paused: true, defaults: { ease: ease.out } })
+              .fromTo(head, { autoAlpha: 0, y: move.rise, filter: `blur(${move.blur}px)` }, { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: dur.enter, clearProps: "filter" })
+              .fromTo(body, { autoAlpha: 0, y: move.riseSmall }, { autoAlpha: 1, y: 0, duration: dur.follow }, `<${gap.follow}`)
+              .fromTo(fields, { autoAlpha: 0, x: 24, y: -8 }, { autoAlpha: 1, x: 0, y: 0, duration: dur.follow, stagger: 0.07, clearProps: "transform" }, `<${gap.follow}`);
+            ScrollTrigger.create({
+              trigger: block, start: "top 85%",
+              onEnter: () => enter.restart(),
+              onLeaveBack: () => enter.pause(0),
+            });
+          }
         }
 
         // Scene 1: the hero loop starts only after the poster is on screen, on laptops with data to spare
