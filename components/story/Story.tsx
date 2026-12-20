@@ -44,6 +44,8 @@ export default function Story({ children }: { children: React.ReactNode }) {
           figs.forEach((f, j) => f.toggleAttribute("data-near", j + 1 >= i && j <= i + 2));
           if (topbar) {
             topbar.dataset.tone = s.dataset.tone ?? "light";
+            // words scroll under the bar only in the flowing scenes: feather the bar there, nowhere else
+            topbar.toggleAttribute("data-feather", s.hasAttribute("data-flow"));
           }
           layer.dataset.tone = s.dataset.tone ?? "light";
           layer.dataset.ground = s.dataset.ground ?? "";
@@ -195,6 +197,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
           cleanups.forEach((c) => c());
           if (topbar) {
             topbar.dataset.tone = "light";
+            topbar.removeAttribute("data-feather");
           }
           figs.forEach((f, j) => f.toggleAttribute("data-near", j < 2));
           video?.pause();
