@@ -47,3 +47,16 @@ export const move = {
 /** How far a painting slowly pushes in across its scene (scrubbed). Desktop stills are 2560 wide, so
  *  1.15 stays sharp at 1440; phone portraits have no spare pixels, so they barely move. */
 export const push = { desk: 1.15, phone: 1.06 } as const;
+
+/** How chapter breaks hand over (docs/pear-motion-study.md, fix 4). Every other scene crossfades.
+ *  rise: the next painting is uncovered by a soft edge rising from the foot.
+ *  sweep: a soft edge sweeps across from the left.
+ *  zoomOut: the next painting settles from slightly large while it fades in.
+ *  zoomThrough: the outgoing painting zooms into its framed detail while the next fades in. */
+export type Handover = "rise" | "sweep" | "zoomOut" | "zoomThrough";
+export const handover: Record<string, Handover> = {
+  s09: "zoomOut",
+  s13: "rise",
+  s16: "zoomThrough",
+  s17: "sweep",
+};

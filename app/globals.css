@@ -625,6 +625,9 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 .live .fig[data-near] { display: block; }
 .live .scene ~ .scene .fig { opacity: 0; visibility: hidden; }
 .live .pic + .pic { opacity: 0; visibility: hidden; }
+/* chapter hand overs (Story.tsx, lib/motion.ts): a soft edge uncovers the next painting as --wipe runs 0% to 118% */
+.live .fig[data-wipe] { --wipe: 0%; --wipe-dir: to top; -webkit-mask-image: linear-gradient(var(--wipe-dir), #000 calc(var(--wipe) - 18%), transparent var(--wipe)); mask-image: linear-gradient(var(--wipe-dir), #000 calc(var(--wipe) - 18%), transparent var(--wipe)); }
+.live .fig[data-wipe="sweep"] { --wipe-dir: 100deg; }
 .live .hero-loop {
   display: block;
   position: absolute;

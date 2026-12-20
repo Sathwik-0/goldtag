@@ -9,7 +9,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import HairlineLayer from "../HairlineLayer";
 import { scenes } from "@/lib/story/scenes";
-import { setupMotion, ease, dur, gap, move, push } from "@/lib/motion";
+import { setupMotion, ease, dur, gap, move, push, handover } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -65,12 +65,33 @@ export default function Story({ children }: { children: React.ReactNode }) {
           // scene 20 is the footer: a plain block at the end of the page that scrolls in whole
           if (sec.dataset.chapter === "footer") return;
 
-          // 1. the painting arrives: crossfade over the last third of a screen before the scene starts
+          // 1. the painting arrives: a crossfade over the last third of a screen before the scene starts,
+          //    or, at a chapter break, its own hand over (lib/motion.ts, handover)
+          const kind = handover[sec.dataset.scene ?? ""];
           if (i > 0) {
-            gsap.fromTo(fig, { autoAlpha: 0 }, {
-              autoAlpha: 1, ease: "none",
-              scrollTrigger: { trigger: sec, start: "top 35%", end: "top top", scrub: true },
-            });
+            const arrive = { trigger: sec, start: "top 35%", end: "top top", scrub: true };
+            if (kind === "rise" || kind === "sweep") {
+              fig.dataset.wipe = kind;
+              gsap.set(fig, { autoAlpha: 1 });
+              gsap.fromTo(fig, { "--wipe": "0%" }, {
+                "--wipe": "118%", ease: ease.scrub,
+                scrollTrigger: { ...arrive, start: "top 75%" },
+              });
+            } else {
+              gsap.fromTo(fig, { autoAlpha: 0 }, { autoAlpha: 1, ease: "none", scrollTrigger: arrive });
+            }
+            if (kind === "zoomOut") {
+              gsap.fromTo(pics, { scale: 1.12 }, { scale: 1, ease: ease.scrub, scrollTrigger: { ...arrive, end: "top -15%" } });
+            }
+            if (kind === "zoomThrough") {
+              const prevSc = scenes.find((x) => x.id === sections[i - 1].dataset.scene);
+              const pf = !phone && prevSc?.frame;
+              gsap.fromTo(figs[i - 1].querySelectorAll(".pic"), { scale: 1 }, {
+                scale: phone ? 1.35 : 1.8, ease: ease.scrub,
+                transformOrigin: pf ? `${((pf[0] + pf[2]) / 2) * 100}% ${((pf[1] + pf[3]) / 2) * 100}%` : "50% 50%",
+                scrollTrigger: { ...arrive, start: "top 80%" },
+              });
+            }
           }
 
           // 2. scenes with two stills crossfade from first to last early in the scene
