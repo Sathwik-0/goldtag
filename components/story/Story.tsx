@@ -1,7 +1,7 @@
 "use client";
 // The scroll engine for Phase 1 (stills). Native scroll; GSAP ScrollTrigger turns each scene's scroll range into
-// crossfades between its stills and the next scene, and fades its copy in after the picture settles and out
-// before the next one arrives. Runs only when <html> has the "live" class (set before paint, see app/layout.tsx).
+// crossfades between its stills and the next scene. Copy plays once after the picture settles and leaves
+// before the next one arrives (timings in lib/motion.ts, rules in docs/pear-motion-study.md). Runs only when <html> has the "live" class (set before paint, see app/layout.tsx).
 // Phase 2 swaps the stills for the WebGL2 canvas and frame sequences; the scene ranges stay the same.
 import { useRef } from "react";
 import gsap from "gsap";
@@ -9,6 +9,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import HairlineLayer from "../HairlineLayer";
 import { scenes } from "@/lib/story/scenes";
+import { setupMotion, ease, dur, gap, move } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -19,6 +20,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
     (_ctx, contextSafe) => {
       const html = document.documentElement;
       if (!html.classList.contains("live") || !root.current) return;
+      setupMotion();
 
       const mm = gsap.matchMedia();
       mm.add({ phone: "(max-width: 899px)", desk: "(min-width: 900px)" }, (mctx) => {
@@ -81,18 +83,38 @@ export default function Story({ children }: { children: React.ReactNode }) {
             copyIn = 50;
           }
 
-          // 3. copy enters after the picture settles and leaves before the next one arrives
+          // 3. copy: the words wait until the picture has settled, then play once (not scrubbed):
+          //    the headline sharpens from a blur as it rises, the chip, hairline and body follow a beat later.
+          //    They leave together in a quick blur fade before the next picture arrives, and replay on the way back.
           if (copy && !flow) {
-            if (i > 0) {
-              gsap.fromTo(copy, { autoAlpha: 0, y: 20 }, {
-                autoAlpha: 1, y: 0, ease: "none",
-                scrollTrigger: { trigger: sec, start: `top -${copyIn}%`, end: `top -${copyIn + 20}%`, scrub: true },
+            if (i === 0) {
+              gsap.fromTo(copy, { autoAlpha: 1, y: 0 }, {
+                autoAlpha: 0, y: -20, ease: "none", immediateRender: false,
+                scrollTrigger: { trigger: sec, start: "bottom 55%", end: "bottom 35%", scrub: true },
+              });
+            } else {
+              const block = copy.querySelector<HTMLElement>(".copy__inner > *") ?? copy;
+              const parts = [...block.children].filter((el) => !el.classList.contains("crop")) as HTMLElement[];
+              const lead = parts.find((el) => /^H[1-3]$/.test(el.tagName)) ?? parts[0];
+              const support = parts.filter((el) => el !== lead);
+              gsap.set(copy, { autoAlpha: 0 });
+              const enter = gsap.timeline({ paused: true, defaults: { ease: ease.out } })
+                .set(copy, { autoAlpha: 1, y: 0, filter: "none" })
+                .fromTo(lead, { autoAlpha: 0, y: move.rise, filter: `blur(${move.blur}px)` },
+                  { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: dur.enter, clearProps: "filter" }, gap.settle)
+                .fromTo(support, { autoAlpha: 0, y: move.riseSmall },
+                  { autoAlpha: 1, y: 0, duration: dur.follow, stagger: 0.06 }, `<${gap.follow}`);
+              let leave: gsap.core.Tween | null = null;
+              const show = () => { leave?.kill(); enter.restart(); };
+              const hide = () => {
+                enter.pause();
+                leave = gsap.to(copy, { autoAlpha: 0, y: -move.riseSmall, filter: "blur(4px)", duration: dur.exit, ease: ease.out });
+              };
+              ScrollTrigger.create({
+                trigger: sec, start: `top -${copyIn}%`, end: "bottom 55%",
+                onEnter: show, onEnterBack: show, onLeave: hide, onLeaveBack: hide,
               });
             }
-            gsap.fromTo(copy, { autoAlpha: 1, y: 0 }, {
-              autoAlpha: 0, y: -20, ease: "none", immediateRender: false,
-              scrollTrigger: { trigger: sec, start: "bottom 55%", end: "bottom 35%", scrub: true },
-            });
           }
 
         });
