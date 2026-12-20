@@ -1080,3 +1080,12 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 .topbar { --away: 0s; transition: color var(--dur-ui) ease, background-color var(--dur-overlay) ease, border-color var(--dur-overlay) ease, opacity var(--dur-exit) var(--ease-out), visibility 0s linear var(--away); }
 .hl { --away: 0s; transition: opacity var(--dur-exit) var(--ease-out), visibility 0s linear var(--away); }
 .topbar[data-away], .hl[data-away] { --away: var(--dur-exit); opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* Scene 1 on load (live only, so never with reduced motion): the painting sharpens from a blur, the button
+   settles from a pale ghost, the small print follows a beat later. CSS, so it starts with the first paint. */
+@keyframes hero-sharpen { from { filter: blur(12px); transform: scale(1.03); } }
+@keyframes hero-settle { from { opacity: 0; transform: scale(0.97); } }
+@keyframes hero-follow { from { opacity: 0; transform: translateY(6px); } }
+.live .scene[data-scene="s01"] .pic img { animation: hero-sharpen 700ms var(--ease-out) both; }
+.live .hero__btn { animation: hero-settle var(--dur-follow) var(--ease-out) 520ms both; }
+.live .hero__under, .live .hero__hair { animation: hero-follow var(--dur-follow) var(--ease-out) 680ms both; }

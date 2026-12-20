@@ -123,9 +123,12 @@ export default function Story({ children }: { children: React.ReactNode }) {
           //    They leave together in a quick blur fade before the next picture arrives, and replay on the way back.
           if (copy && !flow) {
             if (i === 0) {
-              gsap.fromTo(copy, { autoAlpha: 1, y: 0 }, {
-                autoAlpha: 0, y: -20, ease: "none", immediateRender: false,
-                scrollTrigger: { trigger: sec, start: "bottom 55%", end: "bottom 35%", scrub: true },
+              // the hero words leave first, clipped away toward the left, before the picture changes
+              const shut = "inset(-10% 100% -10% -10%)", open = "inset(-10% -10% -10% -10%)";
+              ScrollTrigger.create({
+                trigger: sec, start: "bottom 60%",
+                onEnter: () => gsap.to(copy, { clipPath: shut, autoAlpha: 0, duration: dur.exit + 0.15, ease: ease.inOut, overwrite: true }),
+                onLeaveBack: () => gsap.to(copy, { clipPath: open, autoAlpha: 1, duration: dur.enter, ease: ease.out, overwrite: true }),
               });
             } else {
               const block = copy.querySelector<HTMLElement>(".copy__inner > *") ?? copy;
