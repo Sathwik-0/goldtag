@@ -16,7 +16,7 @@ export type Layer = {
   live?: boolean; // video: upload again on every draw
 };
 
-export const MODE = { none: 0, crossfade: 1, breakup: 2, flood: 3, burn: 4, paper: 5 } as const;
+export const MODE = { none: 0, crossfade: 1, breakup: 2, flood: 3, burn: 4, paper: 5, crumble: 6 } as const;
 
 export type DrawState = {
   a: Layer;
@@ -24,6 +24,9 @@ export type DrawState = {
   mode: number;
   t: number;
   dither?: number;
+  /** crumble: cell size in CSS pixels, and the edge it starts from (ellipse in image uv: cx, cy, rx, ry) */
+  cell?: number;
+  edge?: [number, number, number, number];
   flood?: { x: number; y: number };
   flash?: { x: number; y: number; amt: number };
   drift?: number;
@@ -86,7 +89,7 @@ export class Compositor {
     for (const n of [
       "uA", "uB", "uRes", "uAspect", "uZoom", "uPan", "uShift", "uMode", "uT", "uDither", "uPixelSize", "uLapis",
       "uFloodOrigin", "uFlood", "uDot", "uDotSize", "uBurn", "uBurnEdge", "uGlow", "uFlash", "uPaper",
-      "uFringe", "uTime", "uDrift",
+      "uFringe", "uTime", "uDrift", "uCell", "uEdge",
     ]) this.u[n] = gl.getUniformLocation(prog, n);
     gl.uniform1i(this.u.uA, 0);
     gl.uniform1i(this.u.uB, 1);
@@ -180,6 +183,9 @@ export class Compositor {
     gl.uniform1f(u.uFringe, 1.6 * this.dpr);
     gl.uniform1f(u.uTime, s.time);
     gl.uniform1f(u.uDrift, s.drift ?? 1);
+    gl.uniform1f(u.uCell, (s.cell ?? 28) * this.dpr);
+    const e = s.edge ?? [0.5, 0.5, 0.5, 0.5];
+    gl.uniform4f(u.uEdge, e[0], e[1], e[2], e[3]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 

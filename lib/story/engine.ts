@@ -23,6 +23,9 @@ const TAG = { x: 0.930, y: 0.614 }; // the tag in s06's last frame: scene 7's fl
 const ARRIVE = 0.65; // a scene arrives over the last 65% of a screen before its top reaches the top (Story.tsx: top 35%)
 const ARRIVAL_MS = 1500; // the hero comes into focus from coarse pixels (HANDOFF: about 1.5 s)
 const S02_FILM = 0.75; // scene 2: the trimmed clip fills the first three quarters, then it settles on s02_last
+// the bowl's outer edge in s02_last (the rim close up), an ellipse in image uv fitted by eye to its silhouette:
+// the crumble into the engraver starts there
+const RIM_EDGE: [number, number, number, number] = [0.9, 0.86, 0.48, 0.76];
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -174,9 +177,9 @@ export function createEngine({ canvas, sections, phone, onArrived, onFail }: Opt
       return a && b ? out({ a, b, mode: MODE.crossfade, t: smooth((p - S02_FILM) / (1 - S02_FILM)) }) : null;
     }
     if (y < T.s03) {
-      // scene 3: the gold blooms to a white ground and burns through to the engraver
+      // scene 3: the bowl crumbles from its outer edge and the engraver shows through (a crossfade under reduced motion)
       const a = still("s02_last"), b = frame("s03", 0);
-      return a && b ? out({ a, b, mode: MODE.burn, t: arrive("s03", y) }) : null;
+      return a && b ? out(crumble(a, b, arrive("s03", y))) : null;
     }
     // scenes 3 to 6: each film scrubs through its own range; the next one crossfades in as it arrives
     for (const [id, next] of [["s03", "s04"], ["s04", "s05"], ["s05", "s06"]] as const) {
@@ -209,10 +212,25 @@ export function createEngine({ canvas, sections, phone, onArrived, onFail }: Opt
     });
   };
 
+  // the bowl's crumble into scene 3; asked for less motion mid visit, a plain crossfade instead
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const crumble = (a: Layer, b: Layer, t: number): Omit<DrawState, "time"> =>
+    reduce.matches
+      ? { a, b, mode: MODE.crossfade, t: smooth(t) }
+      : { a, b, mode: MODE.crumble, t, cell: phone ? 22 : 30, edge: RIM_EDGE };
+
   // ---- phones: only scene 2 plays, over the still story; the canvas fades in as it arrives and out to s02_last
   const mobile = (y: number, now: number): (DrawState & { show: number }) | null => {
     const inA = arrive("s02", y);
     if (inA <= 0 || y >= T.s03) return null;
+    if (y >= T.s03 - ARRIVE * H) {
+      // the bowl crumbles into the engraver, on the two stills, cropped and pushed like the still story's
+      const a = still("s02_last"), b = still("s03_first");
+      if (!a || !b) return null;
+      Object.assign(a, phoneShift(a, 0.70), { zoom: pushOf("s02", y, 1) });
+      Object.assign(b, phoneShift(b, 0.72), { zoom: pushOf("s03", y, 1) });
+      return { ...crumble(a, b, arrive("s03", y)), time: now / 1000, show: 1 };
+    }
     const p = film("s02", y);
     const k = y < T.s02 ? 0 : Math.min(1, p / S02_FILM);
     const a = frame("s02", k);
@@ -221,8 +239,15 @@ export function createEngine({ canvas, sections, phone, onArrived, onFail }: Opt
     // and the same push the still story gives them
     Object.assign(a, phoneShift(a, 0.53 + 0.17 * smooth(k)));
     a.zoom = y < T.s02 ? pushOf("s01", y, 1) : pushOf("s02", y, 1);
-    const show = y < T.s02 ? smooth(inA) : 1 - smooth(clamp((p - S02_FILM) / (1 - S02_FILM)));
-    return { a, mode: MODE.none, t: 0, time: now / 1000, show };
+    if (y >= T.s02 && p >= S02_FILM) {
+      // the clip settles on s02_last, here on the canvas so the crumble can start from it
+      const b = still("s02_last");
+      if (b) {
+        Object.assign(b, phoneShift(b, 0.70), { zoom: a.zoom });
+        return { a, b, mode: MODE.crossfade, t: smooth(clamp((p - S02_FILM) / (1 - S02_FILM))), time: now / 1000, show: 1 };
+      }
+    }
+    return { a, mode: MODE.none, t: 0, time: now / 1000, show: y < T.s02 ? smooth(inA) : 1 };
   };
 
   // image uv to screen uv for the cover fit, for flood and flash origins
@@ -295,6 +320,9 @@ export function createEngine({ canvas, sections, phone, onArrived, onFail }: Opt
     if (dead) return;
     // frames wait for the picture the visitor sees first: on laptops the arrival, on phones the page load
     if (phone) {
+      // the two stills the crumble runs on
+      still("s02_last");
+      still("s03_first");
       if (document.readyState === "complete") loader.start();
       else window.addEventListener("load", () => loader.start(), { once: true });
     }

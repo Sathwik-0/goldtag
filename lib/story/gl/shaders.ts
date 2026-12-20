@@ -4,7 +4,7 @@
 //   (uFloodOrigin, uFlood), halftone (uDot, uDotSize), noise burn (uBurn, uBurnEdge, uGlow), paper (uPaper),
 //   rainbow fringe (uFringe), grain and drift (uTime, uDrift).
 // uMode picks how A and B meet: 0 A only, 1 crossfade, 2 breakup (edges into lapis pixels), 3 pixel flood,
-// 4 noise burn, 5 paper draw. Screen coordinates run top left to bottom right, like the images.
+// 4 noise burn, 5 paper draw, 6 crumble (A breaks into cells from an edge and falls away onto B). Screen coordinates run top left to bottom right, like the images.
 
 export const VERT = `#version 300 es
 in vec2 aPos;
@@ -38,6 +38,8 @@ uniform float uPaper;
 uniform float uFringe;
 uniform float uTime;
 uniform float uDrift;
+uniform float uCell;        // crumble: cell size, device pixels
+uniform vec4 uEdge;         // crumble: the edge it starts from, an ellipse in A's image uv (centre xy, radii zw)
 
 out vec4 outColor;
 
@@ -60,6 +62,17 @@ float fbm(vec2 p) {
   float s = 0.0, a = 0.5;
   for (int k = 0; k < 4; k++) { s += a * vnoise(p); p = p * 2.03 + 17.1; a *= 0.5; }
   return s / 0.9375;
+}
+
+// PCG hash (O'Neill): a stable, well spread value per cell, without the banding of fract(sin())
+uint pcg(uint v) {
+  uint s = v * 747796405u + 2891336453u;
+  uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;
+  return (w >> 22u) ^ w;
+}
+float pcg2(vec2 c) {
+  uvec2 u = uvec2(ivec2(c) + 65536);
+  return float(pcg(u.x + pcg(u.y))) / 4294967295.0;
 }
 
 float bayer4(vec2 cell) {
@@ -188,6 +201,36 @@ void main() {
     float k = clamp((n - thr) / w, 0.0, 1.0);
     float glow = (1.0 - abs(k * 2.0 - 1.0)) * step(0.0, n - thr) * step(n - thr, w);
     col = mix(b, a, k) + uGlow * glow * 0.9;
+  } else if (uMode == 6) {
+    // crumble: A breaks into cells, the cells nearest the edge first. A cell that has gone shrinks and slides
+    // down inside its own square (never past it), darkens through a Bayer dither into lapis, and glows gold
+    // just after it lets go. Where a cell has gone, B shows. At uT 0 every cell is whole (A exactly), at 1 none.
+    float bs = max(6.0, uCell);
+    vec2 cell = floor(px / bs);
+    vec2 l = px / bs - cell;
+    vec2 pc = (cell + 0.5) * bs / uRes;
+    vec2 ua = cover(pc, uAspect.xy, uZoom.x, uPan.xy, uShift.xy);
+    float ed = abs(length((ua - uEdge.xy) / uEdge.zw) - 1.0);
+    float span = 0.3;
+    float d = (1.0 - span) * clamp(mix(pcg2(cell), smoothstep(0.0, 0.85, ed), 0.62), 0.0, 1.0);
+    float k = clamp((uT - d) / span, 0.0, 1.0);
+    if (k <= 0.0) {
+      col = imgA(p);
+    } else if (k >= 1.0) {
+      col = imgB(p);
+    } else {
+      float s = 1.0 - smoothstep(0.0, 0.82, k);
+      vec2 c = vec2(0.5, 0.5 + (0.5 - 0.5 * s) * pow(k, 0.7));
+      vec2 q = (l - c) / max(s, 1e-3) + 0.5;
+      if (q.x >= 0.0 && q.x < 1.0 && q.y >= 0.0 && q.y < 1.0) {
+        vec3 a = imgA((cell + q) * bs / uRes);
+        float dk = smoothstep(0.05, 0.7, k);
+        col = mix(a, lapisDither(a * (1.0 - 0.35 * dk), floor(px / max(2.0, bs * 0.25))), dk);
+        col = mix(col, max(col, uGlow), (1.0 - smoothstep(0.0, 0.14, k)) * 0.55);
+      } else {
+        col = imgB(p);
+      }
+    }
   } else {
     // paper draw: ink lines of B draw in on A's paper, then the colour washes in
     vec2 tx = 1.5 / uRes;
@@ -210,7 +253,7 @@ void main() {
   // paper grain and fibre, then slow film grain, over everything
   float fibre = vnoise(px * vec2(0.9, 0.06)) * 0.6 + vnoise(px * 0.35) * 0.4;
   col *= 1.0 - uPaper * (fibre - 0.5) * 0.06;
-  float g = hash(px + floor(uTime * 24.0) * 7.13) - 0.5;
+  float g = hash(px + 7.13) - 0.5; // fixed grain: nothing shimmers while the page is still
   col += g * 0.032 * uPaper;
 
   outColor = vec4(clamp(col, 0.0, 1.0), 1.0);
