@@ -210,8 +210,13 @@ export function createEngine({ canvas, sections, phone, onArrived, onFail }: Opt
     const inA = arrive("s02", y);
     if (inA <= 0 || y >= T.s03) return null;
     const p = film("s02", y);
-    const a = frame("s02", y < T.s02 ? 0 : Math.min(1, p / S02_FILM));
+    const k = y < T.s02 ? 0 : Math.min(1, p / S02_FILM);
+    const a = frame("s02", k);
     if (!a) return null;
+    // line up with the portrait crops it fades over: the hero's at the start (x 0.53), s02_last's at the end (0.70),
+    // and the same push the still story gives them
+    Object.assign(a, phoneShift(a, 0.53 + 0.17 * smooth(k)));
+    a.zoom = y < T.s02 ? pushOf("s01", y, 1) : pushOf("s02", y, 1);
     const show = y < T.s02 ? smooth(inA) : 1 - smooth(clamp((p - S02_FILM) / (1 - S02_FILM)));
     return { a, mode: MODE.none, t: 0, time: now / 1000, show };
   };
