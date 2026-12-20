@@ -1103,3 +1103,20 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 
 /* scene 20 rises with a feathered top edge (Story.tsx runs --fe from 40% to 0% as it arrives) */
 .live .scene[data-scene="s20"] .fig { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fe, 0%)); mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fe, 0%)); }
+
+/* ---- Phase 2: the painted canvas (lib/story/engine.ts) ----
+   It lies over the still paintings and under the words. The engine sets its opacity; it shows only where it draws
+   (laptops: arrival to scene 7; phones: scene 2). "gl" is set before paint on laptops with WebGL2, "arrived" once
+   the hero has come into focus. */
+.gl-canvas { display: none; }
+.live .gl-canvas {
+  display: block; position: fixed; inset: 0; width: 100%; height: 100%;
+  z-index: 0; pointer-events: none; opacity: 0; visibility: hidden;
+}
+/* until the canvas has the hero, hold its still back so the print can come into focus from pixels */
+.gl:not(.arrived) .scene[data-scene="s01"] .pic { visibility: hidden; }
+.gl .scene[data-scene="s01"] .pic img { animation: none; }
+/* the hero words wait for the arrival; the headline is revealed by SplitText (Story.tsx), this is its fallback */
+.gl:not(.arrived) .copy--hero *, .gl:not(.arrived) .hero__scroll { animation-play-state: paused !important; }
+.live .hero__h1 { animation-delay: 1.8s; }
+.live.arrived .hero__h1 { animation: none; }

@@ -41,3 +41,4 @@ ehthumbs.db
 /review/shots
 /reference
 /review/polish*
+/review/phase2/*.mjs

@@ -43,7 +43,8 @@ export const viewport: Viewport = {
 
 // Runs before first paint: the scroll story only goes live when motion is welcome and data is not scarce.
 // Without it (no JS, reduced motion, Save Data) the home page stays a calm stacked story.
-const LIVE = `try{var m=matchMedia("(prefers-reduced-motion: reduce)").matches,s=navigator.connection&&navigator.connection.saveData;if(!m&&!s)document.documentElement.classList.add("live")}catch(e){}`;
+// Laptops that can draw WebGL2 also get "gl": the painted canvas takes the arrival and chapter 1 (lib/story/engine.ts).
+const LIVE = `try{var d=document.documentElement,m=matchMedia("(prefers-reduced-motion: reduce)").matches,s=navigator.connection&&navigator.connection.saveData;if(!m&&!s){d.classList.add("live");if(matchMedia("(min-width: 900px)").matches&&"WebGL2RenderingContext" in window)d.classList.add("gl")}}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

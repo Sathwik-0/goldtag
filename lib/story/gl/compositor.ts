@@ -10,6 +10,8 @@ export type Layer = {
   zoom?: number;
   ox?: number; // zoom origin in image uv
   oy?: number;
+  sx?: number; // crop centre shift in image uv
+  sy?: number;
   live?: boolean; // video: upload again on every draw
 };
 
@@ -23,6 +25,7 @@ export type DrawState = {
   dither?: number;
   flood?: { x: number; y: number };
   flash?: { x: number; y: number; amt: number };
+  drift?: number;
   time: number;
 };
 
@@ -73,7 +76,7 @@ export class Compositor {
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
     for (const n of [
-      "uA", "uB", "uRes", "uAspect", "uZoom", "uPan", "uMode", "uT", "uDither", "uPixelSize", "uLapis",
+      "uA", "uB", "uRes", "uAspect", "uZoom", "uPan", "uShift", "uMode", "uT", "uDither", "uPixelSize", "uLapis",
       "uFloodOrigin", "uFlood", "uDot", "uDotSize", "uBurn", "uBurnEdge", "uGlow", "uFlash", "uPaper",
       "uFringe", "uTime", "uDrift",
     ]) this.u[n] = gl.getUniformLocation(prog, n);
@@ -154,6 +157,7 @@ export class Compositor {
     gl.uniform4f(u.uAspect, s.a.w, s.a.h, b.w, b.h);
     gl.uniform2f(u.uZoom, s.a.zoom ?? 1, b.zoom ?? 1);
     gl.uniform4f(u.uPan, s.a.ox ?? 0.5, s.a.oy ?? 0.5, b.ox ?? 0.5, b.oy ?? 0.5);
+    gl.uniform4f(u.uShift, s.a.sx ?? 0, s.a.sy ?? 0, b.sx ?? 0, b.sy ?? 0);
     const mode = s.b ? s.mode : MODE.none;
     gl.uniform1i(u.uMode, mode);
     gl.uniform1f(u.uT, s.t);
@@ -167,6 +171,7 @@ export class Compositor {
     gl.uniform3f(u.uFlash, s.flash?.x ?? 0.5, s.flash?.y ?? 0.5, s.flash?.amt ?? 0);
     gl.uniform1f(u.uFringe, 1.6 * this.dpr);
     gl.uniform1f(u.uTime, s.time);
+    gl.uniform1f(u.uDrift, s.drift ?? 1);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 

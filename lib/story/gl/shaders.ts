@@ -20,6 +20,7 @@ uniform vec2 uRes;          // canvas size in device pixels
 uniform vec4 uAspect;       // image sizes: A.w, A.h, B.w, B.h
 uniform vec2 uZoom;         // zoom of A and B (1 = cover)
 uniform vec4 uPan;          // zoom origins in image uv: A.xy, B.xy
+uniform vec4 uShift;        // crop centre shift in image uv (phones crop the wide frames off centre): A.xy, B.xy
 uniform int uMode;
 uniform float uT;           // transition amount for the modes that use it
 uniform float uDither;      // arrival: 1 coarse lapis pixels, 0 sharp
@@ -71,10 +72,10 @@ float bayer4(vec2 cell) {
 float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 
 // cover: the image fills the screen like CSS object-fit cover, zoomed about an origin, drifting slightly
-vec2 cover(vec2 p, vec2 img, float zoom, vec2 org) {
+vec2 cover(vec2 p, vec2 img, float zoom, vec2 org, vec2 shift) {
   float sa = uRes.x / uRes.y, ia = img.x / img.y;
   vec2 s = sa > ia ? vec2(1.0, ia / sa) : vec2(sa / ia, 1.0);
-  vec2 q = (p - 0.5) * s + 0.5;
+  vec2 q = (p - 0.5) * s + 0.5 + shift;
   float z = zoom * (1.0 + 0.012 * uDrift);
   vec2 drift = uDrift * 0.0035 * vec2(sin(uTime * 0.071), cos(uTime * 0.053));
   return org + (q - org) / z + drift;
@@ -94,8 +95,8 @@ vec3 tap(sampler2D t, vec2 uv) {
   return c;
 }
 
-vec3 imgA(vec2 p) { return tap(uA, cover(p, uAspect.xy, uZoom.x, uPan.xy)); }
-vec3 imgB(vec2 p) { return tap(uB, cover(p, uAspect.zw, uZoom.y, uPan.zw)); }
+vec3 imgA(vec2 p) { return tap(uA, cover(p, uAspect.xy, uZoom.x, uPan.xy, uShift.xy)); }
+vec3 imgB(vec2 p) { return tap(uB, cover(p, uAspect.zw, uZoom.y, uPan.zw, uShift.zw)); }
 
 // lapis two tone ordered dither of a colour, pixel by pixel
 vec3 lapisDither(vec3 c, vec2 cell) {

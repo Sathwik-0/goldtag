@@ -2,19 +2,25 @@
 // The scroll engine for Phase 1 (stills). Native scroll; GSAP ScrollTrigger turns each scene's scroll range into
 // crossfades between its stills and the next scene. Copy plays once after the picture settles and leaves
 // before the next one arrives (timings in lib/motion.ts, rules in docs/pear-motion-study.md). Runs only when <html> has the "live" class (set before paint, see app/layout.tsx).
-// Phase 2 swaps the stills for the WebGL2 canvas and frame sequences; the scene ranges stay the same.
+// Phase 2: the WebGL2 canvas (lib/story/engine.ts) draws the arrival and chapter 1 over the stills; the scene ranges stay the same.
 import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 import HairlineLayer from "../HairlineLayer";
 import { scenes } from "@/lib/story/scenes";
 import { setupMotion, ease, dur, gap, move, push, handover } from "@/lib/motion";
+import { createEngine, type Engine } from "@/lib/story/engine";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
+
+// scenes the canvas draws on laptops (arrival to scene 7); the still story takes over at scene 8
+const CANVAS_SCENES = new Set(["s01", "s02", "s03", "s04", "s05", "s06", "s07"]);
 
 export default function Story({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useGSAP(
     (_ctx, contextSafe) => {
@@ -38,6 +44,38 @@ export default function Story({ children }: { children: React.ReactNode }) {
         let current = -1;
         const cleanups: (() => void)[] = [];
 
+        // The painted canvas (lib/story/engine.ts). Laptops with WebGL2 ("gl", set before paint) get the arrival
+        // and chapter 1 on it; phones get scene 2's frames. Without it the still story shows, as in Phase 1.
+        let glOn = !phone && html.classList.contains("gl");
+        let engine: Engine | null = null;
+        let revealed = false;
+        const revealHero = () => {
+          if (revealed) return;
+          revealed = true;
+          html.classList.add("arrived");
+          // the headline comes in word by word, each word rising out of its line and sharpening as it lands
+          const h1 = sections[0]?.querySelector<HTMLElement>(".hero__h1");
+          if (!h1) return;
+          gsap.set(h1, { animation: "none", autoAlpha: 1, y: 0 });
+          SplitText.create(h1, {
+            type: "lines,words", mask: "lines", autoSplit: true,
+            onSplit: (self) => gsap.fromTo(self.words,
+              { yPercent: 105, filter: `blur(${move.blur}px)` },
+              { yPercent: 0, filter: "blur(0px)", duration: dur.enter + 0.35, ease: ease.out, stagger: 0.055, delay: 0.1, clearProps: "filter" }),
+          });
+        };
+        const failGl = () => {
+          glOn = false;
+          html.classList.remove("gl");
+          frames.forEach((f, id) => f.toggleAttribute("data-on", id === sections[current]?.dataset.scene));
+          revealHero();
+        };
+        if (canvasRef.current && (glOn || phone)) {
+          engine = createEngine({ canvas: canvasRef.current, sections, phone, onArrived: revealHero, onFail: failGl });
+          if (!engine) glOn = false;
+        }
+        if (!glOn) revealHero();
+
         const activate = (i: number) => {
           if (i === current) return;
           current = i;
@@ -53,7 +91,8 @@ export default function Story({ children }: { children: React.ReactNode }) {
           layer.dataset.ground = s.dataset.ground ?? "";
           layer.toggleAttribute("data-flow", s.hasAttribute("data-flow"));
           label.textContent = s.dataset.label ?? "";
-          frames.forEach((f, id) => f.toggleAttribute("data-on", id === s.dataset.scene));
+          // crop frames mark a detail in a still; over the moving film they would point at nothing
+          frames.forEach((f, id) => f.toggleAttribute("data-on", id === s.dataset.scene && !(glOn && CANVAS_SCENES.has(id))));
           ruler.toggleAttribute("data-on", s.dataset.chapter === "work" && !!s.dataset.label);
         };
 
@@ -193,6 +232,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
         const measure = () => {
           edges = sections.map((s) => s.getBoundingClientRect().top + window.scrollY);
           placeFrames();
+          engine?.measure();
         };
         const track = () => {
           const mid = window.scrollY + window.innerHeight / 2;
@@ -329,6 +369,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
 
         return () => {
           cleanups.forEach((c) => c());
+          engine?.destroy();
           if (topbar) {
             topbar.dataset.tone = "light";
             topbar.removeAttribute("data-feather");
@@ -345,6 +386,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
     <main id="story" ref={root} className="story">
       <HairlineLayer variant="story" scenes={scenes} />
       {children}
+      <canvas ref={canvasRef} className="gl-canvas" aria-hidden="true" />
     </main>
   );
 }

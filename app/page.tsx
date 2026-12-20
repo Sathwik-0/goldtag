@@ -8,7 +8,9 @@ import { scenes } from "@/lib/story/scenes";
 import { siteEmail } from "@/lib/env";
 
 // Phone scroll lengths are shorter: about 14 to 20 screens in all (HANDOFF.md, Phone).
-const phoneScreens = (screens: number, hasCopy: boolean) => (hasCopy ? Math.max(1.3, screens * 0.7) : 0.6);
+// Scene 2 plays its frames on phones too, so it keeps room to scrub.
+const phoneScreens = (screens: number, hasCopy: boolean, id: string) =>
+  id === "s02" ? 1.6 : hasCopy ? Math.max(1.3, screens * 0.7) : 0.6;
 
 export default function Home() {
   const email = siteEmail();
@@ -29,7 +31,7 @@ export default function Home() {
             data-label={s.label ?? ""}
             data-chapter={s.chapter}
             data-dup={duplicate ? "" : undefined}
-            style={{ "--screens": s.screens, "--screens-m": phoneScreens(s.screens, Boolean(s.copy)) } as React.CSSProperties}
+            style={{ "--screens": s.screens, "--screens-m": phoneScreens(s.screens, Boolean(s.copy), s.id) } as React.CSSProperties}
           >
             <figure className="fig" data-near={i < 2 ? "" : undefined}>
               {s.stills.map((name, k) => (
