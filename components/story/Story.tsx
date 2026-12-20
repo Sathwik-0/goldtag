@@ -12,6 +12,7 @@ import HairlineLayer from "../HairlineLayer";
 import { scenes } from "@/lib/story/scenes";
 import { setupMotion, ease, dur, gap, move, push, handover } from "@/lib/motion";
 import { createEngine, type Engine } from "@/lib/story/engine";
+import { startDiag, diag, note } from "@/lib/story/diag";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
@@ -25,7 +26,11 @@ export default function Story({ children }: { children: React.ReactNode }) {
   useGSAP(
     (_ctx, contextSafe) => {
       const html = document.documentElement;
-      if (!html.classList.contains("live") || !root.current) return;
+      startDiag();
+      if (!html.classList.contains("live") || !root.current) {
+        diag.engine("off: still story (reduced motion or save data, see notes)");
+        return;
+      }
       setupMotion();
 
       const mm = gsap.matchMedia();
@@ -47,6 +52,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
         // The painted canvas (lib/story/engine.ts). Laptops with WebGL2 ("gl", set before paint) get the arrival
         // and chapter 1 on it; phones get scene 2's frames. Without it the still story shows, as in Phase 1.
         let glOn = !phone && html.classList.contains("gl");
+        if (!phone && !glOn) note("laptop without the gl class: no WebGL2 in this browser, still story shown");
         let engine: Engine | null = null;
         let revealed = false;
         const revealHero = () => {

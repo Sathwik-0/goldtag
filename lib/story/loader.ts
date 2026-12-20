@@ -7,6 +7,8 @@
 export type Tier = "1440" | "768";
 type Manifest = { fps: number; tiers: Record<string, { count: number }> };
 
+import { diag, note } from "./diag";
+
 const FETCHES = 6;
 const DECODES = 2;
 
@@ -17,6 +19,7 @@ export class FrameLoader {
   private blobs = new Map<string, Blob>();
   private bitmaps = new Map<string, ImageBitmap>();
   private fetching = new Set<string>();
+  private failed = new Set<string>(); // missing or broken: never asked for again
   private decoding = new Set<string>();
   private allowed: string[] = [];
   private focusFilm = "";
@@ -41,9 +44,13 @@ export class FrameLoader {
       this.films.map(async (f) => {
         try {
           const r = await fetch(`/films/${f}/manifest.json`, { signal: this.abort.signal });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
           const m = (await r.json()) as Manifest;
-          this.counts.set(f, m.tiers[this.tier]?.count ?? 0);
-        } catch {
+          const n = m.tiers[this.tier]?.count ?? 0;
+          if (!n) note(`film ${f} has no ${this.tier} frames in its manifest`, true);
+          this.counts.set(f, n);
+        } catch (e) {
+          if (!this.abort.signal.aborted) note(`manifest missing: /films/${f}/manifest.json (${String(e)})`, true);
           this.counts.set(f, 0);
         }
       }),
@@ -134,7 +141,7 @@ export class FrameLoader {
       const cand: number[] = [];
       for (let k = 0; k < list.length; k++) {
         const key = `${list[k][0]}:${list[k][1]}`;
-        if (!this.blobs.has(key) && !this.fetching.has(key)) cand.push(k);
+        if (!this.blobs.has(key) && !this.fetching.has(key) && !this.failed.has(key)) cand.push(k);
       }
       cand.sort((x, y) => score(x) - score(y));
       for (const k of cand.slice(0, FETCHES - this.fetching.size)) this.fetchOne(list[k][0], list[k][1]);
@@ -146,9 +153,19 @@ export class FrameLoader {
     this.fetching.add(key);
     try {
       const r = await fetch(this.url(film, i), { signal: this.abort.signal });
-      if (r.ok) this.blobs.set(key, await r.blob());
-    } catch {
-      /* aborted or offline: the nearest frame stands in */
+      if (r.ok) {
+        this.blobs.set(key, await r.blob());
+        diag.frameOk(film);
+      } else {
+        this.failed.add(key);
+        diag.frameMissing(film, this.url(film, i), r.status);
+      }
+    } catch (e) {
+      // aborted on the way out is fine; anything else is a frame the reader will not see
+      if (!this.abort.signal.aborted) {
+        this.failed.add(key);
+        diag.frameMissing(film, this.url(film, i), String(e));
+      }
     } finally {
       this.fetching.delete(key);
       this.pump();
@@ -167,8 +184,10 @@ export class FrameLoader {
         this.bitmaps.set(key, bmp);
         this.onFrame?.();
       }
-    } catch {
-      /* a bad file: skip it */
+    } catch (e) {
+      this.blobs.delete(key);
+      this.failed.add(key);
+      diag.frameBad(key.split(":")[0], key, e);
     } finally {
       this.decoding.delete(key);
       this.pump();

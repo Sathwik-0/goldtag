@@ -1,6 +1,7 @@
 // WebGL2 compositor: one full screen triangle, two texture slots, one fragment shader (shaders.ts).
 // Textures are cached by key (a still name, a frame, the hero loop) and reused, so a frame is uploaded once.
 import { FRAG, VERT } from "./shaders";
+import { diag } from "../diag";
 
 export type Layer = {
   key: string;
@@ -48,10 +49,17 @@ export class Compositor {
       alpha: false, antialias: false, depth: false, stencil: false,
       premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: "high-performance",
     });
-    if (!gl) return null;
+    if (!gl) {
+      diag.webgl2("getContext(\"webgl2\") returned null (WebGL2 off or blocked on this device)");
+      return null;
+    }
     try {
-      return new Compositor(gl);
-    } catch {
+      const c = new Compositor(gl);
+      const info = gl.getExtension("WEBGL_debug_renderer_info");
+      diag.webgl2(String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)));
+      return c;
+    } catch (e) {
+      diag.webgl2(`shader or program failed: ${e instanceof Error ? e.message : String(e)}`);
       return null;
     }
   }

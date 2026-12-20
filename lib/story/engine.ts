@@ -5,6 +5,7 @@
 import { Compositor, MODE, type DrawState, type Layer } from "./gl/compositor";
 import { FrameLoader } from "./loader";
 import { push } from "../motion";
+import { diag, note } from "./diag";
 
 type Opts = {
   canvas: HTMLCanvasElement;
@@ -30,9 +31,11 @@ const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 export function createEngine({ canvas, sections, phone, onArrived, onFail }: Opts) {
   const comp = Compositor.create(canvas);
   if (!comp) {
+    diag.engine("off: no WebGL2 canvas, still story shown (see webgl2)");
     onFail();
     return null;
   }
+  diag.engine(phone ? "running: phone, scene 2 frames" : "running: laptop, arrival and chapter 1");
   const loader = new FrameLoader(phone ? ["s02"] : FILMS, phone ? "768" : "1440");
   const video = phone ? null : sections[0]?.querySelector<HTMLVideoElement>(".hero-loop") ?? null;
 
@@ -50,7 +53,7 @@ export function createEngine({ canvas, sections, phone, onArrived, onFail }: Opt
         .then((r) => r.blob())
         .then((b) => createImageBitmap(b))
         .then((bmp) => { if (dead) bmp.close(); else { stills.set(name, bmp); wake(); } })
-        .catch(() => {});
+        .catch((e) => note(`still would not load: ${stillUrl(name)} (${String(e)})`, true));
     }
     const bmp = stills.get(name);
     return bmp ? { key: `still:${name}`, src: bmp, w: bmp.width, h: bmp.height } : null;
@@ -97,6 +100,7 @@ export function createEngine({ canvas, sections, phone, onArrived, onFail }: Opt
     const n = loader.count(id);
     const idx = Math.round(clamp(p) * Math.max(0, n - 1));
     const f = n ? loader.frame(id, idx) : null;
+    diag.drew(id, Boolean(f));
     const l: Layer | null = f
       ? { key: f.key, src: f.bmp, w: f.bmp.width, h: f.bmp.height }
       : still(fallback[id][p < 0.5 ? 0 : 1]);
@@ -281,6 +285,7 @@ export function createEngine({ canvas, sections, phone, onArrived, onFail }: Opt
     dead = true;
     cancelAnimationFrame(raf);
     setShow(0);
+    diag.engine("off: WebGL context lost, still story shown");
     onFail();
   };
   canvas.addEventListener("webglcontextlost", lost);
