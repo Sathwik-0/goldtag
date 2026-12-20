@@ -23,10 +23,11 @@ export default function Contact() {
           title="Contact"
           purpose={pages.contact.purpose}
           tone="dark"
+          place="right"
         />
         <div className="page-body bg-night text-cream">
-          <section className="max-w-[40rem]">
-            <p className="body-copy">{auditForm.body}</p>
+          <section className="split">
+            <p className="h-small">{auditForm.body}</p>
             <AuditForm email={email} />
           </section>
           <Todo what="contact link labels" />

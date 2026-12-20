@@ -1,24 +1,26 @@
 "use client";
 // The scroll engine for Phase 1 (stills). Native scroll; GSAP ScrollTrigger turns each scene's scroll range into
-// crossfades between its stills and the next scene, and fades its copy in after the picture settles and out
-// before the next one arrives. Runs only when <html> has the "live" class (set before paint, see app/layout.tsx).
+// crossfades between its stills and the next scene. Copy plays once after the picture settles and leaves
+// before the next one arrives (timings in lib/motion.ts, rules in docs/pear-motion-study.md). Runs only when <html> has the "live" class (set before paint, see app/layout.tsx).
 // Phase 2 swaps the stills for the WebGL2 canvas and frame sequences; the scene ranges stay the same.
 import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import HairlineLayer from "../HairlineLayer";
+import { scenes } from "@/lib/story/scenes";
+import { setupMotion, ease, dur, gap, move, push, handover } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export default function Story({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLElement>(null);
-  const head = useRef<HTMLParagraphElement>(null);
-  const counter = useRef<HTMLParagraphElement>(null);
 
   useGSAP(
     (_ctx, contextSafe) => {
       const html = document.documentElement;
       if (!html.classList.contains("live") || !root.current) return;
+      setupMotion();
 
       const mm = gsap.matchMedia();
       mm.add({ phone: "(max-width: 899px)", desk: "(min-width: 900px)" }, (mctx) => {
@@ -26,6 +28,13 @@ export default function Story({ children }: { children: React.ReactNode }) {
         const sections = gsap.utils.toArray<HTMLElement>(".scene", root.current);
         const figs = sections.map((s) => s.querySelector<HTMLElement>(".fig")!);
         const topbar = document.getElementById("topbar");
+        const layer = root.current!.querySelector<HTMLElement>(".hl")!;
+        const label = layer.querySelector<HTMLElement>("[data-hl-label]")!;
+        const ruler = layer.querySelector<HTMLElement>("[data-hl-ruler]")!;
+        const count = layer.querySelector<HTMLElement>("[data-hl-count]")!;
+        const frames = new Map(
+          [...layer.querySelectorAll<HTMLElement>(".hl__frame")].map((f) => [f.dataset.for!, f]),
+        );
         let current = -1;
         const cleanups: (() => void)[] = [];
 
@@ -37,17 +46,15 @@ export default function Story({ children }: { children: React.ReactNode }) {
           figs.forEach((f, j) => f.toggleAttribute("data-near", j + 1 >= i && j <= i + 2));
           if (topbar) {
             topbar.dataset.tone = s.dataset.tone ?? "light";
-            // text scrolls under the bar in flow scenes, so the bar gets a soft ground there
-            topbar.toggleAttribute("data-solid", s.hasAttribute("data-flow"));
+            // words scroll under the bar only in the flowing scenes: feather the bar there, nowhere else
+            topbar.toggleAttribute("data-feather", s.hasAttribute("data-flow"));
           }
-          if (head.current) {
-            head.current.textContent = s.dataset.label ?? "";
-            head.current.dataset.tone = s.dataset.tone ?? "light";
-          }
-          if (counter.current) {
-            counter.current.toggleAttribute("data-on", s.dataset.chapter === "work" && !!s.dataset.label);
-            counter.current.dataset.tone = s.dataset.tone ?? "light";
-          }
+          layer.dataset.tone = s.dataset.tone ?? "light";
+          layer.dataset.ground = s.dataset.ground ?? "";
+          layer.toggleAttribute("data-flow", s.hasAttribute("data-flow"));
+          label.textContent = s.dataset.label ?? "";
+          frames.forEach((f, id) => f.toggleAttribute("data-on", id === s.dataset.scene));
+          ruler.toggleAttribute("data-on", s.dataset.chapter === "work" && !!s.dataset.label);
         };
 
         sections.forEach((sec, i) => {
@@ -55,13 +62,36 @@ export default function Story({ children }: { children: React.ReactNode }) {
           const pics = fig.querySelectorAll<HTMLElement>(".pic");
           const copy = sec.querySelector<HTMLElement>(".copy");
           const flow = sec.hasAttribute("data-flow") || (phone && i === 0);
+          // scene 20 is the footer: a plain block at the end of the page that scrolls in whole
+          if (sec.dataset.chapter === "footer") return;
 
-          // 1. the painting arrives: crossfade over the last third of a screen before the scene starts
+          // 1. the painting arrives: a crossfade over the last third of a screen before the scene starts,
+          //    or, at a chapter break, its own hand over (lib/motion.ts, handover)
+          const kind = handover[sec.dataset.scene ?? ""];
           if (i > 0) {
-            gsap.fromTo(fig, { autoAlpha: 0 }, {
-              autoAlpha: 1, ease: "none",
-              scrollTrigger: { trigger: sec, start: "top 35%", end: "top top", scrub: true },
-            });
+            const arrive = { trigger: sec, start: "top 35%", end: "top top", scrub: true };
+            if (kind === "rise" || kind === "sweep") {
+              fig.dataset.wipe = kind;
+              gsap.set(fig, { autoAlpha: 1 });
+              gsap.fromTo(fig, { "--wipe": "0%" }, {
+                "--wipe": "118%", ease: ease.scrub,
+                scrollTrigger: { ...arrive, start: "top 75%" },
+              });
+            } else {
+              gsap.fromTo(fig, { autoAlpha: 0 }, { autoAlpha: 1, ease: "none", scrollTrigger: arrive });
+            }
+            if (kind === "zoomOut") {
+              gsap.fromTo(pics, { scale: 1.12 }, { scale: 1, ease: ease.scrub, scrollTrigger: { ...arrive, end: "top -15%" } });
+            }
+            if (kind === "zoomThrough") {
+              const prevSc = scenes.find((x) => x.id === sections[i - 1].dataset.scene);
+              const pf = !phone && prevSc?.frame;
+              gsap.fromTo(figs[i - 1].querySelectorAll(".pic"), { scale: 1 }, {
+                scale: phone ? 1.35 : 1.8, ease: ease.scrub,
+                transformOrigin: pf ? `${((pf[0] + pf[2]) / 2) * 100}% ${((pf[1] + pf[3]) / 2) * 100}%` : "50% 50%",
+                scrollTrigger: { ...arrive, start: "top 80%" },
+              });
+            }
           }
 
           // 2. scenes with two stills crossfade from first to last early in the scene
@@ -74,18 +104,70 @@ export default function Story({ children }: { children: React.ReactNode }) {
             copyIn = 50;
           }
 
-          // 3. copy enters after the picture settles and leaves before the next one arrives
+          // 2b. no dead holds: the painting keeps a slow push in for as long as it is on screen, toward the
+          //     detail its crop frame marks (or the centre), so the page never sits still for long
+          const sc = scenes.find((x) => x.id === sec.dataset.scene);
+          const fr = !phone && sc?.frame;
+          // a scene that opens on the same still the last one ended on carries on from where that push stopped
+          const prev = scenes[scenes.indexOf(sc!) - 1];
+          const amount = phone ? push.phone : push.desk;
+          const from = prev && sc && prev.stills.at(-1) === sc.stills[0] ? amount : 1;
+          gsap.fromTo(fig, { scale: from }, {
+            scale: from + (amount - 1), ease: ease.scrub,
+            transformOrigin: fr ? `${((fr[0] + fr[2]) / 2) * 100}% ${((fr[1] + fr[3]) / 2) * 100}%` : "50% 50%",
+            scrollTrigger: { trigger: sec, start: i === 0 ? "top top" : "top bottom", end: "bottom top", scrub: true },
+          });
+
+          // 3. copy: the words wait until the picture has settled, then play once (not scrubbed):
+          //    the headline sharpens from a blur as it rises, the chip, hairline and body follow a beat later.
+          //    They leave together in a quick blur fade before the next picture arrives, and replay on the way back.
           if (copy && !flow) {
-            if (i > 0) {
-              gsap.fromTo(copy, { autoAlpha: 0, y: 20 }, {
-                autoAlpha: 1, y: 0, ease: "none",
-                scrollTrigger: { trigger: sec, start: `top -${copyIn}%`, end: `top -${copyIn + 20}%`, scrub: true },
+            if (i === 0) {
+              // the hero words leave first, clipped away toward the left, before the picture changes
+              const shut = "inset(-10% 100% -10% -10%)", open = "inset(-10% -10% -10% -10%)";
+              ScrollTrigger.create({
+                trigger: sec, start: "bottom 60%",
+                onEnter: () => gsap.to(copy, { clipPath: shut, autoAlpha: 0, duration: dur.exit + 0.15, ease: ease.inOut, overwrite: true }),
+                onLeaveBack: () => gsap.to(copy, { clipPath: open, autoAlpha: 1, duration: dur.enter, ease: ease.out, overwrite: true }),
+              });
+            } else {
+              const block = copy.querySelector<HTMLElement>(".copy__inner > *") ?? copy;
+              const parts = [...block.children].filter((el) => !el.classList.contains("crop")) as HTMLElement[];
+              const lead = parts.find((el) => /^H[1-3]$/.test(el.tagName)) ?? parts[0];
+              const support = parts.filter((el) => el !== lead);
+              gsap.set(copy, { autoAlpha: 0 });
+              const enter = gsap.timeline({ paused: true, defaults: { ease: ease.out } })
+                .set(copy, { autoAlpha: 1, y: 0, filter: "none" })
+                .fromTo(lead, { autoAlpha: 0, y: move.rise, filter: `blur(${move.blur}px)` },
+                  { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: dur.enter, clearProps: "filter" }, gap.settle)
+                .fromTo(support, { autoAlpha: 0, y: move.riseSmall },
+                  { autoAlpha: 1, y: 0, duration: dur.follow, stagger: 0.06 }, `<${gap.follow}`);
+              // a script word in the headline writes itself on, left to right, as the headline lands
+              const script = lead?.querySelector<HTMLElement>(".script");
+              if (script) {
+                enter.fromTo(script, { clipPath: "inset(-20% 100% -40% -5%)" },
+                  { clipPath: "inset(-20% -5% -40% -5%)", duration: 0.9, ease: ease.inOut, clearProps: "clipPath" }, gap.settle + 0.15);
+              }
+              // Questions: the card strip grows from small with the scroll as the scene opens
+              const strip = block.querySelector<HTMLElement>(".qs__viewport");
+              if (strip) {
+                gsap.fromTo(strip, { scale: 0.78 }, {
+                  scale: 1, ease: ease.scrub,
+                  scrollTrigger: { trigger: sec, start: copyIn ? `top -${copyIn}%` : "top 8%", end: `top -${copyIn + 30}%`, scrub: true },
+                });
+              }
+              let leave: gsap.core.Tween | null = null;
+              const show = () => { leave?.kill(); enter.restart(); };
+              const hide = () => {
+                enter.pause();
+                leave = gsap.to(copy, { autoAlpha: 0, y: -move.riseSmall, filter: "blur(4px)", duration: dur.exit, ease: ease.out });
+              };
+              ScrollTrigger.create({
+                // starts as the picture finishes arriving; leaves just before the next picture starts (bottom 35%)
+                trigger: sec, start: copyIn ? `top -${copyIn}%` : "top 8%", end: "bottom 45%",
+                onEnter: show, onEnterBack: show, onLeave: hide, onLeaveBack: hide,
               });
             }
-            gsap.fromTo(copy, { autoAlpha: 1, y: 0 }, {
-              autoAlpha: 0, y: -20, ease: "none", immediateRender: false,
-              scrollTrigger: { trigger: sec, start: "bottom 55%", end: "bottom 35%", scrub: true },
-            });
           }
 
         });
@@ -93,13 +175,30 @@ export default function Story({ children }: { children: React.ReactNode }) {
         // The scene under the middle of the screen owns the top bar tone, running head and counter.
         // Edges are measured on every refresh, so big jumps (keyboard, links) always land on the right scene.
         let edges: number[] = [];
-        const measure = () => { edges = sections.map((s) => s.getBoundingClientRect().top + window.scrollY); };
+        // frames are stored in image uv; the paintings are 16:9 and cover the viewport, so map them the same way
+        const placeFrames = () => {
+          const W = window.innerWidth, H = window.innerHeight;
+          const k = Math.max(W / 16, H / 9), dw = 16 * k, dh = 9 * k, ox = (W - dw) / 2, oy = (H - dh) / 2;
+          for (const sc of scenes) {
+            const f = sc.frame && frames.get(sc.id);
+            if (!f || !sc.frame) continue;
+            const [x0, y0, x1, y1] = sc.frame;
+            f.style.setProperty("--x", `${Math.round(ox + x0 * dw)}px`);
+            f.style.setProperty("--y", `${Math.round(oy + y0 * dh)}px`);
+            const w = Math.round((x1 - x0) * dw), h = Math.round((y1 - y0) * dh);
+            f.style.setProperty("--w", w + "px");
+            f.style.setProperty("--h", h + "px");
+          }
+        };
+        const measure = () => {
+          edges = sections.map((s) => s.getBoundingClientRect().top + window.scrollY);
+          placeFrames();
+        };
         const track = () => {
           const mid = window.scrollY + window.innerHeight / 2;
           let i = 0;
           while (i + 1 < edges.length && edges[i + 1] <= mid) i++;
           activate(i);
-          topbar?.toggleAttribute("data-scrolled", window.scrollY > 40);
         };
         ScrollTrigger.create({
           trigger: root.current, start: "top top", end: "bottom bottom",
@@ -107,13 +206,15 @@ export default function Story({ children }: { children: React.ReactNode }) {
           onUpdate: track,
         });
 
-        // The Work: percentage through the chapter in the right margin
+        // The Work: a ruler beside the copy column fills as you read; the counter sits at its foot
         const work = sections.filter((s) => s.dataset.chapter === "work" && s.dataset.label);
-        if (work.length && counter.current) {
-          const out = counter.current;
+        if (work.length) {
           ScrollTrigger.create({
             trigger: work[0], endTrigger: work[work.length - 1], start: "top top", end: "bottom bottom",
-            onUpdate: (self) => { out.textContent = `${Math.round(self.progress * 100)}%`; },
+            onUpdate: (self) => {
+              ruler.style.setProperty("--p", self.progress.toFixed(4));
+              count.textContent = `${Math.round(self.progress * 100)}%`;
+            },
           });
         }
 
@@ -142,13 +243,70 @@ export default function Story({ children }: { children: React.ReactNode }) {
           cleanups.push(() => qs.removeEventListener("gt:q-pick", onPick));
         }
 
-        // Scene 18: lines of light join the stars as the scene enters
+        // Scene 18 as one chain, picture first (docs/pear-motion-study.md, Q): the Herald rises in from the left,
+        // Sirius flares, the other stars light outward from it, the lines join them; then the words and the glass
+        // fields arrive. The picture part follows the scroll; the words play once.
         const lines = root.current!.querySelectorAll<SVGLineElement>(".cm__line");
         const s18 = lines[0]?.closest<HTMLElement>(".scene");
         if (s18) {
-          gsap.fromTo(lines, { strokeDashoffset: 1 }, {
-            strokeDashoffset: 0, ease: "none", stagger: 0.12,
-            scrollTrigger: { trigger: s18, start: "top 20%", end: "top -40%", scrub: true },
+          const cm = s18.querySelector<SVGSVGElement>(".cm")!;
+          const sirius = cm.querySelector<SVGCircleElement>("#sirius")!;
+          const glow = cm.querySelector<SVGCircleElement>("#sirius-glow")!;
+          const sx = +sirius.getAttribute("cx")!, sy = +sirius.getAttribute("cy")!;
+          const others = [...cm.querySelectorAll<SVGCircleElement>(".cm__star")]
+            .filter((c) => c !== sirius)
+            .sort((a, b) => Math.hypot(+a.getAttribute("cx")! - sx, +a.getAttribute("cy")! - sy) - Math.hypot(+b.getAttribute("cx")! - sx, +b.getAttribute("cy")! - sy));
+          const chain = gsap.timeline({
+            defaults: { ease: ease.scrub },
+            scrollTrigger: { trigger: s18, start: "top 60%", end: "top -45%", scrub: true },
+          });
+          if (!phone) chain.fromTo(s18.querySelectorAll(".pic"), { xPercent: -7, yPercent: 3 }, { xPercent: 0, yPercent: 0, ease: ease.out, duration: 0.35 }, 0);
+          chain
+            .fromTo(sirius, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04 }, 0.3)
+            .fromTo(glow, { attr: { r: 0 }, autoAlpha: 0 }, { attr: { r: 4.4 }, autoAlpha: 1, duration: 0.08 }, 0.3)
+            .to(glow, { attr: { r: 2.2 }, duration: 0.1 }, ">")
+            .fromTo(others, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05, stagger: 0.025 }, 0.36)
+            .fromTo(lines, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.3, stagger: 0.04 }, 0.45);
+
+          const block = s18.querySelector<HTMLElement>(".copy .block");
+          if (block) {
+            const head = block.querySelector<HTMLElement>("h2");
+            const body = block.querySelector<HTMLElement>(".block__body");
+            const fields = block.querySelectorAll<HTMLElement>(".audit-form > *");
+            const enter = gsap.timeline({ paused: true, defaults: { ease: ease.out } })
+              .fromTo(head, { autoAlpha: 0, y: move.rise, filter: `blur(${move.blur}px)` }, { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: dur.enter, clearProps: "filter" })
+              .fromTo(body, { autoAlpha: 0, y: move.riseSmall }, { autoAlpha: 1, y: 0, duration: dur.follow }, `<${gap.follow}`)
+              .fromTo(fields, { autoAlpha: 0, x: 24, y: -8 }, { autoAlpha: 1, x: 0, y: 0, duration: dur.follow, stagger: 0.07, clearProps: "transform" }, `<${gap.follow}`);
+            ScrollTrigger.create({
+              trigger: block, start: "top 85%",
+              onEnter: () => enter.restart(),
+              onLeaveBack: () => enter.pause(0),
+            });
+          }
+        }
+
+        // Scene 20, the footer: when it is half way up the screen the frame draws down, then the wordmark sharpens
+        // in, the tagline and the mono row follow. Scrolling back above it resets it for next time.
+        const foot = root.current!.querySelector<HTMLElement>(".foot");
+        if (foot) {
+          const q = (sel: string) => foot.querySelector<HTMLElement>(sel);
+          const show = gsap.timeline({ paused: true, defaults: { ease: ease.out } })
+            .fromTo(q(".foot__frame"), { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: dur.draw, ease: ease.inOut, clearProps: "clipPath" })
+            .fromTo(q(".foot__mark"), { autoAlpha: 0, y: move.rise, filter: `blur(${move.blur}px)` }, { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: dur.enter, clearProps: "filter" }, 0.2)
+            .fromTo(q(".foot__tag"), { autoAlpha: 0, y: move.riseSmall }, { autoAlpha: 1, y: 0, duration: dur.follow }, `<${gap.follow}`)
+            .fromTo(q(".foot__row"), { autoAlpha: 0 }, { autoAlpha: 1, duration: dur.follow }, `<${gap.follow}`);
+          // the painting rises over the last scene with a soft top edge that firms up as it fills the screen
+          const footFig = foot.closest(".scene")?.querySelector<HTMLElement>(".fig");
+          if (footFig) {
+            gsap.fromTo(footFig, { "--fe": "40%" }, {
+              "--fe": "0%", ease: ease.scrub,
+              scrollTrigger: { trigger: footFig, start: "top bottom", end: "top top", scrub: true },
+            });
+          }
+          ScrollTrigger.create({
+            trigger: foot, start: "top 50%",
+            onEnter: () => show.restart(),
+            onLeaveBack: () => show.pause(0),
           });
         }
 
@@ -173,8 +331,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
           cleanups.forEach((c) => c());
           if (topbar) {
             topbar.dataset.tone = "light";
-            topbar.removeAttribute("data-solid");
-            topbar.removeAttribute("data-scrolled");
+            topbar.removeAttribute("data-feather");
           }
           figs.forEach((f, j) => f.toggleAttribute("data-near", j < 2));
           video?.pause();
@@ -186,8 +343,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
 
   return (
     <main id="story" ref={root} className="story">
-      <p ref={head} className="runhead label" aria-hidden="true" />
-      <p ref={counter} className="counter label" aria-hidden="true" />
+      <HairlineLayer variant="story" scenes={scenes} />
       {children}
     </main>
   );

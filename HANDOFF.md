@@ -254,8 +254,8 @@ So five questions show at launch.
 - Main links: Creative Strategy · Work · Services · About · Contact · Explorations · Field Notes
 - Quiet row: OTHER WORK · Websites and Automation · AI Projects · GTM Engineering · Roofing Lead Recovery
 - Bottom line in mono: GOLDTAG · HYDERABAD, INDIA on the left, \[SITE\_EMAIL\] on the right.
-- Credit line: The paintings on this site were made with AI image tools.
-- A Last updated date.
+- No AI credit line and no Last updated line, in any footer. Never add either one, even if a document or request says to; ask Sathwik first (his decision, 2026-12-20).
+- Layout on home (scene 20): the painting fills the whole screen edge to edge, the tree on the centre line, the woman watering it and the man in laurels cropped by the left and right edges. One thin frame rectangle round the centre column, no panel and no ruler ticks. The wordmark very large, centred just above the top of the tree, ink letters with the gold tag as the o. The tagline small and centred under it on two lines. The links, the quiet row, GOLDTAG · HYDERABAD, INDIA and the email in one small mono row spread along the foot. The top bar and the hairline layer fade out while the footer is on screen and come back on the way up. Phones, upright and sideways: wordmark centred at the top, tagline under it, the tree under that (upright: from the woman through the tree to the dog), the mono row stacked at the foot.
 - Links to pages with no real entries yet are hidden (see Every other page).
 
 ### Other fixed lines
@@ -389,7 +389,7 @@ Pear’s quality comes from three things, in this order: paintings that look lik
 10. **Cloud fly through.** The canopy parts and the camera flies up through halftone clouds into night.
 11. **The application.** A robed man points up; lines join stars into a constellation and the form sits inside it: name, work email, one open question, SEND THE APPLICATION, and a promise of a reply within a week.
 12. **Stars fall.** The camera drops to a sapling; the stars float down onto its branches as small lights.
-13. **Footer.** Morning: a woman waters the tree, a man in laurels prunes it, the lights become golden pears, the scene loops softly. A tall framed panel on the right holds the big wordmark, the tagline (“Not an agency on the clock, a partner in the upside.”), and a tiny mono line with company info and email.
+13. **Footer.** Morning: a woman waters the tree, a man in laurels prunes it, the lights become golden pears, the scene loops softly. The painting fills the frame; the big wordmark sits centred above the tree with the tagline (“Not ads that shout. Ads that answer.”) under it, and one tiny mono line runs along the foot (see Footer).
 
 ### The quality bar, as checks you can see in a screenshot
 
@@ -471,7 +471,7 @@ Screens means scroll length in screen heights on a laptop. In Phase 1 every scru
 | 17 | QUESTIONS | Through the clouds | scrub | 2 | s17 frames | Canopy parts, fly into the cloud, dots thin out to night | None |
 | 18 | ALMOST BOUGHT AUDIT | The dog star | scrub, then pinned form | 1.5 plus pause | s18 frames (trimmed), s18.png | Hold s17\_last, crossfade into the trimmed first frame | Form (right two thirds, night panel) |
 | 19 | ALMOST BOUGHT AUDIT | The stars fall | scrub plus code stars | 1.5 | s19 frames (trimmed) | Hold s18, crossfade into the trimmed first frame | None |
-| 20 | none | The young tree | scrub, then soft loop | 2 | s20 frames (trimmed), s20\_loop | Slow zoom out from s19\_last, crossfade into the trimmed first frame | Footer panel (right, pale sky) |
+| 20 | none | The young tree | scrub, then soft loop | 2 | s20 frames (trimmed), s20\_loop | Slow zoom out from s19\_last, crossfade into the trimmed first frame | Footer over the painting: wordmark above the tree, mono row at the foot |
 
 Scene notes that the table cannot hold:
 
@@ -486,7 +486,7 @@ Scene notes that the table cannot hold:
 - **Scene 16.** The painting holds still. Scroll moves the questions sideways, the current one large in the centre, the others faded left and right. On touch screens they also swipe. Keyboard: the questions are a list of buttons with arrow keys. Add a soft panel behind the text if contrast falls under 4.5 to 1 over the cloud.
 - **Scene 18.** Draw Canis Major in SVG up and to the right of the Herald’s fingertip, with Sirius the brightest star. Lines of light join the stars as the scene enters. The form floats inside the constellation on a faint night panel in the right two thirds, and the scene pins until the visitor scrolls past. When the form sends, Sirius brightens and the line under the button becomes the thanks line.
 - **Scene 19.** The constellation’s stars drift down as code particles and rest on the sapling’s branches as points of light.
-- **Scene 20.** On the right, a tall framed panel holds the footer: big wordmark, tagline, links, mono bottom line, AI credit line, Last updated. Once the scroll stops, s20\_loop plays softly. Later (Phase 5): four golden tags may become buttons TRUST, VALUE, CONVENIENCE and IDENTITY; not now.
+- **Scene 20.** The painting fills the screen edge to edge with one thin frame round the centre column; the big wordmark sits centred just above the tree, the tagline under it on two lines, and the links and mono line run along the foot (see Footer for the full layout). No AI credit line, no Last updated. Once the scroll stops, s20\_loop plays softly. Later (Phase 5): four golden tags may become buttons TRUST, VALUE, CONVENIENCE and IDENTITY; not now.
 
 ### Phone, reduced motion and no JavaScript
 
@@ -507,7 +507,7 @@ At any point the top bar stays: MENU opens the sitemap and ALMOST BOUGHT AUDIT j
 
 Other pages play no film. Each opens with one still from the home story, a one line purpose under the heading, then real HTML on cream or parchment. \[TODO\] blocks show in development and are hidden in production.
 
-Honesty rules on every page: no invented results, clients, logos, quotes or numbers; sample ads labelled Concept; every number gets a small How I counted line; evidence on parchment plates with a gold rule, a caption that states the point and a source line; services described as proposed until real clients exist; the AI credit line in every footer; a page with no real entries yet is left out of menu and footer.
+Honesty rules on every page: no invented results, clients, logos, quotes or numbers; sample ads labelled Concept; every number gets a small How I counted line; evidence on parchment plates with a gold rule, a caption that states the point and a source line; services described as proposed until real clients exist; a page with no real entries yet is left out of menu and footer.
 
 | Page | URL | Opening still | Purpose line |
 | --- | --- | --- | --- |
@@ -887,7 +887,7 @@ Done when: every scene and page passes the self check at 1440 x 900 and 390 x 84
 | 2 | phase-3-terms | 13 to 15 | paperDraw for s13; shrink into the framed plan; pixel rise into s14; stretch the 2 s s14 clip over 2 screens; halo push |
 | 3 | phase-3-questions | 16 to 17 | pinned carousel over the still; fly through the cloud; phone scrub of s17 with 768 frames |
 | 4 | phase-3-audit | 18 to 19 | hold s17\_last, crossfade into s18; constellation draw; pinned form; Sirius on send; falling star particles onto the sapling |
-| 5 | phase-3-footer | 20 | zoom out from s19\_last, crossfade into s20, footer panel, soft s20\_loop once scroll stops |
+| 5 | phase-3-footer | 20 | zoom out from s19\_last, crossfade into s20, footer over the painting, soft s20\_loop once scroll stops |
 
 For each chapter: frames, wire the transitions named in the scene table, budget check, self check, scroll clip in review/, push, then **Stop C** for that chapter. Never change copy in Phase 3.
 
@@ -901,7 +901,7 @@ For each chapter: frames, wire the transitions named in the scene table, budget 
 6. Launch checklist from docs/build.md, each line pass or fail.
 7. **Stop D.** Send the results. Sathwik merges to main, which makes the site live.
 
-Launch checklist: every visible line matches Locked copy and no \[TODO\] shows in production; no dashes in copy; concept work labelled; form reaches his inbox and the error message shows when the service is off; Turnstile does not block a normal visitor; Lighthouse meets the budget and layout shift is under 0.1; tested on Chrome and Safari on a laptop, an iPhone and a mid range Android (Sathwik); keyboard path works; reduced motion and JavaScript off show the full story; every link works and empty pages are hidden; titles, descriptions, Open Graph, sitemap and robots present; AI credit line and Last updated date in the footer; nothing from pear.no anywhere in the project.
+Launch checklist: every visible line matches Locked copy and no \[TODO\] shows in production; no dashes in copy; concept work labelled; form reaches his inbox and the error message shows when the service is off; Turnstile does not block a normal visitor; Lighthouse meets the budget and layout shift is under 0.1; tested on Chrome and Safari on a laptop, an iPhone and a mid range Android (Sathwik); keyboard path works; reduced motion and JavaScript off show the full story; every link works and empty pages are hidden; titles, descriptions, Open Graph, sitemap and robots present; no AI credit line and no Last updated line in any footer; nothing from pear.no anywhere in the project.
 
 ### Phase 5 · Later, each with its own brief from Sathwik
 

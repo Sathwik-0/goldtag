@@ -38,6 +38,7 @@ export default function Home() {
                   name={name}
                   alt={k === s.stills.length - 1 && !duplicate ? s.alt : ""}
                   priority={i === 0}
+                  {...(s.id === "s20" ? { sizes: "(max-width: 899px) and (orientation: portrait) 100vw, 189vw", wideOnLandscape: true } : {})}
                 />
               ))}
               {s.id === "s01" && (
