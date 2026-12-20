@@ -16,7 +16,6 @@ const icons = {
   name: <path d="M8 8.2a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2ZM3 13.6c.6-2.6 2.6-4 5-4s4.4 1.4 5 4" />,
   email: <path d="M2.5 4.2h11v7.6h-11zM2.8 4.6 8 8.8l5.2-4.2" />,
   website: <path d="M8 13.5A5.5 5.5 0 1 0 8 2.5a5.5 5.5 0 0 0 0 11ZM2.5 8h11M8 2.5c1.6 1.6 2.2 3.4 2.2 5.5S9.6 11.9 8 13.5C6.4 11.9 5.8 10.1 5.8 8S6.4 4.1 8 2.5" />,
-  worry: <path d="M2.8 3.2h10.4v7H7.4L4.6 12.6v-2.4H2.8z" />,
 } as const;
 const Icon = ({ name }: { name: keyof typeof icons }) => (
   <svg className="audit-form__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">{icons[name]}</svg>
@@ -65,13 +64,6 @@ export default function AuditForm({ email, tone = "dark" }: { email?: string; to
       <div className="audit-form__field" style={{ "--tilt": "-0.7deg" } as React.CSSProperties}>
         <label htmlFor={`${id}-website`}><Icon name="website" />{f.website}</label>
         <input id={`${id}-website`} name="website" type="text" inputMode="url" autoComplete="url" required maxLength={300} />
-      </div>
-      <div className="audit-form__field audit-form__field--area" style={{ "--tilt": "0.9deg" } as React.CSSProperties}>
-        <label htmlFor={`${id}-worry`}>
-          <Icon name="worry" />
-          {f.worry} <span className="muted-on">{f.optional}</span>
-        </label>
-        <textarea id={`${id}-worry`} name="worry" rows={3} maxLength={4000} />
       </div>
       {/* Honeypot: hidden from people, filled in by bots. */}
       <div className="hp" aria-hidden="true">

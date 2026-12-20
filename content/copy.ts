@@ -147,8 +147,6 @@ export const auditForm = {
     name: "Name",
     email: "Work email",
     website: "Brand website",
-    worry: "What do people ask or worry about before they buy from you?",
-    optional: "(optional)",
   },
   button: "SEND FOR MY AUDIT",
   // {email} is replaced with SITE_EMAIL; the sentence after "Or" is dropped when SITE_EMAIL is not set
