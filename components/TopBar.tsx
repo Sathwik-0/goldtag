@@ -1,9 +1,12 @@
 "use client";
 // Slim top bar on every page: wordmark left, MENU centre, ALMOST BOUGHT AUDIT right (mono caps).
+// The bar has no ground: one hairline, like a printed plate. Where words scroll beneath it
+// (inner pages once scrolled, the flowing home scenes) a feathered fade rises behind it, never a box.
+// The audit link is an ink button with a gold outline.
 // ALMOST BOUGHT AUDIT jumps to scene 18 on home and to /contact elsewhere.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { topBar } from "@/content/copy";
 import Wordmark from "./Wordmark";
 import Menu from "./Menu";
@@ -12,9 +15,44 @@ export default function TopBar() {
   const path = usePathname();
   const dialog = useRef<HTMLDialogElement>(null);
   const onHome = path === "/";
+  useEffect(() => {
+    if (onHome) return; // the story sets the feather itself
+    const bar = document.getElementById("topbar");
+    if (!bar) return;
+    const hero = document.querySelector<HTMLElement>(".page-hero");
+    const set = () => {
+      const y = window.scrollY;
+      // over a dark painting the bar turns cream; once the page body (cream) is under it, ink again
+      const overHero = hero ? y < hero.offsetHeight - 40 : false;
+      bar.dataset.tone = overHero && hero?.dataset.tone === "dark" ? "dark" : "light";
+      bar.toggleAttribute("data-feather", y > 24);
+    };
+    set();
+    window.addEventListener("scroll", set, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", set);
+      bar.removeAttribute("data-feather");
+      bar.dataset.tone = "light";
+    };
+  }, [onHome, path]);
+  // The bar (and the hairline layer) never cover the footer: they step aside once the footer
+  // reaches the middle of the screen and come back when you scroll up past it.
+  useEffect(() => {
+    const bar = document.getElementById("topbar");
+    const foot = document.querySelector<HTMLElement>('[data-scene="s20"], .site-footer');
+    if (!bar || !foot || !("IntersectionObserver" in window)) return;
+    const set = (away: boolean) => {
+      bar.toggleAttribute("data-away", away);
+      document.querySelectorAll<HTMLElement>(".hl").forEach((l) => l.toggleAttribute("data-away", away));
+      if (away && bar.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+    };
+    const io = new IntersectionObserver(([e]) => set(e.isIntersecting), { rootMargin: "0px 0px -50% 0px" });
+    io.observe(foot);
+    return () => { io.disconnect(); set(false); };
+  }, [path]);
   return (
     <>
-      <header className="topbar" data-tone="light" data-solid={onHome ? undefined : ""} id="topbar">
+      <header className="topbar" data-tone="light" id="topbar">
         <Link href="/" className="topbar__brand">
           <Wordmark tone="light" className="topbar__wm" />
         </Link>
@@ -27,7 +65,7 @@ export default function TopBar() {
         >
           {topBar.menu}
         </button>
-        <a href={onHome ? "#audit" : "/contact"} className="topbar__audit label">
+        <a href={onHome ? "#audit" : "/contact"} className="btn topbar__audit">
           {topBar.audit}
         </a>
       </header>

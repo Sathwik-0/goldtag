@@ -3,14 +3,15 @@ import Link from "next/link";
 import { hero, method, work, terms, fit, auditForm, type Block } from "@/content/copy";
 import type { CopyId } from "@/lib/story/scenes";
 import AuditForm from "../AuditForm";
-import { FooterPanel } from "../Footer";
+import { StoryFooter } from "../Footer";
 import Questions from "./Questions";
 
 function TextBlock({ b }: { b: Block }) {
   return (
-    <div className="block">
-      {b.label && <p className="label block__label">{b.label}</p>}
+    <div className="block block--grid">
+      {b.label && <p className="label chip block__label">{b.label}</p>}
       <h2 className="h-section">{b.headline}</h2>
+      <hr className="hair" />
       <p className="body-copy block__body">{b.body}</p>
     </div>
   );
@@ -25,6 +26,7 @@ export function HeroCopy() {
       <div className="hero__rest">
         <p className="body-copy hero__sub">{hero.subline}</p>
         <a href="#audit" className="btn hero__btn">{hero.button}</a>
+        <hr className="hair hero__hair" />
         <p className="hero__under">{hero.underButton}</p>
       </div>
       <p className="label hero__scroll" aria-hidden="true">{hero.scroll}</p>
@@ -60,8 +62,10 @@ function Terms() {
 function Fit() {
   return (
     <div className="block fit">
+      <hr className="hair" />
       <h2 className="h-small">{fit.whoTitle}</h2>
       <p className="body-copy">{fit.who}</p>
+      <hr className="hair" />
       <h2 className="h-small">{fit.notFitTitle}</h2>
       <p className="body-copy">{fit.notFit}</p>
       <p className="body-copy fit__me">
@@ -90,6 +94,6 @@ export default function SceneCopy({ id, email }: { id: CopyId; email?: string })
     case "fit": return <Fit />;
     case "questions": return <Questions />;
     case "form": return <Audit email={email} />;
-    case "footer": return <FooterPanel className="footer-panel--story" />;
+    case "footer": return <StoryFooter />;
   }
 }

@@ -27,6 +27,7 @@ export type Scene = {
   ground: Ground;
   tone: "light" | "dark";         // top bar and running head colour over this scene
   alt: string;
+  frame?: [number, number, number, number]; // crop mark frame around the subject, image uv: x0, y0, x1, y1
 };
 
 import { chapters } from "@/content/copy";
@@ -43,22 +44,22 @@ export const scenes: Scene[] = [
     alt: "Close up of the golden bowl’s rim, with a fine engraved pattern catching the light.",
   },
   {
-    id: "s03", num: 3, chapter: "method", label: chapters.method, mode: "still", finalMode: "scrub", screens: 2,
+    id: "s03", frame: [0.64, 0.38, 0.80, 0.62], num: 3, chapter: "method", label: chapters.method, mode: "still", finalMode: "scrub", screens: 2,
     stills: ["s03_first", "s03_last"], enter: "burn", copySide: "left", ground: "cream", tone: "light",
     alt: "Hands in green velvet sleeves with gold cuffs engrave a line into a brass tag, then hang it on an olive branch.",
   },
   {
-    id: "s04", num: 4, chapter: "method", label: chapters.method, mode: "still", finalMode: "scrub", screens: 1.5,
+    id: "s04", frame: [0.46, 0.20, 0.76, 0.56], num: 4, chapter: "method", label: chapters.method, mode: "still", finalMode: "scrub", screens: 1.5,
     stills: ["s04_last"], enter: "crossfade", copy: "s04", copySide: "left", ground: "cream", tone: "light",
     alt: "An old olive tree on a marble terrace, its branches hung with many small brass tags.",
   },
   {
-    id: "s05", num: 5, chapter: "method", label: chapters.method, mode: "still", finalMode: "scrub", screens: 1.5,
+    id: "s05", frame: [0.52, 0.33, 0.655, 0.60], num: 5, chapter: "method", label: chapters.method, mode: "still", finalMode: "scrub", screens: 1.5,
     stills: ["s05_first", "s05_last"], enter: "crossfade", copy: "s05", copySide: "left", ground: "cream", tone: "light",
     alt: "Among the brass tags on the olive tree one tag turns gold, and a hand holds the golden tag up against a cream ground.",
   },
   {
-    id: "s06", num: 6, chapter: "method", label: chapters.method, mode: "still", finalMode: "scrub", screens: 2,
+    id: "s06", frame: [0.48, 0.20, 0.97, 0.93], num: 6, chapter: "method", label: chapters.method, mode: "still", finalMode: "scrub", screens: 2,
     stills: ["s06_first", "s06_last"], enter: "crossfade", copy: "s06", copySide: "left", ground: "cream", tone: "light",
     alt: "A young man in green velvet kneels and clips the golden tag onto a golden retriever’s collar. The dog trots off, the tag flashing.",
   },
@@ -73,12 +74,12 @@ export const scenes: Scene[] = [
     alt: "Open blue sky with soft clouds, and a small golden glint low on the horizon.",
   },
   {
-    id: "s09", num: 9, chapter: "work", label: chapters.work, mode: "still", finalMode: "scrub", screens: 2,
+    id: "s09", frame: [0.22, 0.36, 0.40, 0.58], num: 9, chapter: "work", label: chapters.work, mode: "still", finalMode: "scrub", screens: 2,
     stills: ["s09_last"], enter: "zoomCrossfade", copy: "s09", copySide: "right", ground: "sky", tone: "light",
     alt: "A giant gilded statue of a golden retriever against the sky, half gold and half bare stone, a man in a linen smock gilding it from a scaffold.",
   },
   {
-    id: "s10", num: 10, chapter: "work", label: chapters.work, mode: "still", finalMode: "scrub", screens: 1.5,
+    id: "s10", frame: [0.14, 0.52, 0.34, 0.80], num: 10, chapter: "work", label: chapters.work, mode: "still", finalMode: "scrub", screens: 1.5,
     stills: ["s10_last"], enter: "crossfade", copy: "s10", copySide: "right", ground: "sky", tone: "light",
     alt: "The statue’s plinth with scaffold, rope and pulley, a woman in sage green holding up a storyboard while a worker climbs.",
   },
@@ -88,18 +89,18 @@ export const scenes: Scene[] = [
     alt: "Plain parchment fills the frame.",
   },
   {
-    id: "s13", num: 13, chapter: "terms", label: chapters.terms, mode: "still", finalMode: "scrub", screens: 3,
+    id: "s13", frame: [0.052, 0.074, 0.546, 0.946], num: 13, chapter: "terms", label: chapters.terms, mode: "still", finalMode: "scrub", screens: 3,
     stills: ["s13_first", "s13_last"], enter: "paperDraw", copy: "terms", copySide: "right", copyFlow: true,
     ground: "parchment", tone: "light",
     alt: "A hand coloured engraving: a crew lowers the golden bowl onto a plinth with a winch. Seen from above, it becomes a framed plan with a Greek key border and a paw print in each corner.",
   },
   {
-    id: "s14", num: 14, chapter: "terms", label: chapters.terms, mode: "still", finalMode: "scrub", screens: 2,
+    id: "s14", frame: [0.48, 0.08, 0.72, 0.55], num: 14, chapter: "terms", label: chapters.terms, mode: "still", finalMode: "scrub", screens: 2,
     stills: ["s14_first", "s14_last"], enter: "crossfade", copy: "fit", copySide: "left", ground: "sky", tone: "light",
     alt: "A woman in sage green prunes a small potted olive tree hung with golden tags; a cut branch falls away in pixels.",
   },
   {
-    id: "s15", num: 15, chapter: "terms", label: chapters.terms, mode: "still", finalMode: "scrub", screens: 1,
+    id: "s15", frame: [0.40, 0.30, 0.60, 0.72], num: 15, chapter: "terms", label: chapters.terms, mode: "still", finalMode: "scrub", screens: 1,
     stills: ["s15", "s15_last"], enter: "crossfade", copySide: "center", ground: "sky", tone: "light",
     alt: "One golden tag floats in the sky inside a rainbow halo.",
   },
@@ -119,13 +120,13 @@ export const scenes: Scene[] = [
     alt: "A bearded man in a white robe and laurel wreath stands on marble steps at night, pointing up at the stars.",
   },
   {
-    id: "s19", num: 19, chapter: "audit", label: chapters.audit, mode: "still", finalMode: "scrub", screens: 1.5,
+    id: "s19", frame: [0.03, 0.38, 0.20, 0.98], num: 19, chapter: "audit", label: chapters.audit, mode: "still", finalMode: "scrub", screens: 1.5,
     stills: ["s19_last"], enter: "crossfade", copySide: "left", ground: "night", tone: "dark",
     alt: "A young olive sapling in a marble pot on the steps, small points of light resting on its branches, a thin band of dawn.",
   },
   {
-    id: "s20", num: 20, chapter: "footer", mode: "still", finalMode: "scrub", screens: 2,
-    stills: ["s20_last"], enter: "zoomCrossfade", copy: "footer", copySide: "right", copyFlow: true, ground: "sky", tone: "light",
+    id: "s20", num: 20, chapter: "footer", mode: "still", finalMode: "scrub", screens: 1,
+    stills: ["s20_last"], enter: "zoomCrossfade", copy: "footer", copySide: "center", ground: "sky", tone: "light",
     alt: "Morning on the terrace: the woman in sage green waters the young tree, the man in laurels trims it, the golden retriever rests with its gold tag, and golden tags hang on the branches.",
   },
 ];

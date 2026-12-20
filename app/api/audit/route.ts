@@ -24,7 +24,6 @@ export async function POST(req: Request) {
     name: get("name").slice(0, 120),
     email: get("email").slice(0, 200),
     website: get("website").slice(0, 300),
-    worry: get("worry").slice(0, 4000),
   };
   if (!entry.name || !EMAIL.test(entry.email) || !entry.website) return json({ ok: false }, 422);
 
@@ -44,9 +43,6 @@ export async function POST(req: Request) {
     `Name: ${entry.name}`,
     `Email: ${entry.email}`,
     `Website: ${entry.website}`,
-    "",
-    "What do people ask or worry about before they buy?",
-    entry.worry || "(left empty)",
   ].join("\n");
 
   try {

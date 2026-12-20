@@ -9,8 +9,6 @@ export const site = {
   longLine: "Understand what makes people choose. Create work that gives them a reason.",
   skipLink: "Skip to the free audit",
   place: "GOLDTAG · HYDERABAD, INDIA",
-  aiCredit: "The paintings on this site were made with AI image tools.",
-  lastUpdated: "Last updated",
 } as const;
 
 export const topBar = {
@@ -59,7 +57,7 @@ export const method: Record<"s04" | "s05" | "s06", Block> = {
 
 export const work: Record<"s08" | "s09" | "s10", Block> = {
   s08: {
-    headline: "Every ad starts with something a dog owner actually said.",
+    headline: "Every ad starts with something a pet owner actually said.",
     body: "No hand off from a research team to a creative team. The person who reads your reviews makes your ads.",
   },
   s09: {
@@ -104,9 +102,9 @@ export const terms = {
 
 export const fit = {
   whoTitle: "Who I take on",
-  who: "I take on a few brands at a time. Pet wellness brands that already sell and already have dog owners talking. If there isn’t enough to learn from yet, I’ll tell you before you pay.",
+  who: "I take on a few brands at a time. Pet wellness brands that already sell and already have pet owners talking. If there isn’t enough to learn from yet, I’ll tell you before you pay.",
   notFitTitle: "Not a fit",
-  notFit: "Probably not a fit if your products aren’t for dogs, or you need ads by tomorrow.",
+  notFit: "Probably not a fit if your products aren’t for pets, or you need ads by tomorrow.",
   me: "I’m Sathwik, an independent creative strategist in Hyderabad.",
   moreAboutMe: "More about me",
 } as const;
@@ -142,13 +140,11 @@ export const questions = {
 
 export const auditForm = {
   headline: "Get your Almost Bought Audit.",
-  body: "It’s free. Tell me your brand, and I’ll read what dog owners say about it and your rivals. Within a week you get the 3 doubts that stopped your buyers and one ad concept that answers the biggest.",
+  body: "It’s free. Tell me your brand, and I’ll read what pet owners say about it and your rivals. Within a week you get the 3 doubts that stopped your buyers and one ad concept that answers the biggest.",
   fields: {
     name: "Name",
     email: "Work email",
     website: "Brand website",
-    worry: "What do people ask or worry about before they buy from you?",
-    optional: "(optional)",
   },
   button: "SEND FOR MY AUDIT",
   // {email} is replaced with SITE_EMAIL; the sentence after "Or" is dropped when SITE_EMAIL is not set

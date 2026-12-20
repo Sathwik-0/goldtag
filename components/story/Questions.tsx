@@ -4,6 +4,7 @@
 // (and ask the engine to scroll there with "gt:q-pick"). With no JS or reduced motion it is a plain list.
 import { useEffect, useRef, useState } from "react";
 import { questions } from "@/content/copy";
+import { CropFrame } from "../HairlineLayer";
 
 export default function Questions() {
   const [active, setActive] = useState(0);
@@ -53,10 +54,12 @@ export default function Questions() {
       <h2 className="h-section qs__head">
         {questions.headingLead} <span className="script qs__script">{questions.headingScript}</span>
       </h2>
+      <i className="qs__link" aria-hidden="true" />
       <div className="qs__viewport" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => (start.current = null)}>
         <ol className="qs__list" onKeyDown={onKey}>
           {questions.items.map((it, i) => (
             <li key={it.q} className="qs__item" data-on={i === active ? "" : undefined}>
+              <CropFrame className="qs__frame" />
               <button
                 type="button"
                 ref={(b) => { buttons.current[i] = b; }}

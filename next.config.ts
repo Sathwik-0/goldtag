@@ -7,6 +7,8 @@ const immutable = [
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // reference screenshots (method only) never ship
+  outputFileTracingExcludes: { "*": ["reference/**", "art/**", "review/**"] },
   turbopack: {
     rules: {
       "*.css": {
