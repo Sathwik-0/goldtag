@@ -344,7 +344,7 @@ The asset doc lists C11 (s14) as 4 s and most clips as 8 s, but the files are wh
 
 ### Sample ads (art/work)
 
-A1 and A2 are 4:5 Meta feed concept ads (default brands Zesty Paws and PetLab Co.), A3 an optional 9:16 version. Each carries a small Concept label. If none exist yet, skip scene 12 (go from 11 to 13) and hide the Work page from menu and footer.
+A1 and A2 are 4:5 Meta feed concept ads for a made up dog supplement brand (Sathwik, 2026-12-20: not Zesty Paws, not PetLab Co., no real brand), A3 an optional 9:16 version. Sathwik makes the ads himself; on the site only the placeholder text and labels change. Each carries a small Concept label. If none exist yet, skip scene 12 (go from 11 to 13) and hide the Work page from menu and footer.
 
 ### Known issues in the art
 
