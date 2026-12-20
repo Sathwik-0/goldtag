@@ -24,10 +24,13 @@ export function HeroCopy() {
     <div className="hero">
       <div className="hero__top">
         <h1 className="h-hero hero__h1">{hero.headline}</h1>
+        {/* subline and button stay with the headline, so a phone's first screen shows all three over the sky */}
+        <div className="hero__act">
+          <p className="body-copy hero__sub">{hero.subline}</p>
+          <a href="#audit" className="btn hero__btn">{hero.button}</a>
+        </div>
       </div>
       <div className="hero__rest">
-        <p className="body-copy hero__sub">{hero.subline}</p>
-        <a href="#audit" className="btn hero__btn">{hero.button}</a>
         <hr className="hair hero__hair" />
         <p className="hero__under">{hero.underButton}</p>
       </div>

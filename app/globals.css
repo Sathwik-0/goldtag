@@ -478,8 +478,9 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 
 /* hero */
 .hero__h1 { max-width: 13em; }
-.hero__rest > * + * { margin-top: 1.25rem; }
-.hero__rest { margin-top: 1.5rem; }
+.hero__act { margin-top: 1.5rem; }
+.hero__act > * + *, .hero__rest > * + * { margin-top: 1.25rem; }
+.hero__rest { margin-top: 1.25rem; }
 .hero__under { font-size: 14.5px; line-height: 1.45; max-width: 30em; color: var(--ink); }
 .hero__hair { max-width: 32rem; }
 .live .hero__hair { margin-top: 1.6rem; }
@@ -704,7 +705,7 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 .live .copy--hero .copy__inner { width: min(36rem, 37vw); }
 .live .copy--hero .hero__h1 { width: min(42rem, 45vw); max-width: none; }
 .live .hero__scroll { display: block; position: absolute; left: var(--gutter); bottom: 4vh; }
-.live .hero__h1, .live .hero__rest > *, .live .hero__scroll {
+.live .hero__h1, .live .hero__act > *, .live .hero__rest > *, .live .hero__scroll {
   animation: hero-in 900ms var(--ease-out) both;
   animation-delay: calc(250ms + var(--d, 0ms));
 }
@@ -806,7 +807,14 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   .live .copy--hero { position: relative; display: block; padding: 0; }
   .live .copy--hero .copy__inner { width: 100%; padding: 0; background: none; }
   .live .copy--hero .copy__inner::before, .live .copy--questions .copy__inner::before { display: none; }
-  .live .hero__top { min-height: 100svh; padding: calc(var(--bar-h) + 2.5vh) var(--gutter) 0; }
+  /* first screen: headline, subline and button together in the open sky above the woman's head
+     (about the top 36% of the portrait crop), so nothing needs a scroll; the small print follows on cream */
+  .live .hero__top { min-height: 100svh; padding: calc(var(--bar-h) + 1.2svh) var(--gutter) 0; }
+  .live .copy--hero .hero__top .hero__h1 { width: auto; font-size: clamp(1.8rem, 4.1svh, 2.35rem); line-height: 1; letter-spacing: -0.015em; max-width: 12em; }
+  .live .hero__act { margin-top: 1.8svh; }
+  .live .hero__act > * + * { margin-top: 2svh; }
+  .live .hero__sub { font-size: 16px; line-height: 1.38; max-width: 25em; text-shadow: 0 0 12px color-mix(in srgb, var(--sky) 70%, transparent); }
+  .live .hero__btn { min-height: 44px; }
   .live .hero__rest { margin: 0; padding: 36px var(--gutter) 56px; background: var(--cream); }
   .live .hero__scroll { top: calc(100svh - 44px); bottom: auto; left: auto; right: var(--gutter); }
 
