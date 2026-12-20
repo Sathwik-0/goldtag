@@ -967,7 +967,7 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
    ===================================================================== */
 .scene[data-scene="s20"] { position: relative; height: 100svh; overflow: hidden; background: var(--sky); }
 .scene[data-scene="s20"] .fig { position: absolute; inset: 0; height: 100%; z-index: 0; }
-.live .scene[data-scene="s20"] { height: 100svh; }
+.live .scene[data-scene="s20"] { height: 100svh; background: none; }
 .live .scene[data-scene="s20"] .fig { position: absolute; display: block; opacity: 1 !important; visibility: visible !important; }
 
 /* wide painting: drawn at 189% of the width so its left half (woman, tree, man) fills the frame,
@@ -1089,3 +1089,17 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 .live .scene[data-scene="s01"] .pic img { animation: hero-sharpen 700ms var(--ease-out) both; }
 .live .hero__btn { animation: hero-settle var(--dur-follow) var(--ease-out) 520ms both; }
 .live .hero__under, .live .hero__hair { animation: hero-follow var(--dur-follow) var(--ease-out) 680ms both; }
+
+/* scene crop frames draw on after the words have landed: the lines run out from their corners, then the
+   sparkles turn in; they go at once when the scene changes (Story.tsx toggles data-on) */
+.live .hl__frame i { transition: transform var(--dur-exit) var(--ease-out); }
+.live .hl__frame .crop__t { transform: scaleX(0); transform-origin: left; }
+.live .hl__frame .crop__b { transform: scaleX(0); transform-origin: right; }
+.live .hl__frame .crop__l { transform: scaleY(0); transform-origin: bottom; }
+.live .hl__frame .crop__r { transform: scaleY(0); transform-origin: top; }
+.live .hl__frame[data-on] i { transform: none; transition: transform var(--dur-draw) var(--ease-in-out) 750ms; }
+.live .hl__frame .crop__s { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(-60deg); transition: opacity var(--dur-exit) var(--ease-out), transform var(--dur-exit) var(--ease-out); }
+.live .hl__frame[data-on] .crop__s { opacity: 1; transform: translate(-50%, -50%); transition: opacity var(--dur-follow) var(--ease-out) 1250ms, transform var(--dur-draw) var(--ease-out) 1250ms; }
+
+/* scene 20 rises with a feathered top edge (Story.tsx runs --fe from 40% to 0% as it arrives) */
+.live .scene[data-scene="s20"] .fig { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fe, 0%)); mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fe, 0%)); }

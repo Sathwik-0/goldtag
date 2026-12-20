@@ -285,6 +285,31 @@ export default function Story({ children }: { children: React.ReactNode }) {
           }
         }
 
+        // Scene 20, the footer: when it is half way up the screen the frame draws down, then the wordmark sharpens
+        // in, the tagline and the mono row follow. Scrolling back above it resets it for next time.
+        const foot = root.current!.querySelector<HTMLElement>(".foot");
+        if (foot) {
+          const q = (sel: string) => foot.querySelector<HTMLElement>(sel);
+          const show = gsap.timeline({ paused: true, defaults: { ease: ease.out } })
+            .fromTo(q(".foot__frame"), { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: dur.draw, ease: ease.inOut, clearProps: "clipPath" })
+            .fromTo(q(".foot__mark"), { autoAlpha: 0, y: move.rise, filter: `blur(${move.blur}px)` }, { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: dur.enter, clearProps: "filter" }, 0.2)
+            .fromTo(q(".foot__tag"), { autoAlpha: 0, y: move.riseSmall }, { autoAlpha: 1, y: 0, duration: dur.follow }, `<${gap.follow}`)
+            .fromTo(q(".foot__row"), { autoAlpha: 0 }, { autoAlpha: 1, duration: dur.follow }, `<${gap.follow}`);
+          // the painting rises over the last scene with a soft top edge that firms up as it fills the screen
+          const footFig = foot.closest(".scene")?.querySelector<HTMLElement>(".fig");
+          if (footFig) {
+            gsap.fromTo(footFig, { "--fe": "40%" }, {
+              "--fe": "0%", ease: ease.scrub,
+              scrollTrigger: { trigger: footFig, start: "top bottom", end: "top top", scrub: true },
+            });
+          }
+          ScrollTrigger.create({
+            trigger: foot, start: "top 50%",
+            onEnter: () => show.restart(),
+            onLeaveBack: () => show.pause(0),
+          });
+        }
+
         // Scene 1: the hero loop starts only after the poster is on screen, on laptops with data to spare
         const video = root.current!.querySelector<HTMLVideoElement>(".hero-loop");
         const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
