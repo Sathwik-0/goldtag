@@ -191,65 +191,102 @@
       {
         "cx": 1835,
         "cy": 996,
-        "size": 68
+        "size": 68,
+        "track": 260
       },
       {
         "cx": 1741,
         "cy": 899,
         "size": 144,
-        "always": true
+        "always": true,
+        "alpha": "star_1741_899_alpha.npy",
+        "alpha_box": 240
       }
     ],
     "s03": [
       {
         "cx": 1835,
         "cy": 996,
-        "size": 68
+        "size": 68,
+        "track": 260
       },
       {
         "cx": 1741,
         "cy": 899,
         "size": 144,
-        "always": true
+        "always": true,
+        "alpha": "star_1741_899_alpha.npy",
+        "alpha_box": 240
       }
     ],
     "s04": [
       {
         "cx": 1835,
         "cy": 996,
-        "size": 68
+        "size": 68,
+        "track": 260,
+        "paths": [
+          [
+            0.915,
+            1.0,
+            1835,
+            996,
+            1835,
+            996,
+            72
+          ]
+        ]
       },
       {
         "cx": 1741,
         "cy": 899,
         "size": 144,
-        "always": true
+        "always": true,
+        "alpha": "star_1741_899_alpha.npy",
+        "alpha_box": 240
       }
     ],
     "s05": [
       {
         "cx": 1835,
         "cy": 996,
-        "size": 68
+        "size": 68,
+        "track": 260
       },
       {
         "cx": 1741,
         "cy": 899,
         "size": 144,
-        "always": true
+        "always": true,
+        "alpha": "star_1741_899_alpha.npy",
+        "alpha_box": 240
       }
     ],
     "s06": [
       {
         "cx": 1835,
         "cy": 996,
-        "size": 68
+        "size": 68,
+        "track": 260,
+        "paths": [
+          [
+            0.648,
+            0.742,
+            1693,
+            1024,
+            1553,
+            1017,
+            48
+          ]
+        ]
       },
       {
         "cx": 1741,
         "cy": 899,
         "size": 144,
-        "always": true
+        "always": true,
+        "alpha": "star_1741_899_alpha.npy",
+        "alpha_box": 240
       }
     ],
     "s09": [
@@ -347,9 +384,12 @@
         "cx": 1741,
         "cy": 899,
         "size": 144,
-        "always": true
+        "always": true,
+        "alpha": "star_1741_899_alpha.npy",
+        "alpha_box": 240
       }
     ]
   },
-  "_clips_note": "Clip marks in 1920 wide units (1280 wide clips are scaled). s01_loop has a second star by the trees, present in every frame. s19 ends and s20 starts on the double size star of s19_last."
+  "_clips_note": "Clip marks in 1920 wide units (1280 wide clips are scaled). s01_loop has a second star by the trees, present in every frame. s19 ends and s20 starts on the double size star of s19_last.",
+  "_track_note": "track: follow the small star per frame (s02 slides it off to the right). paths: faint stars placed by eye, [t0, t1, x0, y0, x1, y1, size] in clip fractions and 1920 units (s04 end on the paving, s06 sliding left under the dog)."
 }
