@@ -125,8 +125,8 @@ export const scenes: Scene[] = [
     alt: "A young olive sapling in a marble pot on the steps, small points of light resting on its branches, a thin band of dawn.",
   },
   {
-    id: "s20", num: 20, chapter: "footer", mode: "still", finalMode: "scrub", screens: 2,
-    stills: ["s20_last"], enter: "zoomCrossfade", copy: "footer", copySide: "right", copyFlow: true, ground: "sky", tone: "light",
+    id: "s20", num: 20, chapter: "footer", mode: "still", finalMode: "scrub", screens: 1,
+    stills: ["s20_last"], enter: "zoomCrossfade", copy: "footer", copySide: "center", ground: "sky", tone: "light",
     alt: "Morning on the terrace: the woman in sage green waters the young tree, the man in laurels trims it, the golden retriever rests with its gold tag, and golden tags hang on the branches.",
   },
 ];

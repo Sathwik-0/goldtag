@@ -123,7 +123,7 @@ Everything here is approved. Claude Code copies these lines exactly. Anything in
 - Main links: Creative Strategy · Work · Services · About · Contact · Explorations · Field Notes
 - Quiet row: OTHER WORK · Websites and Automation · AI Projects · GTM Engineering · Roofing Lead Recovery
 - Bottom line in mono: GOLDTAG · HYDERABAD, INDIA on the left, \[SITE\_EMAIL\] on the right.
-- Credit line: The paintings on this site were made with AI image tools.
+- No AI credit line and no Last updated line (Sathwik, 2026-12-20; ask him before ever adding one).
 
 **Long line** (Creative Strategy header and the home meta description): Understand what makes people choose. Create work that gives them a reason.
 
@@ -491,7 +491,7 @@ Label: THE TERMS. This is the services preview.
 
 ### Footer
 
-**Scene 20 · The young tree.** Morning light. The Gardener waters the sapling from a brass jug, the water falling in halftone dots; the Herald trims one twig; the points of light become small golden tags; the dog lies at the foot of the pot. On the right, a tall framed panel holds the footer: big wordmark, the tagline “Not ads that shout. Ads that answer.”, links, the mono bottom line and the AI credit line, all from Locked decisions. The watering loops softly once the scroll stops.
+**Scene 20 · The young tree.** Morning light. The Gardener waters the sapling from a brass jug, the water falling in halftone dots; the Herald trims one twig; the points of light become small golden tags; the dog lies at the foot of the pot. The painting fills the screen; the big wordmark sits centred above the tree with the tagline “Not ads that shout. Ads that answer.” under it, and the links and mono line run along the foot (HANDOFF.md, Footer). The watering loops softly once the scroll stops.
 
 - Last still: \[anchor\] Soft morning light on marble steps. A young olive sapling in a white marble pot, its branches hung with a few small glowing golden tags. A woman in sage green pours water from a brass jug; the water falls as a stream of halftone dots. A bearded man in a laurel wreath trims one twig with small golden shears. An adult golden retriever lies at the foot of the pot. Scene on the left half; the right half is calm pale sky for a tall framed panel.
 - Later option: four of the golden tags become buttons named TRUST, VALUE, CONVENIENCE and IDENTITY, each showing one line on why people choose. The lines are not written yet.
@@ -521,7 +521,7 @@ Other pages play no film. Each opens with one still taken from the home story, a
 - Every number has a small How I counted line under it.
 - Evidence sits on parchment plates with a thin gold rule, a caption that states the point, and a source line.
 - Services are described as proposed, not proven, until real clients exist.
-- The AI credit line sits in the footer of every page.
+- No AI credit line in any footer (Sathwik, 2026-12-20).
 - A page with no real entries yet is left out of the menu and footer until it has one.
 
 | Page | URL | Opening still | Purpose line under the heading |
@@ -775,8 +775,8 @@ Launch when every box below is ticked. Three things are still yours to decide; n
 - [ ] Reduce motion and JavaScript off both show the full story as stills and text
 - [ ] Every link, nav item and email address works; empty pages are hidden
 - [ ] Titles, meta descriptions, Open Graph image, sitemap and robots file are present
-- [ ] AI credit line in the footer; no pear.no image, text or code anywhere in the project
-- [ ] A Last updated date in the footer
+- [ ] No AI credit line in any footer; no pear.no image, text or code anywhere in the project
+- [ ] No Last updated line in any footer
 
 **Still open**
 

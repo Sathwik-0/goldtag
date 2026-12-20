@@ -9,8 +9,6 @@ export const site = {
   longLine: "Understand what makes people choose. Create work that gives them a reason.",
   skipLink: "Skip to the free audit",
   place: "GOLDTAG · HYDERABAD, INDIA",
-  aiCredit: "The paintings on this site were made with AI image tools.",
-  lastUpdated: "Last updated",
 } as const;
 
 export const topBar = {

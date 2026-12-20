@@ -19,6 +19,11 @@
   --dur-press: 140ms;
   --dur-ui: 200ms;
   --dur-overlay: 280ms;
+  /* story motion, mirrored in lib/motion.ts */
+  --dur-enter: 500ms;
+  --dur-follow: 450ms;
+  --dur-exit: 300ms;
+  --dur-draw: 600ms;
 
   --bar-h: 64px;
   --gutter: clamp(20px, 4.5vw, 72px);
@@ -409,7 +414,7 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
    each painting full width, its words underneath on the scene's ground.
    .live (set before paint in app/layout.tsx) turns it into the scroll film.
    ===================================================================== */
-.story { background: var(--cream); }
+.story { background: var(--cream); overflow-x: clip; } /* the Questions strip runs past the edge; never let it widen the page on phones */
 .scene { position: relative; }
 .scene[data-dup] { display: none; }
 
@@ -610,15 +615,6 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   .cm { left: 62%; top: 0; width: 34%; height: 40%; }
 }
 
-/* footer panel inside scene 20 */
-/* see-through over the morning sky (ink on sky is above 7:1), inside a gold crop frame with sparkles */
-.footer-panel--story { position: relative; }
-.footer-panel--story .muted { color: var(--ink); }
-.footer-panel .footer-panel__frame { --line: color-mix(in srgb, var(--gold-deep) 80%, transparent); --spark: var(--gold-deep); inset: 0; width: auto; height: auto; opacity: 1; }
-.footer-panel__frame i { position: absolute; display: block; background: var(--line); }
-.scene .footer-panel--story { background: color-mix(in srgb, var(--cream) 94%, transparent); }
-.live .scene .footer-panel--story { background: none; }
-
 
 /* ---------------- live: the scroll film ---------------- */
 .live .scene { height: calc(var(--screens) * 100svh); }
@@ -669,8 +665,6 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 }
 .live .scene[data-scene="s13"] { --flow-top: 105svh; }
 .live .scene[data-scene="s18"] { --flow-top: 90svh; }
-.live .scene[data-scene="s20"] { --flow-top: 90svh; min-height: 0; }
-.live .scene[data-scene="s20"] .copy { padding-bottom: 6svh; }
 .live .copy--terms .copy__inner { width: min(36rem, 38vw); }
 .live .scene[data-scene="s10"] .copy__inner { width: min(26rem, 28vw); }
 .live .copy--form .copy__inner { width: calc(64vw - var(--gutter)); }
@@ -700,7 +694,6 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   .live .copy--form .copy__inner::before { display: none; }
   .live .copy--form input, .live .copy--form textarea, .live .copy--form button { scroll-margin-bottom: 54svh; }
 }
-.live .copy--footer .copy__inner { width: min(36rem, 42vw); }
 
 /* hero: left third over the sky, raised clear of the balustrade; SCROLL bottom left */
 .live .copy--hero { align-items: flex-start; padding-top: calc(var(--bar-h) + 3.5vh); }
@@ -788,7 +781,7 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   .live .scene { height: calc(var(--screens-m) * 100svh); }
   .live .scene[data-flow] { min-height: calc(var(--screens-m) * 100svh); }
   .live .copy { align-items: flex-end; padding: calc(var(--bar-h) + 2vh) 12px max(12px, env(safe-area-inset-bottom)); }
-  .live .copy__inner, .live .copy--terms .copy__inner, .live .copy--form .copy__inner, .live .copy--footer .copy__inner {
+  .live .copy__inner, .live .copy--terms .copy__inner, .live .copy--form .copy__inner {
     width: 100%;
     padding: 0 8px 12px;
     position: relative;
@@ -801,10 +794,7 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   .live .scene[data-tone="dark"] .copy__inner::before {
     background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--night) 84%, transparent) 80px, color-mix(in srgb, var(--night) 88%, transparent));
   }
-  .live .copy--footer .copy__inner { padding: 0; background: none; }
   .live .scene[data-flow] .copy { padding-top: var(--flow-top, 70svh); padding-bottom: 40svh; }
-  .live .scene[data-scene="s20"] { min-height: 0; }
-  .live .scene[data-scene="s20"] .copy { padding-bottom: 12px; }
   .live .scene[data-scene="s13"] { --flow-top: 90svh; }
 
   .live .scene[data-scene="s01"] { height: auto; }
@@ -819,7 +809,6 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   .live .qs__item { filter: none; transform: scale(0.92); }
   .live .qs__item::before { inset: -10% -8%; }
   .live .qs__frame { --o: 8px; }
-  .live .scene .footer-panel--story { background: none; }
   .live .qs__list { --w: 84vw; }
   .live .qs__item { padding-inline: 14px; }
   .live .qs__q { font-size: 1.6rem; }
@@ -965,3 +954,125 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
     background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--cream) 86%, transparent) 80px, color-mix(in srgb, var(--cream) 90%, transparent));
   }
 }
+
+/* =====================================================================
+   Scene 20, the footer (components/Footer.tsx, StoryFooter).
+   The painting fills the screen edge to edge; nothing covers it. The tree sits in the centre
+   column inside one thin frame, the wordmark very large above it, the tagline under that,
+   and one mono row along the foot. Same layout stacked (no JavaScript, reduced motion) and live.
+   ===================================================================== */
+.scene[data-scene="s20"] { position: relative; height: 100svh; overflow: hidden; background: var(--sky); }
+.scene[data-scene="s20"] .fig { position: absolute; inset: 0; height: 100%; z-index: 0; }
+.live .scene[data-scene="s20"] { height: 100svh; }
+.live .scene[data-scene="s20"] .fig { position: absolute; display: block; opacity: 1 !important; visibility: visible !important; }
+
+/* wide painting: drawn at 189% of the width so its left half (woman, tree, man) fills the frame,
+   the tree on the centre line, the figures cropped by the sides, the sky above for the wordmark */
+@media not all and (max-width: 899px) and (orientation: portrait) {
+  .scene[data-scene="s20"] .pic img {
+    --W: max(188.7vw, 177.8svh);
+    width: var(--W);
+    height: calc(var(--W) * 0.5625);
+    left: calc(50vw - 0.265 * var(--W));
+    top: max(calc(var(--W) * -0.04), calc(100svh - var(--W) * 0.5625));
+    right: auto;
+    bottom: auto;
+    max-width: none;
+    object-fit: fill;
+  }
+}
+/* phone held upright: the portrait crop, from the woman through the tree to the dog */
+@media (max-width: 899px) and (orientation: portrait) {
+  .scene[data-scene="s20"] .pic img { object-position: 80% 50%; }
+}
+
+.scene[data-scene="s20"] .copy,
+.live .scene[data-scene="s20"] .copy {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  padding: 0;
+  background: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: none;
+}
+.scene[data-scene="s20"] .copy__inner,
+.live .scene[data-scene="s20"] .copy__inner { width: 100%; height: 100%; max-width: none; margin: 0; padding: 0; }
+.live .scene[data-scene="s20"] .copy__inner::before { display: none; }
+
+.foot {
+  --col: clamp(300px, 40vw, 640px);
+  --top: 6svh;
+  --foot: 46px;
+  --halo: 0 0 12px color-mix(in srgb, var(--cream) 85%, transparent), 0 0 3px color-mix(in srgb, var(--cream) 70%, transparent);
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+}
+.foot a, .foot nav { pointer-events: auto; }
+.foot__frame {
+  position: absolute;
+  left: calc(50% - var(--col) / 2);
+  width: var(--col);
+  top: var(--top);
+  bottom: var(--foot);
+  border: 1px solid color-mix(in srgb, var(--ink) 34%, transparent);
+  pointer-events: none;
+}
+.foot__head {
+  position: absolute;
+  left: calc(50% - var(--col) / 2);
+  width: var(--col);
+  top: var(--top);
+  padding-top: 0.6svh;
+  text-align: center;
+}
+.foot__mark.wordmark { font-size: min(calc(var(--col) / 3.9), 19svh); line-height: 1; }
+.foot__tag {
+  margin: 0.9em auto 0;
+  font-family: var(--font-serif);
+  font-size: clamp(15px, 1.2vw, 18px);
+  line-height: 1.3;
+  text-shadow: var(--halo);
+}
+.foot__tag span { display: block; }
+.foot__row {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 0;
+  height: var(--foot);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 28px;
+  font-size: 11px;
+  font-weight: 500;
+  /* a firm cream bed under each letter: the row crosses robes, the dog and stone, never below 4.5:1 */
+  text-shadow: 0 0 1px var(--cream), 0 0 2px var(--cream), 0 0 4px var(--cream), 0 0 8px color-mix(in srgb, var(--cream) 90%, transparent), 0 0 14px color-mix(in srgb, var(--cream) 70%, transparent);
+}
+.foot__links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 26px; }
+.foot__row a { text-decoration: none; }
+@media (hover: hover) and (pointer: fine) {
+  .foot__row a:hover { text-decoration: underline; text-decoration-color: var(--gold-deep); text-underline-offset: 3px; }
+}
+
+/* phones, upright and sideways: wordmark centred at the top, tagline, the tree, the row stacked at the foot */
+@media (max-width: 899px) {
+  .foot { --col: min(86vw, 520px); --top: max(14px, 3svh); --foot: 86px; }
+  .foot__row { flex-direction: column; justify-content: flex-end; gap: 6px; padding-bottom: max(12px, env(safe-area-inset-bottom)); text-align: center; height: auto; top: auto; }
+  .foot__links { justify-content: center; gap: 4px 18px; }
+  .foot__frame { bottom: calc(var(--foot) + 4px); }
+}
+@media (max-width: 899px) and (orientation: landscape) {
+  .foot { --col: min(46vw, 420px); --foot: 64px; }
+  .foot__tag { font-size: 13px; margin-top: 0.6em; }
+  .foot__row { gap: 2px; }
+}
+
+/* the top bar and the hairline layer step aside while the footer is on screen (TopBar.tsx) */
+.topbar { --away: 0s; transition: color var(--dur-ui) ease, background-color var(--dur-overlay) ease, border-color var(--dur-overlay) ease, opacity var(--dur-exit) var(--ease-out), visibility 0s linear var(--away); }
+.hl { --away: 0s; transition: opacity var(--dur-exit) var(--ease-out), visibility 0s linear var(--away); }
+.topbar[data-away], .hl[data-away] { --away: var(--dur-exit); opacity: 0; visibility: hidden; pointer-events: none; }

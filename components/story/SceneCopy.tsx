@@ -3,7 +3,7 @@ import Link from "next/link";
 import { hero, method, work, terms, fit, auditForm, type Block } from "@/content/copy";
 import type { CopyId } from "@/lib/story/scenes";
 import AuditForm from "../AuditForm";
-import { FooterPanel } from "../Footer";
+import { StoryFooter } from "../Footer";
 import Questions from "./Questions";
 
 function TextBlock({ b }: { b: Block }) {
@@ -94,6 +94,6 @@ export default function SceneCopy({ id, email }: { id: CopyId; email?: string })
     case "fit": return <Fit />;
     case "questions": return <Questions />;
     case "form": return <Audit email={email} />;
-    case "footer": return <FooterPanel className="footer-panel--story" framed />;
+    case "footer": return <StoryFooter />;
   }
 }

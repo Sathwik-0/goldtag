@@ -60,6 +60,8 @@ export default function Story({ children }: { children: React.ReactNode }) {
           const pics = fig.querySelectorAll<HTMLElement>(".pic");
           const copy = sec.querySelector<HTMLElement>(".copy");
           const flow = sec.hasAttribute("data-flow") || (phone && i === 0);
+          // scene 20 is the footer: a plain block at the end of the page that scrolls in whole
+          if (sec.dataset.chapter === "footer") return;
 
           // 1. the painting arrives: crossfade over the last third of a screen before the scene starts
           if (i > 0) {
