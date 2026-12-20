@@ -5,14 +5,16 @@ import type { CopyId } from "@/lib/story/scenes";
 import AuditForm from "../AuditForm";
 import { StoryFooter } from "../Footer";
 import Questions from "./Questions";
+import ChapterAudit from "./ChapterAudit";
 
-function TextBlock({ b }: { b: Block }) {
+function TextBlock({ b, end }: { b: Block; end?: boolean }) {
   return (
     <div className="block block--grid">
       {b.label && <p className="label chip block__label">{b.label}</p>}
       <h2 className="h-section">{b.headline}</h2>
       <hr className="hair" />
       <p className="body-copy block__body">{b.body}</p>
+      {end && <ChapterAudit />}
     </div>
   );
 }
@@ -59,7 +61,7 @@ function Terms() {
   );
 }
 
-function Fit() {
+function Fit({ end }: { end?: boolean }) {
   return (
     <div className="block fit">
       <hr className="hair" />
@@ -71,6 +73,7 @@ function Fit() {
       <p className="body-copy fit__me">
         {fit.me} <Link className="link" href="/about">{fit.moreAboutMe}</Link>
       </p>
+      {end && <ChapterAudit />}
     </div>
   );
 }
@@ -85,14 +88,14 @@ function Audit({ email }: { email?: string }) {
   );
 }
 
-export default function SceneCopy({ id, email }: { id: CopyId; email?: string }) {
+export default function SceneCopy({ id, email, end }: { id: CopyId; email?: string; end?: boolean }) {
   switch (id) {
     case "hero": return <HeroCopy />;
-    case "s04": case "s05": case "s06": return <TextBlock b={method[id]} />;
-    case "s08": case "s09": case "s10": return <TextBlock b={work[id]} />;
+    case "s04": case "s05": case "s06": return <TextBlock b={method[id]} end={end} />;
+    case "s08": case "s09": case "s10": return <TextBlock b={work[id]} end={end} />;
     case "terms": return <Terms />;
-    case "fit": return <Fit />;
-    case "questions": return <Questions />;
+    case "fit": return <Fit end={end} />;
+    case "questions": return <Questions end={end} />;
     case "form": return <Audit email={email} />;
     case "footer": return <StoryFooter />;
   }

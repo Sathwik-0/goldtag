@@ -21,7 +21,7 @@ export default function Home() {
         return (
           <section
             key={s.id}
-            id={s.copy === "form" ? "audit" : undefined}
+            id={s.copy === "form" ? "audit" : s.id}
             className="scene"
             data-scene={s.id}
             data-tone={s.tone}
@@ -51,7 +51,7 @@ export default function Home() {
             {s.copy && (
               <div className={`copy copy--${s.copy}`}>
                 <div className="copy__inner">
-                  <SceneCopy id={s.copy} email={email} />
+                  <SceneCopy id={s.copy} email={email} end={s.chapterEnd} />
                 </div>
               </div>
             )}

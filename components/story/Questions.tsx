@@ -5,8 +5,9 @@
 import { useEffect, useRef, useState } from "react";
 import { questions } from "@/content/copy";
 import { CropFrame } from "../HairlineLayer";
+import ChapterAudit from "./ChapterAudit";
 
-export default function Questions() {
+export default function Questions({ end }: { end?: boolean }) {
   const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -78,6 +79,7 @@ export default function Questions() {
       <p className="qs__count label" aria-hidden="true">
         {String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
       </p>
+      {end && <ChapterAudit />}
     </div>
   );
 }

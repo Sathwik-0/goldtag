@@ -24,6 +24,7 @@ export type Scene = {
   copy?: CopyId;
   copySide: "left" | "right" | "center";
   copyFlow?: boolean;             // tall copy scrolls through instead of holding in place
+  chapterEnd?: boolean;           // last words of a chapter: the audit button repeats under them
   ground: Ground;
   tone: "light" | "dark";         // top bar and running head colour over this scene
   alt: string;
@@ -60,7 +61,7 @@ export const scenes: Scene[] = [
   },
   {
     id: "s06", frame: [0.48, 0.20, 0.97, 0.93], num: 6, chapter: "method", label: chapters.method, mode: "still", finalMode: "scrub", screens: 2,
-    stills: ["s06_first", "s06_last"], enter: "crossfade", copy: "s06", copySide: "left", ground: "cream", tone: "light",
+    stills: ["s06_first", "s06_last"], enter: "crossfade", copy: "s06", chapterEnd: true, copySide: "left", ground: "cream", tone: "light",
     alt: "A young man in green velvet kneels and clips the golden tag onto a golden retriever’s collar. The dog trots off, the tag flashing.",
   },
   {
@@ -80,7 +81,7 @@ export const scenes: Scene[] = [
   },
   {
     id: "s10", frame: [0.14, 0.52, 0.34, 0.80], num: 10, chapter: "work", label: chapters.work, mode: "still", finalMode: "scrub", screens: 1.5,
-    stills: ["s10_last"], enter: "crossfade", copy: "s10", copySide: "right", ground: "sky", tone: "light",
+    stills: ["s10_last"], enter: "crossfade", copy: "s10", chapterEnd: true, copySide: "right", ground: "sky", tone: "light",
     alt: "The statue’s plinth with scaffold, rope and pulley, a woman in sage green holding up a storyboard while a worker climbs.",
   },
   {
@@ -96,7 +97,7 @@ export const scenes: Scene[] = [
   },
   {
     id: "s14", frame: [0.48, 0.08, 0.72, 0.55], num: 14, chapter: "terms", label: chapters.terms, mode: "still", finalMode: "scrub", screens: 2,
-    stills: ["s14_first", "s14_last"], enter: "crossfade", copy: "fit", copySide: "left", ground: "sky", tone: "light",
+    stills: ["s14_first", "s14_last"], enter: "crossfade", copy: "fit", chapterEnd: true, copySide: "left", ground: "sky", tone: "light",
     alt: "A woman in sage green prunes a small potted olive tree hung with golden tags; a cut branch falls away in pixels.",
   },
   {
@@ -106,7 +107,7 @@ export const scenes: Scene[] = [
   },
   {
     id: "s16", num: 16, chapter: "questions", label: chapters.questions, mode: "still", finalMode: "still", screens: 3,
-    stills: ["s16"], enter: "crossfade", copy: "questions", copySide: "center", ground: "cream", tone: "light",
+    stills: ["s16"], enter: "crossfade", copy: "questions", chapterEnd: true, copySide: "center", ground: "cream", tone: "light",
     alt: "Looking straight up through olive branches hung with golden tags to a cloud in the sky.",
   },
   {

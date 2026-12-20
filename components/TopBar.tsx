@@ -35,8 +35,9 @@ export default function TopBar() {
       bar.dataset.tone = "light";
     };
   }, [onHome, path]);
-  // The bar (and the hairline layer) never cover the footer: they step aside once the footer
-  // reaches the middle of the screen and come back when you scroll up past it.
+  // The bar (and the hairline layer) never cover the footer: the wordmark, MENU and hairline step aside once
+  // the footer reaches the middle of the screen and come back when you scroll up past it. The audit button
+  // stays: it is reachable from every scene.
   useEffect(() => {
     const bar = document.getElementById("topbar");
     const foot = document.querySelector<HTMLElement>('[data-scene="s20"], .site-footer');
@@ -44,7 +45,8 @@ export default function TopBar() {
     const set = (away: boolean) => {
       bar.toggleAttribute("data-away", away);
       document.querySelectorAll<HTMLElement>(".hl").forEach((l) => l.toggleAttribute("data-away", away));
-      if (away && bar.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+      const f = document.activeElement as HTMLElement | null;
+      if (away && f && bar.contains(f) && !f.classList.contains("topbar__audit")) f.blur();
     };
     const io = new IntersectionObserver(([e]) => set(e.isIntersecting), { rootMargin: "0px 0px -50% 0px" });
     io.observe(foot);

@@ -9,6 +9,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 import HairlineLayer from "../HairlineLayer";
+import ChapterNav from "./ChapterNav";
 import { scenes } from "@/lib/story/scenes";
 import { setupMotion, ease, dur, gap, move, push, handover } from "@/lib/motion";
 import { createEngine, type Engine } from "@/lib/story/engine";
@@ -391,6 +392,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
   return (
     <main id="story" ref={root} className="story">
       <HairlineLayer variant="story" scenes={scenes} />
+      <ChapterNav />
       {children}
       <canvas ref={canvasRef} className="gl-canvas" aria-hidden="true" />
     </main>
