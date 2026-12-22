@@ -1,6 +1,7 @@
 // Home: the painted story. Every scene is real HTML (stills, alt text, every line), so it reads with no
 // JavaScript, with reduced motion and for search engines. The client engine (Story) only adds the scroll film.
 import type { Metadata } from "next";
+import { site } from "@/content/copy";
 import Story from "@/components/story/Story";
 import StillPicture from "@/components/story/StillPicture";
 import SceneCopy from "@/components/story/SceneCopy";
@@ -16,7 +17,7 @@ const FILM_ONLY: Record<string, number> = { s02: 2.9, s03: 2.8, s07: 1.3, s11: 2
 const phoneScreens = (screens: number, hasCopy: boolean, id: string) =>
   FILM_ONLY[id] ?? (hasCopy ? Math.max(1.5, screens * 0.9) : 0.6);
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata: Metadata = { title: { absolute: site.homeTitle }, alternates: { canonical: "/" } };
 
 export default function Home() {
   const email = siteEmail();

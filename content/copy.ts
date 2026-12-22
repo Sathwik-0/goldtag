@@ -6,6 +6,7 @@
 export const site = {
   name: "Goldtag",
   wordmark: "goldtag.",
+  homeTitle: "Goldtag | Ads for pet wellness brands that answer buyers’ doubts", // approved 2026-12-22
   longLine: "Understand what makes people choose. Create work that gives them a reason.",
   skipLink: "Skip to the free audit",
   place: "GOLDTAG · HYDERABAD, INDIA",
