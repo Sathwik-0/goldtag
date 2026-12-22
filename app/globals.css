@@ -530,7 +530,7 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 /* questions */
 .qs { text-align: center; }
 .qs__head { margin-bottom: 2rem; }
-.qs__script { font-size: 1.3em; line-height: 0.8; color: var(--gold-deep); padding-inline: 0.05em; }
+.qs__script { font-size: 1.3em; line-height: 0.8; color: color-mix(in srgb, var(--gold-deep) 62%, var(--ink)); padding-inline: 0.05em; }
 .qs__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem; }
 .qs__q {
   background: none;
@@ -1292,3 +1292,10 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 }
 /* read as a plain page, scene 7 (the flood of pixels) is the same sky as scene 8: show it once */
 html:not(.live) .scene[data-scene="s07"] { display: none; }
+
+/* laptop, scene 6: headline and line stay clear of the man's sleeve */
+@media (min-width: 900px) { .live .scene[data-scene="s06"] :is(.block__body, .h-section, .hair) { max-width: min(19em, 21vw); } }
+/* fingers: a taller place to tap than the letters themselves (the look does not change) */
+.foot__row a, .topbar__menu, .topbar__audit, .topbar__brand { position: relative; }
+.foot__row a::before, .topbar__menu::before, .topbar__audit::before, .topbar__brand::before { content: ""; position: absolute; inset: -8px -6px; }
+@media (max-width: 899px) { .foot__links { gap: 14px 18px; } .foot__row a::before { inset: -10px -8px; } }
