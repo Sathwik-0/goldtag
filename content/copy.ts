@@ -115,7 +115,7 @@ export const fit = {
   who: "I take on a few brands at a time. Pet wellness brands that already sell and already have pet owners talking. If there isn’t enough to learn from yet, I’ll tell you before you pay.",
   notFitTitle: "Not a fit",
   notFit: "Probably not a fit if your products aren’t for pets, or you need ads by tomorrow.",
-  me: "I’m Sathwik, an independent creative strategist in Hyderabad.",
+  me: "I’m Athindra, an independent creative strategist in Hyderabad.",
   moreAboutMe: "More about me",
 } as const;
 
@@ -178,7 +178,7 @@ export const pages = {
     columns: ["CUSTOMER RESEARCH", "CREATIVE STRATEGY", "CREATIVE EXECUTION"],
   },
   about: {
-    opening: "I’m Sathwik, an independent creative strategist in Hyderabad.",
+    opening: "I’m Athindra, an independent creative strategist in Hyderabad.",
     // approved by Sathwik, 2026-12-22; story, why, tools and outside are his own notes, lightly set
     headline: "The person who reads your reviews makes your ads.",
     // His rules: never call him CTO or founder, never name a company, no mention of study
@@ -197,7 +197,7 @@ export const pages = {
       end: "I’d rather make the ad that answers it than the one that talks louder.",
     },
     // he asked for a quote of my choosing (2026-12-22); written for him, so it is signed by him, not a famous name
-    quote: { text: "Behind every almost is a question waiting for an answer.", by: "Sathwik" },
+    quote: { text: "Behind every almost is a question waiting for an answer.", by: "Athindra" },
     tools: {
       title: "What I work with",
       rows: [
