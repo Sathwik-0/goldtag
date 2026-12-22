@@ -4,7 +4,7 @@
 // are decoded to ImageBitmaps; bitmaps behind are closed. A frame that is not ready yet is replaced by the
 // nearest decoded one. Nothing here ever blocks scrolling.
 
-export type Tier = "1440" | "768";
+export type Tier = "1440" | "port"; // laptops: the whole frame; phones: a 9:16 crop (scripts/cut_frames.py)
 type Manifest = { fps: number; tiers: Record<string, { count: number }> };
 
 import { asset } from "./asset";
@@ -35,9 +35,9 @@ export class FrameLoader {
   constructor(films: string[], tier: Tier) {
     this.films = films;
     this.tier = tier;
-    // about 90 bitmaps on the small tier; fewer on 1440, where each one is about 4.7 MB decoded
-    this.behind = tier === "768" ? 24 : 16;
-    this.ahead = tier === "768" ? 66 : 48;
+    // decoded bitmaps kept around the reader: about 4.7 MB each on 1440, 2.4 MB on a phone
+    this.behind = tier === "port" ? 10 : 14;
+    this.ahead = tier === "port" ? 26 : 40;
   }
 
   async init() {

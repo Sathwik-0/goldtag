@@ -16,7 +16,7 @@ export type Layer = {
   live?: boolean; // video: upload again on every draw
 };
 
-export const MODE = { none: 0, crossfade: 1, breakup: 2, flood: 3, burn: 4, paper: 5, crumble: 6 } as const;
+export const MODE = { none: 0, crossfade: 1, breakup: 2, flood: 3, burn: 4, paper: 5, crumble: 6, rise: 7, portal: 8 } as const;
 
 export type DrawState = {
   a: Layer;
@@ -30,6 +30,10 @@ export type DrawState = {
   flood?: { x: number; y: number };
   flash?: { x: number; y: number; amt: number };
   drift?: number;
+  /** portal: the ring's centre in screen uv and its radius in screen heights; b shows inside it */
+  portal?: { x: number; y: number; r: number };
+  /** bare paper behind the words: edge (screen x where it has gone), strength 0 to 1, side -1 left, 1 right */
+  veil?: { edge: number; amt: number; side: number };
   time: number;
 };
 
@@ -89,7 +93,7 @@ export class Compositor {
     for (const n of [
       "uA", "uB", "uRes", "uAspect", "uZoom", "uPan", "uShift", "uMode", "uT", "uDither", "uPixelSize", "uLapis",
       "uFloodOrigin", "uFlood", "uDot", "uDotSize", "uBurn", "uBurnEdge", "uGlow", "uFlash", "uPaper",
-      "uFringe", "uTime", "uDrift", "uCell", "uEdge",
+      "uFringe", "uTime", "uDrift", "uCell", "uEdge", "uPortal", "uVeil",
     ]) this.u[n] = gl.getUniformLocation(prog, n);
     gl.uniform1i(this.u.uA, 0);
     gl.uniform1i(this.u.uB, 1);
@@ -142,8 +146,8 @@ export class Compositor {
       if (fresh) {
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
       }
     }
   }
@@ -180,12 +184,14 @@ export class Compositor {
     gl.uniform1f(u.uDotSize, 9 * this.dpr);
     gl.uniform2f(u.uFloodOrigin, s.flood?.x ?? 0.5, s.flood?.y ?? 0.5);
     gl.uniform3f(u.uFlash, s.flash?.x ?? 0.5, s.flash?.y ?? 0.5, s.flash?.amt ?? 0);
-    gl.uniform1f(u.uFringe, 1.6 * this.dpr);
+    gl.uniform1f(u.uFringe, (gl.drawingBufferWidth < gl.drawingBufferHeight ? 0.5 : 1.3) * this.dpr);
     gl.uniform1f(u.uTime, s.time);
     gl.uniform1f(u.uDrift, s.drift ?? 1);
     gl.uniform1f(u.uCell, (s.cell ?? 28) * this.dpr);
     const e = s.edge ?? [0.5, 0.5, 0.5, 0.5];
     gl.uniform4f(u.uEdge, e[0], e[1], e[2], e[3]);
+    gl.uniform3f(u.uPortal, s.portal?.x ?? 0.5, s.portal?.y ?? 0.5, s.portal?.r ?? 0);
+    gl.uniform3f(u.uVeil, s.veil?.edge ?? 0.5, s.veil?.amt ?? 0, s.veil?.side ?? -1);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 

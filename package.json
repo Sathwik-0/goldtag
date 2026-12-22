@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "frames": "bash scripts/frames.sh",
+    "frames": "python3 scripts/cut_frames.py",
     "stills": "python3 scripts/stills.py",
     "shoot": "node scripts/shoot.mjs",
     "scrollclip": "node scripts/scrollclip.mjs",

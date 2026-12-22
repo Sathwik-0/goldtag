@@ -6,7 +6,7 @@ export type Transition = "cut" | "crossfade" | "ditherIn" | "pixelFlood" | "burn
 export type Ground = "sky" | "cream" | "parchment" | "night";
 export type CopyId =
   | "hero" | "s04" | "s05" | "s06" | "s08" | "s09" | "s10"
-  | "terms" | "fit" | "questions" | "form" | "footer";
+  | "cap" | "terms" | "fit" | "questions" | "form" | "footer";
 
 export type Scene = {
   id: string;                     // s01 ... s20
@@ -23,6 +23,8 @@ export type Scene = {
   origin?: { x: number; y: number }; // flood or zoom origin (scene 7 tag, scene 8 glint), 0 to 1
   copy?: CopyId;
   copySide: "left" | "right" | "center";
+  caption?: string;               // one line for a scene with no other words (copy: "cap")
+  copyAt?: number;                // when the words come in, percent of a screen after the scene starts
   copyFlow?: boolean;             // tall copy scrolls through instead of holding in place
   chapterEnd?: boolean;           // last words of a chapter: the audit button repeats under them
   ground: Ground;
@@ -31,7 +33,7 @@ export type Scene = {
   frame?: [number, number, number, number]; // crop mark frame around the subject, image uv: x0, y0, x1, y1
 };
 
-import { chapters } from "@/content/copy";
+import { chapters, captions } from "@/content/copy";
 import { asset } from "./asset";
 
 export const scenes: Scene[] = [
@@ -42,12 +44,12 @@ export const scenes: Scene[] = [
   },
   {
     id: "s02", num: 2, chapter: "method", label: chapters.method, mode: "still", finalMode: "scrub", screens: 2,
-    stills: ["s02_last"], holdEnd: "s02_last", enter: "crossfade", copySide: "left", ground: "cream", tone: "dark",
+    stills: ["s02_last"], holdEnd: "s02_last", enter: "crossfade", copy: "cap", caption: captions.s02, copyAt: 25, copySide: "center", ground: "cream", tone: "dark",
     alt: "Close up of the golden bowl’s rim, with a fine engraved pattern catching the light.",
   },
   {
     id: "s03", frame: [0.64, 0.38, 0.80, 0.62], num: 3, chapter: "method", label: chapters.method, mode: "still", finalMode: "scrub", screens: 2,
-    stills: ["s03_first", "s03_last"], enter: "burn", copySide: "left", ground: "cream", tone: "light",
+    stills: ["s03_first", "s03_last"], enter: "burn", copy: "cap", caption: captions.s03, copyAt: 30, copySide: "center", ground: "cream", tone: "light",
     alt: "Hands in green velvet sleeves with gold cuffs engrave a line into a brass tag, then hang it on an olive branch.",
   },
   {
@@ -76,8 +78,8 @@ export const scenes: Scene[] = [
     alt: "Open blue sky with soft clouds, and a small golden glint low on the horizon.",
   },
   {
-    id: "s09", frame: [0.22, 0.36, 0.40, 0.58], num: 9, chapter: "work", label: chapters.work, mode: "still", finalMode: "scrub", screens: 2,
-    stills: ["s09_last"], enter: "zoomCrossfade", copy: "s09", copySide: "right", ground: "sky", tone: "light",
+    id: "s09", frame: [0.22, 0.36, 0.40, 0.58], num: 9, chapter: "work", label: chapters.work, mode: "still", finalMode: "scrub", screens: 2.5,
+    stills: ["s09_last"], enter: "zoomCrossfade", copy: "s09", copyAt: 105, copySide: "right", ground: "sky", tone: "light",
     alt: "A giant gilded statue of a golden retriever against the sky, half gold and half bare stone, a man in a linen smock gilding it from a scaffold.",
   },
   {
@@ -86,8 +88,8 @@ export const scenes: Scene[] = [
     alt: "The statue’s plinth with scaffold, rope and pulley, a woman in sage green holding up a storyboard while a worker climbs.",
   },
   {
-    id: "s11", num: 11, chapter: "work", label: chapters.work, mode: "still", finalMode: "scrub", screens: 1.5,
-    stills: ["s11_last"], holdEnd: "s11_last", enter: "crossfade", copySide: "right", ground: "parchment", tone: "light",
+    id: "s11", num: 11, chapter: "work", label: chapters.work, mode: "still", finalMode: "scrub", screens: 1.9,
+    stills: ["s11_last"], holdEnd: "s11_last", enter: "crossfade", copy: "cap", caption: captions.s11, copyAt: 35, copySide: "center", ground: "parchment", tone: "light",
     alt: "Plain parchment fills the frame.",
   },
   {
@@ -102,8 +104,8 @@ export const scenes: Scene[] = [
     alt: "A woman in sage green prunes a small potted olive tree hung with golden tags; a cut branch falls away in pixels.",
   },
   {
-    id: "s15", frame: [0.40, 0.30, 0.60, 0.72], num: 15, chapter: "terms", label: chapters.terms, mode: "still", finalMode: "scrub", screens: 1,
-    stills: ["s15", "s15_last"], enter: "crossfade", copySide: "center", ground: "sky", tone: "light",
+    id: "s15", frame: [0.40, 0.30, 0.60, 0.72], num: 15, chapter: "terms", label: chapters.terms, mode: "still", finalMode: "scrub", screens: 1.4,
+    stills: ["s15", "s15_last"], enter: "crossfade", copy: "cap", caption: captions.s15, copyAt: 12, copySide: "center", ground: "sky", tone: "light",
     alt: "One golden tag floats in the sky inside a rainbow halo.",
   },
   {
@@ -113,17 +115,17 @@ export const scenes: Scene[] = [
   },
   {
     id: "s17", num: 17, chapter: "questions", label: chapters.questions, mode: "still", finalMode: "scrub", screens: 2,
-    stills: ["s17_last"], enter: "crossfade", copySide: "center", ground: "night", tone: "dark",
+    stills: ["s17_last"], enter: "crossfade", copy: "cap", caption: captions.s17, copyAt: 95, copySide: "center", ground: "night", tone: "dark",
     alt: "A deep navy night sky full of stars above a thin bank of cloud.",
   },
   {
-    id: "s18", num: 18, chapter: "audit", label: chapters.audit, mode: "still", finalMode: "scrub", screens: 1.5,
+    id: "s18", num: 18, chapter: "audit", label: chapters.audit, mode: "still", finalMode: "scrub", screens: 2.4,
     stills: ["s18"], enter: "crossfade", copy: "form", copySide: "right", copyFlow: true, ground: "night", tone: "dark",
     alt: "A bearded man in a white robe and laurel wreath stands on marble steps at night, pointing up at the stars.",
   },
   {
     id: "s19", frame: [0.03, 0.38, 0.20, 0.98], num: 19, chapter: "audit", label: chapters.audit, mode: "still", finalMode: "scrub", screens: 1.5,
-    stills: ["s19_last"], enter: "crossfade", copySide: "left", ground: "night", tone: "dark",
+    stills: ["s19_last"], enter: "crossfade", copy: "cap", caption: captions.s19, copyAt: 30, copySide: "center", ground: "night", tone: "dark",
     alt: "A young olive sapling in a marble pot on the steps, small points of light resting on its branches, a thin band of dawn.",
   },
   {

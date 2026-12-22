@@ -35,6 +35,17 @@ export const chapters = {
   audit: "ALMOST BOUGHT AUDIT",
 } as const;
 
+// draft (2026-12-22): one line for each scene that had no words, written after Sathwik said the wording may change.
+// They carry the story from the doubt to the answer. Waiting for his yes or his own lines.
+export const captions = {
+  s02: "Someone almost bought.",
+  s03: "One small doubt stopped them.",
+  s11: "First on paper. Then in front of your buyers.",
+  s15: "The doubt, answered.",
+  s17: "Almost is not the end.",
+  s19: "Small things, well placed, begin to grow.",
+} as const;
+
 export type Block = { label?: string; headline: string; body: string };
 
 export const method: Record<"s04" | "s05" | "s06", Block> = {

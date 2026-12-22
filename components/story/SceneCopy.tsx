@@ -91,11 +91,12 @@ function Audit({ email }: { email?: string }) {
   );
 }
 
-export default function SceneCopy({ id, email, end }: { id: CopyId; email?: string; end?: boolean }) {
+export default function SceneCopy({ id, email, end, caption }: { id: CopyId; email?: string; end?: boolean; caption?: string }) {
   switch (id) {
     case "hero": return <HeroCopy />;
     case "s04": case "s05": case "s06": return <TextBlock b={method[id]} end={end} />;
     case "s08": case "s09": case "s10": return <TextBlock b={work[id]} end={end} />;
+    case "cap": return <div className="cap"><p className="cap__line">{caption}</p></div>;
     case "terms": return <Terms />;
     case "fit": return <Fit end={end} />;
     case "questions": return <Questions end={end} />;

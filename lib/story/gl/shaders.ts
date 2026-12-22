@@ -4,7 +4,8 @@
 //   (uFloodOrigin, uFlood), halftone (uDot, uDotSize), noise burn (uBurn, uBurnEdge, uGlow), paper (uPaper),
 //   rainbow fringe (uFringe), grain and drift (uTime, uDrift).
 // uMode picks how A and B meet: 0 A only, 1 crossfade, 2 breakup (edges into lapis pixels), 3 pixel flood,
-// 4 noise burn, 5 paper draw, 6 crumble (A breaks into cells from an edge and falls away onto B). Screen coordinates run top left to bottom right, like the images.
+// 4 noise burn, 5 paper draw, 6 crumble (A breaks into cells from an edge and falls away onto B),
+// 7 pixel rise (lapis pixels climb from the foot and clear to B), 8 portal (B opens inside the halo's ring). Screen coordinates run top left to bottom right, like the images.
 
 export const VERT = `#version 300 es
 in vec2 aPos;
@@ -39,6 +40,8 @@ uniform float uFringe;
 uniform float uTime;
 uniform float uDrift;
 uniform float uCell;        // crumble: cell size, device pixels
+uniform vec3 uPortal;       // portal: centre (screen uv) and ring radius (screen heights)
+uniform vec3 uVeil;         // bare paper behind words: edge x, strength, side
 uniform vec4 uEdge;         // crumble: the edge it starts from, an ellipse in A's image uv (centre xy, radii zw)
 
 out vec4 outColor;
@@ -89,9 +92,12 @@ vec2 cover(vec2 p, vec2 img, float zoom, vec2 org, vec2 shift) {
   float sa = uRes.x / uRes.y, ia = img.x / img.y;
   vec2 s = sa > ia ? vec2(1.0, ia / sa) : vec2(sa / ia, 1.0);
   vec2 q = (p - 0.5) * s + 0.5 + shift;
-  float z = zoom * (1.0 + 0.012 * uDrift);
+  float z = zoom * (1.0 + 0.022 * uDrift);
   vec2 drift = uDrift * 0.0035 * vec2(sin(uTime * 0.071), cos(uTime * 0.053));
-  return org + (q - org) / z + drift;
+  vec2 uv = org + (q - org) / z + drift;
+  // stepped back past the painting's edge: carry on its plain ground from the outermost strip, never a mirrored figure
+  if (zoom < 1.0) uv.y = uv.y < 0.0 ? -uv.y * 0.12 : (uv.y > 1.0 ? 1.0 - (uv.y - 1.0) * 0.12 : uv.y);
+  return uv;
 }
 
 // one image tap, with a thin colour split on bright gold edges
@@ -150,7 +156,7 @@ void main() {
     vec2 pc = (cell + 0.5) * bs / uRes;
     float edge = min(min(pc.x, 1.0 - pc.x) * aspect, min(pc.y, 1.0 - pc.y)) * 2.0;
     float h = edge + (bayer4(cell) - 0.5) * 0.18 + (hash(cell) - 0.5) * 0.08;
-    float e = sin(3.14159 * uT) * 0.55;
+    float e = sin(3.14159 * uT) * 0.36;
     float mixT = smoothstep(0.35, 0.65, uT);
     if (h < e) {
       col = lapisDither(mix(imgA(pc), imgB(pc), mixT), cell);
@@ -231,6 +237,37 @@ void main() {
         col = imgB(p);
       }
     }
+  } else if (uMode == 7) {
+    // pixel rise: lapis pixels climb from the foot of the parchment, loosely at first, then clear to the sky behind them
+    float bs = max(4.0, uPixelSize * 0.42);
+    vec2 cell = floor(px / bs);
+    vec2 pc = (cell + 0.5) * bs / uRes;
+    float hgt = 1.0 - pc.y;                       // 0 at the foot
+    float n = pcg2(cell);
+    float wave = 0.05 * sin(pc.x * 9.0 + 1.3) + 0.035 * sin(pc.x * 21.0);
+    float front = uT * 1.75 - 0.2;
+    float d = hgt + wave + n * 0.34;              // when the pixel fills
+    float gone = hgt * 0.92 + wave + pcg2(cell + 91.0) * 0.42 + 0.34;  // when it clears
+    if (front > gone) col = imgB(p);
+    else if (front > d) {
+      float age = clamp((front - d) / 0.28, 0.0, 1.0);
+      vec3 blue = mix(uLapis, vec3(0.30, 0.50, 0.78), step(0.62, n) * 0.8);
+      col = mix(blue, imgB(pc), smoothstep(0.55, 1.0, age) * 0.85);
+      col = mix(max(col, uGlow), col, smoothstep(0.0, 0.10, age + step(0.12, n)));
+    } else col = imgA(p);
+  } else if (uMode == 8) {
+    // portal: push through the halo. The next painting appears inside the ring while the ring grows past the screen
+    vec2 d = (p - uPortal.xy) * vec2(aspect, 1.0);
+    float r = length(d);
+    float soft = 0.05 * uPortal.z + 0.01;
+    float inside = 1.0 - smoothstep(uPortal.z - soft, uPortal.z, r);
+    float open = smoothstep(0.12, 0.62, uT);
+    // it opens from the ring inward, so the golden tag is the last thing to go
+    float k = clamp(open * 2.1 - (1.0 - r / max(uPortal.z, 1e-3)) * 1.1, 0.0, 1.0);
+    col = mix(imgA(p), imgB(p), inside * smoothstep(0.0, 1.0, k));
+    float halo = exp(-pow((r - uPortal.z * 1.03) / (0.045 * uPortal.z), 2.0)) * open * (1.0 - smoothstep(0.8, 1.0, uT));
+    vec3 bow = 0.62 + 0.38 * cos(6.2831 * ((r / uPortal.z - 1.0) * 5.0 + vec3(0.0, 0.33, 0.67)));
+    col = mix(col, bow, halo * 0.45);
   } else {
     // paper draw: ink lines of B draw in on A's paper, then the colour washes in
     vec2 tx = 1.5 / uRes;
@@ -242,6 +279,14 @@ void main() {
     vec3 paper = mix(imgA(p), INK, drawn * 0.85);
     float wash = smoothstep(rn - 0.18, rn + 0.18, (uT - 0.45) * 2.2);
     col = mix(paper, imgB(p), wash);
+  }
+
+  // bare paper behind the words: the paint thins out toward the edge of the sheet with a dry brush edge
+  if (uVeil.y > 0.0) {
+    float x = uVeil.z < 0.0 ? p.x : 1.0 - p.x;
+    float brush = (fbm(vec2(p.x * 3.0, p.y * 9.0) + 4.4) - 0.5) * 0.20;
+    float w = 1.0 - smoothstep(uVeil.x * 0.62, uVeil.x, x + brush);
+    col = mix(col, CREAM, w * uVeil.y);
   }
 
   // the bowl's flash (scene 2)
