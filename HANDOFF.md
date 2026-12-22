@@ -268,6 +268,15 @@ So five questions show at launch.
 - 404 headline (**draft**): This page wandered off.
 - Skip link (hidden until focused): Skip to the free audit
 
+### Scene captions (approved by Sathwik, 2026-12-22)
+
+- Scene 2: Someone almost bought.
+- Scene 3: One small doubt stopped them.
+- Scene 11: First on paper. Then in front of your buyers.
+- Scene 15: The doubt, answered.
+- Scene 17: Almost is not the end.
+- Scene 19: Small things, well placed, begin to grow.
+
 ## Assets Sathwik has made
 
 All paintings and clips are done (as of 19 Dec 2026). They are 16:9 paintings from Nano Banana 3 (2K, the hero upscaled to 4K) and clips from Omni Flash 1.2 in Flow (720p or 1080p). Everything else you make in code: wordmark, favicon, Open Graph image (cut from the hero), scenes 0, 7 and 12, the Canis Major lines, falling stars, pixel and halftone effects, portrait crops and frame folders.

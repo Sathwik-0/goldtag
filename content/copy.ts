@@ -35,8 +35,7 @@ export const chapters = {
   audit: "ALMOST BOUGHT AUDIT",
 } as const;
 
-// draft (2026-12-22): one line for each scene that had no words, written after Sathwik said the wording may change.
-// They carry the story from the doubt to the answer. Waiting for his yes or his own lines.
+// One line for each scene that had no words, from the doubt to the answer. Approved by Sathwik, 2026-12-22.
 export const captions = {
   s02: "Someone almost bought.",
   s03: "One small doubt stopped them.",
