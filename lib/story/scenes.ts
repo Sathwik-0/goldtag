@@ -32,6 +32,7 @@ export type Scene = {
 };
 
 import { chapters } from "@/content/copy";
+import { asset } from "./asset";
 
 export const scenes: Scene[] = [
   {
@@ -133,7 +134,7 @@ export const scenes: Scene[] = [
 ];
 
 export const stillSrc = (name: string) => ({
-  wide: `/stills/${name}.webp`,
-  mid: `/stills/${name}_1600.webp`,
-  portrait: `/stills/${name}_portrait.webp`,
+  wide: asset(`/stills/${name}.webp`),
+  mid: asset(`/stills/${name}_1600.webp`),
+  portrait: asset(`/stills/${name}_portrait.webp`),
 });

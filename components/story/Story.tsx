@@ -28,6 +28,14 @@ export default function Story({ children }: { children: React.ReactNode }) {
     (_ctx, contextSafe) => {
       const html = document.documentElement;
       startDiag();
+      // tell the fail safe in app/layout.tsx that the story script is here; if it already gave up, stay with the stills
+      const gt = (window as unknown as { __gt?: { gl: boolean; ready: boolean; still: boolean } }).__gt;
+      if (gt?.still) {
+        note("still story: the page script came later than 6 seconds");
+        diag.engine("off: still story (script arrived too late)");
+        return;
+      }
+      if (gt) gt.ready = true;
       if (!html.classList.contains("live") || !root.current) {
         diag.engine("off: still story (reduced motion or save data, see notes)");
         return;
@@ -52,6 +60,8 @@ export default function Story({ children }: { children: React.ReactNode }) {
 
         // The painted canvas (lib/story/engine.ts). Laptops with WebGL2 ("gl", set before paint) get the arrival
         // and chapter 1 on it; phones get scene 2's frames. Without it the still story shows, as in Phase 1.
+        // a window opened narrow and then widened gets the canvas too
+        if (!phone && gt?.gl) html.classList.add("gl");
         let glOn = !phone && html.classList.contains("gl");
         if (!phone && !glOn) note("laptop without the gl class: no WebGL2 in this browser, still story shown");
         let engine: Engine | null = null;
@@ -77,10 +87,24 @@ export default function Story({ children }: { children: React.ReactNode }) {
           frames.forEach((f, id) => f.toggleAttribute("data-on", id === sections[current]?.dataset.scene));
           revealHero();
         };
-        if (canvasRef.current && (glOn || phone)) {
-          engine = createEngine({ canvas: canvasRef.current, sections, phone, onArrived: revealHero, onFail: failGl });
+        let restores = 0;
+        const startEngine = (skipArrival: boolean) => {
+          if (!canvasRef.current) return;
+          engine = createEngine({
+            canvas: canvasRef.current, sections, phone, skipArrival,
+            onArrived: revealHero, onFail: failGl,
+            onRestored: () => {
+              // a browser under memory pressure can take the canvas away and give it back; give up after three times
+              if (++restores > 3) return;
+              engine?.destroy();
+              glOn = !phone;
+              if (glOn) html.classList.add("gl");
+              startEngine(true);
+            },
+          });
           if (!engine) glOn = false;
-        }
+        };
+        if (glOn || phone) startEngine(html.classList.contains("arrived"));
         if (!glOn) revealHero();
 
         const activate = (i: number) => {

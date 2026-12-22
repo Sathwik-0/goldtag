@@ -13,6 +13,9 @@ type Report = {
   reduce: boolean;
   saveData: boolean;
   webgl2: string;
+  probe: string; // the real getContext test made before first paint (app/layout.tsx)
+  gate: string; // window width when the page chose the laptop or phone path
+  marks: Record<string, number>; // ms after load when things happened (arrived, loaderStarted)
   engine: string;
   frames: Record<string, { ok: number; missing: number; bad: number; drawn: number; fallback: number }>;
   notes: string[];
@@ -21,7 +24,7 @@ type Report = {
 const dev = process.env.NODE_ENV !== "production";
 const r: Report = {
   t: 0, page: "", ua: "", screen: "", html: "", reduce: false, saveData: false,
-  webgl2: "not checked", engine: "not started", frames: {}, notes: [],
+  webgl2: "not checked", probe: "", gate: "", marks: {}, engine: "not started", frames: {}, notes: [],
 };
 
 const film = (f: string) => (r.frames[f] ??= { ok: 0, missing: 0, bad: 0, drawn: 0, fallback: 0 });
@@ -33,6 +36,8 @@ export function note(msg: string, loud = false) {
 }
 
 export const diag = {
+  /** remember when something first happened, in ms since the page began to load */
+  mark(name: string) { r.marks[name] ??= Math.round(performance.now()); },
   engine(state: string) { r.engine = state; },
   webgl2(info: string) { r.webgl2 = info; },
   frameOk(f: string) { film(f).ok++; },
@@ -50,6 +55,9 @@ export const diag = {
 function snapshot(): Report {
   const d = document.documentElement;
   const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+  const g = (window as unknown as { __gt?: { gl: boolean; w: number } }).__gt;
+  r.probe = g ? (g.gl ? "ok" : "null") : "did not run";
+  r.gate = g ? `${g.w}px` : "unknown";
   r.t = Math.round(performance.now());
   r.page = location.pathname;
   r.ua = navigator.userAgent;
@@ -97,7 +105,7 @@ export function startDiag() {
     const paint = () => {
       const s = snapshot();
       const fr = Object.entries(s.frames).map(([k, v]) => `${k} ok ${v.ok} missing ${v.missing} bad ${v.bad} drawn ${v.drawn} still ${v.fallback}`).join("\n");
-      box.textContent = `html: ${s.html}\nreduced motion: ${s.reduce}  save data: ${s.saveData}\nscreen: ${s.screen}\nwebgl2: ${s.webgl2}\nengine: ${s.engine}\n${fr}\n${s.notes.join("\n")}`;
+      box.textContent = `html: ${s.html}\nreduced motion: ${s.reduce}  save data: ${s.saveData}\nscreen: ${s.screen}  width at load: ${s.gate}\narrived: ${s.marks.arrived ?? "not yet"}  loader started: ${s.marks.loaderStarted ?? "not yet"}  now: ${s.t}\nwebgl2 test: ${s.probe}\nwebgl2: ${s.webgl2}\nengine: ${s.engine}\n${fr}\n${s.notes.join("\n")}`;
     };
     paint();
     window.setInterval(paint, 1000);

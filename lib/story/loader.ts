@@ -7,6 +7,7 @@
 export type Tier = "1440" | "768";
 type Manifest = { fps: number; tiers: Record<string, { count: number }> };
 
+import { asset } from "./asset";
 import { diag, note } from "./diag";
 
 const FETCHES = 6;
@@ -43,7 +44,7 @@ export class FrameLoader {
     await Promise.all(
       this.films.map(async (f) => {
         try {
-          const r = await fetch(`/films/${f}/manifest.json`, { signal: this.abort.signal });
+          const r = await fetch(asset(`/films/${f}/manifest.json`), { signal: this.abort.signal });
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
           const m = (await r.json()) as Manifest;
           const n = m.tiers[this.tier]?.count ?? 0;
@@ -55,13 +56,17 @@ export class FrameLoader {
         }
       }),
     );
+    // start() may have been called while the manifests were still on their way
+    this.pump();
   }
 
   count(film: string) { return this.counts.get(film) ?? 0; }
 
   /** Start network work (after the poster and the hero loop). */
   start() {
+    if (this.started) return;
     this.started = true;
+    diag.mark("loaderStarted");
     this.pump();
   }
 
@@ -90,7 +95,7 @@ export class FrameLoader {
   }
 
   private url(film: string, i: number) {
-    return `/films/${film}/${this.tier}/f_${String(i + 1).padStart(3, "0")}.webp`;
+    return asset(`/films/${film}/${this.tier}/f_${String(i + 1).padStart(3, "0")}.webp`);
   }
 
   // every frame the loader may touch, in story order, and where the reader is in that list
@@ -152,7 +157,9 @@ export class FrameLoader {
     const key = `${film}:${i}`;
     this.fetching.add(key);
     try {
-      const r = await fetch(this.url(film, i), { signal: this.abort.signal });
+      let r = await fetch(this.url(film, i), { signal: this.abort.signal });
+      // one more try past the browser cache: a bad answer may be an old one it kept
+      if (!r.ok) r = await fetch(this.url(film, i), { signal: this.abort.signal, cache: "reload" });
       if (r.ok) {
         this.blobs.set(key, await r.blob());
         diag.frameOk(film);

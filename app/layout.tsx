@@ -44,7 +44,10 @@ export const viewport: Viewport = {
 // Runs before first paint: the scroll story only goes live when motion is welcome and data is not scarce.
 // Without it (no JS, reduced motion, Save Data) the home page stays a calm stacked story.
 // Laptops that can draw WebGL2 also get "gl": the painted canvas takes the arrival and chapter 1 (lib/story/engine.ts).
-const LIVE = `try{var d=document.documentElement,m=matchMedia("(prefers-reduced-motion: reduce)").matches,s=navigator.connection&&navigator.connection.saveData;if(!m&&!s){d.classList.add("live");if(matchMedia("(min-width: 900px)").matches&&"WebGL2RenderingContext" in window)d.classList.add("gl")}}catch(e){}`;
+// The WebGL2 test is a real context on a throwaway canvas: the API can exist while the browser refuses to draw.
+// Fail safe: if the story script has not reported in 6 s after the HTML is parsed, the page goes back to the stacked
+// story and stays there for this visit (Story.tsx reads __gt.still), so a failed script never leaves paintings hidden.
+const LIVE = `try{(function(){var d=document.documentElement,g=window.__gt={gl:false,w:innerWidth,ready:false,still:false},m=matchMedia("(prefers-reduced-motion: reduce)").matches,s=navigator.connection&&navigator.connection.saveData;if(m||s)return;try{var x=document.createElement("canvas").getContext("webgl2");g.gl=!!x;if(x){var l=x.getExtension("WEBGL_lose_context");l&&l.loseContext()}}catch(e){}d.classList.add("live");if(g.gl&&matchMedia("(min-width: 900px)").matches)d.classList.add("gl");document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){if(!g.ready&&document.querySelector(".scene")){g.still=true;d.classList.remove("live","gl")}},6000)})})()}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

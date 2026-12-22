@@ -5,6 +5,7 @@ import StillPicture from "@/components/story/StillPicture";
 import SceneCopy from "@/components/story/SceneCopy";
 import CanisMajor from "@/components/story/CanisMajor";
 import { scenes } from "@/lib/story/scenes";
+import { asset } from "@/lib/story/asset";
 import { siteEmail } from "@/lib/env";
 
 // Phone scroll lengths are shorter: about 14 to 20 screens in all (HANDOFF.md, Phone).
@@ -44,7 +45,7 @@ export default function Home() {
                 />
               ))}
               {s.id === "s01" && (
-                <video className="hero-loop" muted playsInline loop preload="none" aria-hidden="true" data-src="/hero/loop.mp4" />
+                <video className="hero-loop" muted playsInline loop preload="none" aria-hidden="true" data-src={asset("/hero/loop.mp4")} />
               )}
               {s.id === "s18" && <CanisMajor />}
             </figure>

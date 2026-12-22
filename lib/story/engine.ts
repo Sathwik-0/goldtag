@@ -5,16 +5,21 @@
 import { Compositor, MODE, type DrawState, type Layer } from "./gl/compositor";
 import { FrameLoader } from "./loader";
 import { push } from "../motion";
+import { asset } from "./asset";
 import { diag, note } from "./diag";
 
 type Opts = {
   canvas: HTMLCanvasElement;
   sections: HTMLElement[];
   phone: boolean;
+  /** the arrival has already been seen on this visit: start with the sharp painting */
+  skipArrival?: boolean;
   /** the arrival has finished (or could not run): the hero words may come in */
   onArrived: () => void;
   /** WebGL failed or was lost: show the still story instead */
   onFail: () => void;
+  /** the browser gave the canvas back after losing it: build a new engine */
+  onRestored: () => void;
 };
 
 const FILMS = ["s02", "s03", "s04", "s05", "s06"];
@@ -31,7 +36,7 @@ const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
-export function createEngine({ canvas, sections, phone, onArrived, onFail }: Opts) {
+export function createEngine({ canvas, sections, phone, skipArrival = false, onArrived, onFail, onRestored }: Opts) {
   const comp = Compositor.create(canvas);
   if (!comp) {
     diag.engine("off: no WebGL2 canvas, still story shown (see webgl2)");
@@ -46,8 +51,8 @@ export function createEngine({ canvas, sections, phone, onArrived, onFail }: Opt
   const stills = new Map<string, ImageBitmap | null>();
   const stillUrl = (name: string) => {
     const big = window.innerWidth * Math.min(2, window.devicePixelRatio || 1) > 1600;
-    if (name === "s01") return big ? "/stills/s01.webp" : "/hero/poster.webp";
-    return big ? `/stills/${name}.webp` : `/stills/${name}_1600.webp`;
+    if (name === "s01") return asset(big ? "/stills/s01.webp" : "/hero/poster.webp");
+    return asset(big ? `/stills/${name}.webp` : `/stills/${name}_1600.webp`);
   };
   const still = (name: string): Layer | null => {
     if (!stills.has(name)) {
@@ -131,16 +136,21 @@ export function createEngine({ canvas, sections, phone, onArrived, onFail }: Opt
   // cannot swallow the arrival: the visitor always sees the pixels resolve.
   let arrivalMs = 0;
   let arrivalLast = 0;
-  let arrived = false;
+  let arrived = skipArrival;
+  const finishArrival = () => {
+    if (arrived) return;
+    arrived = true;
+    diag.mark("arrived");
+    onArrived();
+  };
   const arrivalAmount = (now: number) => {
     if (arrived) return 0;
     if (arrivalLast) arrivalMs += Math.min(50, now - arrivalLast);
     arrivalLast = now;
     const k = clamp(arrivalMs / ARRIVAL_MS);
     if (k >= 1) {
-      arrived = true;
-      onArrived();
-      if (!phone) setTimeout(afterArrival, 1200);
+      finishArrival();
+      if (!phone) setTimeout(startLoading, 1200);
     }
     return 1 - easeOut(k);
   };
@@ -285,6 +295,8 @@ export function createEngine({ canvas, sections, phone, onArrived, onFail }: Opt
     const y = window.scrollY;
     if (T.s02 === undefined) measure();
     focusLoader(y);
+    // a visitor already past the hero (an early scroll, a reload mid page, the back button) has no arrival to wait for
+    if (!phone && !arrived && arrive("s02", y) > 0) { finishArrival(); startLoading(); }
     const s = phone ? mobile(y, now) : desk(y, now);
     if (!s) {
       // nothing to show here (past scene 7, or before the first picture is ready): let the still story through
@@ -303,8 +315,10 @@ export function createEngine({ canvas, sections, phone, onArrived, onFail }: Opt
   };
 
   const onScroll = () => wake();
+  const firstScroll = () => startLoading();
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll);
+  window.addEventListener("scroll", firstScroll, { passive: true, once: true });
   const lost = (e: Event) => {
     e.preventDefault();
     dead = true;
@@ -314,6 +328,7 @@ export function createEngine({ canvas, sections, phone, onArrived, onFail }: Opt
     onFail();
   };
   canvas.addEventListener("webglcontextlost", lost);
+  canvas.addEventListener("webglcontextrestored", onRestored);
 
   loader.onFrame = wake;
   loader.init().then(() => {
@@ -323,19 +338,23 @@ export function createEngine({ canvas, sections, phone, onArrived, onFail }: Opt
       // the two stills the crumble runs on
       still("s02_last");
       still("s03_first");
-      if (document.readyState === "complete") loader.start();
-      else window.addEventListener("load", () => loader.start(), { once: true });
+      if (document.readyState === "complete") startLoading();
+      else window.addEventListener("load", startLoading, { once: true });
     }
     wake();
   });
-  // laptops: chapter 1 streams once the hero is in focus and its loop has had a head start; the stills that stand
-  // in for frames not yet loaded come with it
-  function afterArrival() {
-    if (dead) return;
+  // Chapter 1 streams from whichever comes first: the first scroll, 1.2 s after the arrival, or 4 s after the page
+  // loads. It never depends on the arrival alone. The stills that stand in for frames still on their way come with it.
+  let loading = false;
+  function startLoading() {
+    if (dead || loading) return;
+    loading = true;
     loader.start();
+    if (phone) return;
     for (const n of ["s02_last", "s03_first", "s08", "s04_last", "s05_first", "s06_first", "s06_last", "s03_last", "s05_last"]) still(n);
   }
   if (!phone) still("s01");
+  const loadTimer = window.setTimeout(startLoading, skipArrival ? 0 : 4000);
   measure();
   wake();
 
@@ -346,7 +365,11 @@ export function createEngine({ canvas, sections, phone, onArrived, onFail }: Opt
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      window.removeEventListener("scroll", firstScroll);
+      window.removeEventListener("load", startLoading);
+      window.clearTimeout(loadTimer);
       canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", onRestored);
       loader.destroy();
       for (const b of stills.values()) b?.close();
       stills.clear();

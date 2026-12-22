@@ -4,10 +4,10 @@
 // When it sends, Sirius brightens and the line under the button becomes the thanks line.
 // Each field is a pane of clear glass over the painting (globals.css, "glass fields"): the label
 // with a small line icon sits inside the pane, the pane tilts a little, the words stay level.
-import Script from "next/script";
 import { useId, useState } from "react";
 import { auditForm } from "@/content/copy";
 import Todo from "./Todo";
+import Turnstile from "./Turnstile";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -26,6 +26,7 @@ const TURNSTILE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 export default function AuditForm({ email, tone = "dark" }: { email?: string; tone?: "light" | "dark" }) {
   const [status, setStatus] = useState<Status>("idle");
   const [stub, setStub] = useState(false);
+  const [tries, setTries] = useState(0);
   const id = useId();
   const f = auditForm.fields;
 
@@ -42,6 +43,8 @@ export default function AuditForm({ email, tone = "dark" }: { email?: string; to
       document.getElementById("sirius")?.closest("svg")?.classList.add("is-bright");
     } catch {
       setStatus("error");
+    } finally {
+      setTries((n) => n + 1);
     }
   }
 
@@ -71,10 +74,7 @@ export default function AuditForm({ email, tone = "dark" }: { email?: string; to
         <input id={`${id}-company`} name="company" type="text" tabIndex={-1} autoComplete="off" />
       </div>
       {TURNSTILE_KEY && (
-        <>
-          <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="lazyOnload" />
-          <div className="cf-turnstile" data-sitekey={TURNSTILE_KEY} data-theme={tone === "dark" ? "dark" : "light"} />
-        </>
+        <Turnstile sitekey={TURNSTILE_KEY} theme={tone === "dark" ? "dark" : "light"} resetKey={tries} />
       )}
       <button type="submit" className="btn btn--solid audit-form__send" aria-busy={status === "sending"} disabled={status === "sending"}>
         {auditForm.button}
