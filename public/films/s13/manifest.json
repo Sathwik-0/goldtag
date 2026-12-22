@@ -1,1 +1,1 @@
-{"fps":12,"tiers":{"1440":{"count":80},"port":{"count":64}}}
+{"fps":12,"tiers":{"1440":{"count":80,"flow":0.04223},"port":{"count":64,"flow":0.09365}}}

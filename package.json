@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "frames": "python3 scripts/cut_frames.py",
+    "flow": "python3 scripts/flow.py",
     "stills": "python3 scripts/stills.py",
     "shoot": "node scripts/shoot.mjs",
     "scrollclip": "node scripts/scrollclip.mjs",

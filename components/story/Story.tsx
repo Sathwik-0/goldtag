@@ -12,7 +12,7 @@ import HairlineLayer from "../HairlineLayer";
 import ChapterNav from "./ChapterNav";
 import { scenes } from "@/lib/story/scenes";
 import { setupMotion, ease, dur, gap, move, push, handover } from "@/lib/motion";
-import { createEngine, type Engine } from "@/lib/story/engine";
+import { createEngine, arriveShare, type Engine } from "@/lib/story/engine";
 import { startDiag, diag, note } from "@/lib/story/diag";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
@@ -142,13 +142,13 @@ export default function Story({ children }: { children: React.ReactNode }) {
             // phones, scene 18: the Herald's band is in place before the form's words climb out from behind it
             const arrive = phone && sec.dataset.scene === "s18"
               ? { trigger: sec, start: "top 92%", end: "top 48%", scrub: true }
-              : { trigger: sec, start: "top 35%", end: "top top", scrub: true };
+              : { trigger: sec, start: `top ${(phone && sec.dataset.scene === "s19" ? 0.35 : arriveShare(sec.dataset.scene!, phone)) * 100}%`, end: "top top", scrub: true };
             if (kind === "rise" || kind === "sweep") {
               fig.dataset.wipe = kind;
               gsap.set(fig, { autoAlpha: 1 });
               gsap.fromTo(fig, { "--wipe": "0%" }, {
                 "--wipe": "118%", ease: ease.scrub,
-                scrollTrigger: { ...arrive, start: "top 75%" },
+                scrollTrigger: { ...arrive, start: "top 80%" },
               });
             } else {
               gsap.fromTo(fig, { autoAlpha: 0 }, { autoAlpha: 1, ease: "none", scrollTrigger: arrive });
@@ -206,7 +206,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
               // the hero words leave first, clipped away toward the left, before the picture changes
               const shut = "inset(-10% 100% -10% -10%)", open = "inset(-10% -10% -10% -10%)";
               ScrollTrigger.create({
-                trigger: sec, start: "bottom 60%",
+                trigger: sec, start: "bottom 90%",
                 onEnter: () => gsap.to(copy, { clipPath: shut, autoAlpha: 0, duration: dur.exit + 0.15, ease: ease.inOut, overwrite: true }),
                 onLeaveBack: () => gsap.to(copy, { clipPath: open, autoAlpha: 1, duration: dur.enter, ease: ease.out, overwrite: true }),
               });
@@ -243,8 +243,8 @@ export default function Story({ children }: { children: React.ReactNode }) {
                 leave = gsap.to(copy, { autoAlpha: 0, y: -move.riseSmall, filter: "blur(4px)", duration: dur.exit, ease: ease.out });
               };
               ScrollTrigger.create({
-                // starts as the picture finishes arriving; leaves just before the next picture starts (bottom 35%)
-                trigger: sec, start: copyIn ? `top -${copyIn}%` : "top 8%", end: sections[i + 1]?.dataset.chapter === "footer" ? "bottom 98%" : phone && sections[i + 1]?.dataset.scene === "s18" ? "bottom 94%" : "bottom 45%",
+                // starts as the picture finishes arriving; leaves just before the next picture starts (bottom 80%)
+                trigger: sec, start: copyIn ? `top -${copyIn}%` : "top 8%", end: sections[i + 1]?.dataset.chapter === "footer" ? "bottom 98%" : phone && sections[i + 1]?.dataset.scene === "s18" ? "bottom 94%" : "bottom 88%",
                 onEnter: show, onEnterBack: show, onLeave: hide, onLeaveBack: hide,
               });
             }
@@ -280,7 +280,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
         let night: boolean | null = null;
         const toneOf17 = () => {
           if (current !== dusk || edges[dusk + 1] === undefined) { night = null; return; }
-          const isNight = window.scrollY > edges[dusk] + (edges[dusk + 1] - edges[dusk]) * 0.3;
+          const isNight = window.scrollY > edges[dusk] + (edges[dusk + 1] - edges[dusk]) * 0.32;
           if (isNight === night) return;
           night = isNight;
           const tone = isNight ? "dark" : "light";
@@ -319,7 +319,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
           const n = qs.querySelectorAll(".qs__item").length;
           let last = -1;
           const st = ScrollTrigger.create({
-            trigger: qSec, start: "top -20%", end: "bottom 80%",
+            trigger: qSec, start: "top -20%", end: "bottom 98%",
             onUpdate: (self) => {
               const idx = Math.min(n - 1, Math.floor(self.progress * n));
               if (idx !== last) {

@@ -31,12 +31,14 @@ const TAG: Pt = { x: 0.930, y: 0.614 }; // the tag in s06's last frame: scene 7'
 const GLINT: Pt = { x: 0.258, y: 0.988 }; // the golden glint low in s08: scene 9 flies into it
 const TAG9: Pt = { x: 0.535, y: 0.575 }; // the tag in s09's first frame: where that glint ends up
 const RING = 0.44; // the halo's ring in s15's last frame, radius in image heights
-const ARRIVE = 0.65; // a scene arrives over the last 65% of a screen before its top reaches the top (Story.tsx: top 35%)
+// a scene arrives over the last 80% of a screen before its top reaches the top (Story.tsx uses the same share).
+// Phones: scene 2 comes in over the hero's own words and scene 19 over the form, so those two wait a little longer.
+export const arriveShare = (id: string, phone: boolean) => (phone && (id === "s02" || id === "s19") ? 0.65 : 0.8);
 const ARRIVAL_MS = 1500; // the hero comes into focus from coarse pixels (HANDOFF: about 1.5 s)
 // films that end early in their scene and settle on a still: share of the scene the film gets
 const SETTLE: Record<string, [number, string]> = { s02: [0.75, "s02_last"], s11: [0.72, "s11_last"] };
 // scenes whose words need a quiet picture: the film runs over this many screens, then holds
-const SPAN: Record<string, number> = { s09: 1.2, s13: 1.15, s17: 1.3, s18: 0.9 };
+const SPAN: Record<string, number> = { s05: 1.5, s06: 1.9, s09: 2.2, s13: 2, s17: 2.2, s18: 1.2 };
 // the stills that stand in for a film's start and end while its frames stream in
 const ENDS: Record<string, [string, string]> = {
   s02: ["s01", "s02_last"], s03: ["s03_first", "s03_last"], s04: ["s03_last", "s04_last"], s05: ["s05_first", "s05_last"],
@@ -107,7 +109,8 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     }
     wake();
   };
-  const arrive = (id: string, y: number) => clamp((y - (T[id] - ARRIVE * H)) / (ARRIVE * H));
+  const AR = (id: string) => arriveShare(id, phone);
+  const arrive = (id: string, y: number) => clamp((y - (T[id] - AR(id) * H)) / (AR(id) * H));
   // how far the scene's own film has run: from its top at the top of the screen until the next scene starts arriving
   // laptops: scene 6 steps back toward the right as it plays, so the man clears the words (its cream ground carries on)
   const s06Room = (p: number): Partial<Layer> => (phone ? {} : { zoom: 1 - 0.17 * smooth(clamp((p - 0.1) / 0.5)), ox: 1, oy: 1 });
@@ -120,13 +123,13 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     return { ...l, sx: (-(1 - sa / ia) / 2) * (1 - w), zoom: 1 - (1 - sa / ia) * w };
   };
   const film = (id: string, y: number) =>
-    clamp((y - T[id]) / Math.max(1, SPAN[id] ? Math.min(SPAN[id] * H, Hs[id] - ARRIVE * H) : Hs[id] - ARRIVE * H));
+    clamp((y - T[id]) / Math.max(1, SPAN[id] ? Math.min(SPAN[id] * H, Hs[id] - 0.8 * H) : Hs[id] - 0.8 * H));
   const span = (y: number, from: number, to: number) => clamp((y - from) / Math.max(1, to - from));
   // the slow push in on scenes that are one painting; films carry their own movement
   const heldZoom = (id: string, y: number) => {
     if (id === "s01") return 1 + (phone ? 0.03 : 0.15) * span(y, T.s01, T.s02);
-    if (id === "s16") return 1 + 0.06 * span(y, T.s16 - ARRIVE * H, T.s17 - ARRIVE * H);
-    return 1 + 0.10 * span(y, T.s07 - ARRIVE * H, T.s09); // the open sky of scenes 7 and 8 is one painting
+    if (id === "s16") return 1 + 0.06 * span(y, T.s16 - AR("s16") * H, T.s17 - AR("s17") * H);
+    return 1 + 0.10 * span(y, T.s07 - AR("s07") * H, T.s09); // the open sky of scenes 7 and 8 is one painting
   };
 
   // ---- frames: a frame of a film as a layer, or the nearest still while frames stream in
@@ -137,6 +140,22 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     const l = f ? { key: f.key, src: f.bmp, w: f.bmp.width, h: f.bmp.height } : still(ENDS[id][p < 0.5 ? 0 : 1]);
     if (!l) return null;
     return id === "s06" ? { ...l, ...s06Room(p) } : id === "s13" ? s13Fit(l, p) : l;
+  };
+  // two neighbouring frames and how far the reader is between them, so a film moves on every screen refresh instead of
+  // stepping. At rest it settles on the nearer frame, so nobody is left looking at a double exposure.
+  let rest = 0;
+  const between = (id: string, p: number): { a: Layer; b: Layer; t: number; mode: number; flow: NonNullable<DrawState["flow"]> } | null => {
+    const at = clamp(p) * Math.max(0, loader.count(id) - 1), i = Math.floor(at), f = at - i;
+    const t = f + (Math.round(f) - f) * smooth(rest);
+    if (t < 0.02 || t > 0.98) return null; // one frame is enough: frame() picks the nearer one
+    const a = loader.exact(id, i), b = loader.exact(id, i + 1);
+    const flow = loader.flow(id, i);
+    if (!a || !b || !flow) return null;
+    const layer = (x: { key: string; bmp: ImageBitmap }): Layer => {
+      const l: Layer = { key: x.key, src: x.bmp, w: x.bmp.width, h: x.bmp.height };
+      return id === "s06" ? { ...l, ...s06Room(p) } : id === "s13" ? s13Fit(l, p) : l;
+    };
+    return { a: layer(a), b: layer(b), t, mode: MODE.film, flow };
   };
   const filmIdx = (id: string, p: number) => Math.round(clamp(p) * Math.max(0, loader.count(id) - 1));
   // how a scene opens and how it ends, as one picture, for the hand overs
@@ -247,6 +266,11 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     const [share, name] = SETTLE[id] ?? [1, ""];
     const a = frame(id, p / share);
     if (!a) return null;
+    const mid = p <= share ? between(id, p / share) : null;
+    if (mid) {
+      if (id === "s17") mid.a.zoom = mid.b.zoom = 1 + 0.06 * (1 - smooth(clamp(p / 0.4)));
+      return { ...mid, drift };
+    }
     if (id === "s17") a.zoom = 1 + 0.06 * (1 - smooth(clamp(p / 0.4)));
     if (p <= share || !name) return { a, mode: MODE.none, t: 0, drift };
     const b = still(name);
@@ -256,7 +280,7 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
   const paint = (y: number, now: number): Shot | null => {
     // the scene the reader is in, or arriving in
     let i = 0;
-    while (i + 1 < ORDER.length && y >= T[ORDER[i + 1]] - ARRIVE * H) i++;
+    while (i + 1 < ORDER.length && y >= T[ORDER[i + 1]] - AR(ORDER[i + 1]) * H) i++;
     const id = ORDER[i], prev = ORDER[i - 1];
     if (phone && (id === "s18" || id === "s19")) {
       // the night sky fades into the form's own layout, which holds the Herald in a band at the foot
@@ -266,7 +290,7 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     let shot: Shot | null;
     if (id === "s07" || (id === "s08" && y < T.s08)) {
       // scene 7: the tag flashes, lapis pixels pour out from it over the cream and clear to the open sky of scene 8
-      const t = span(y, T.s07 - ARRIVE * H, T.s08);
+      const t = span(y, T.s07 - AR("s07") * H, T.s08);
       const a = ends("s06", y), b = opens("s08", y);
       if (!a || !b) return null;
       const tag = inCrop(TAG, "s06"), za = a.zoom ?? 1;
@@ -279,7 +303,7 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
       const v = VEIL[id] ?? VEIL[prev];
       if (v) {
         const own = VEIL[id] ? id : prev, next = ORDER[ORDER.indexOf(own) + 1];
-        const amt = smooth(span(y, T[own] - 0.35 * H, T[own] + 0.1 * H)) * (1 - smooth(span(y, T[next] - 0.62 * H, T[next] - 0.3 * H)));
+        const amt = smooth(span(y, T[own] - 0.35 * H, T[own] + 0.1 * H)) * (1 - smooth(span(y, T[next] - 0.78 * H, T[next] - 0.42 * H)));
         if (amt > 0) shot.veil = { ...v, amt: v.amt * amt };
       }
     }
@@ -331,7 +355,7 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
   const focusLoader = (y: number) => {
     // where the reader is, by film, so the loader keeps the frames around them decoded
     let k = 0;
-    for (let j = 0; j < films.length; j++) if (T[films[j]] !== undefined && y >= T[films[j]] - ARRIVE * H) k = j;
+    for (let j = 0; j < films.length; j++) if (T[films[j]] !== undefined && y >= T[films[j]] - AR(films[j]) * H) k = j;
     const id = films[k];
     const p = film(id, y) / (SETTLE[id]?.[0] ?? 1);
     const key = `${id}:${filmIdx(id, p)}`;
@@ -344,15 +368,39 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     if (loading && y > T.s05) still("s08");
     if (loading && y > T.s13) still("s16");
   };
-  // The picture glides after the scroll instead of jumping with each notch of the wheel. A long jump goes straight there.
+  // The picture follows the scroll like something with weight: it starts softly, has a top speed and lands softly, so a
+  // flick of the wheel plays the film instead of skipping it. It never trails by more than LAG of a screen, and a long
+  // jump (a link, the End key) goes straight there.
   let eased = -1;
+  let speed = 0;
   let last = 0;
   let idle = 0;
-  const glide = (y: number, dt: number) => {
-    if (eased < 0 || Math.abs(y - eased) > 2.5 * H || reduce.matches) return (eased = y);
-    eased += (y - eased) * (1 - Math.exp(-dt / (phone ? 45 : 95)));
-    if (Math.abs(y - eased) < 0.4) eased = y;
-    return eased;
+  const TIME = phone ? 0.13 : 0.24, TOP = 1.5, LAG = 0.75;
+  const glide = (y: number, ms: number) => {
+    if (eased < 0 || Math.abs(y - eased) > 2.5 * H || reduce.matches) { speed = 0; return (eased = y); }
+    // a critically damped spring (it cannot overshoot), stepped exactly for any frame length
+    const dt = ms / 1000, w = 2 / TIME, x = w * dt, k = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+    const reach = TOP * H * TIME, off = Math.max(-reach, Math.min(reach, eased - y)), aim = eased - off;
+    const tmp = (speed + w * off) * dt;
+    speed = (speed - w * tmp) * k;
+    let next = aim + (off + tmp) * k;
+    if ((y - eased > 0) === (next > y)) { next = y; speed = 0; }
+    next = Math.max(y - LAG * H, Math.min(y + LAG * H, next));
+    if (Math.abs(y - next) < 0.3 && Math.abs(speed) < 8) { next = y; speed = 0; }
+    return (eased = next);
+  };
+  // phones: the hero and the form are laid out in the page, so the canvas has to come and go with the page itself
+  const inPage = (y: number, real: number) => {
+    if (!phone) return y;
+    const from = T.s02 - AR("s02") * H;
+    return real <= from || real >= T.s18 ? real : Math.max(from + 1, Math.min(T.s18 - 1, y));
+  };
+  // a machine that cannot keep up gets a slightly softer picture, not a stuttering one
+  let slow = 0;
+  const keepUp = (gap: number, moving: boolean) => {
+    if (!moving || gap > 200) return;
+    slow = clamp(slow + (gap > 24 ? 1 : -0.7), 0, 40);
+    if (slow >= 40) { slow = 0; comp.soften(); }
   };
   // scene 19's falling stars, over the canvas on laptops and over the still on phones
   const fall = (y: number, now: number) =>
@@ -364,19 +412,21 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     if (T.s02 === undefined) measure();
     const real = window.scrollY;
     const dt = Math.min(64, now - last || 16);
-    const y = glide(real, dt);
+    const y = inPage(glide(real, dt), real);
     // nothing scrolling and no loop playing: half the frames are plenty for the slow drift
     idle = y === real ? idle + 1 : 0;
     if (idle > 30 && idle % 2 && y > T.s02) { raf = requestAnimationFrame(tick); return; }
+    keepUp(now - last, y !== real);
     last = now;
-    focusLoader(real);
+    rest = clamp(rest + (y === real ? dt / 320 : -dt / 160));
+    focusLoader(y);
     // a visitor already past the hero (an early scroll, a reload mid page, the back button) has no arrival to wait for
     if (!phone && !arrived && arrive("s02", y) > 0) { finishArrival(); startLoading(); }
     const over = !phone && real >= (T.s20 ?? Infinity); // the footer covers the screen
     const s = over ? null : paint(y, now);
     if (!s) {
       // nothing to show here (or before the first picture is ready): let the still story through
-      const night = phone && y > T.s19 - ARRIVE * H && y < (T.s20 ?? 0);
+      const night = phone && y > T.s19 - AR("s19") * H && y < (T.s20 ?? 0);
       if (night) fall(y, now);
       else stars.clear();
       const before = !phone && !arrived;
@@ -392,7 +442,8 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     }
     comp.resize(canvas);
     comp.draw({ ...s, time: now / 1000 });
-    setShow(s.show ?? 1);
+    // phones: how much of the canvas shows follows the page, not the glide
+    setShow(!phone ? s.show ?? 1 : real < T.s02 ? smooth(arrive("s02", real)) : 1 - smooth(arrive("s18", real)));
     fall(y, now);
     // keep drawing while on screen: the drift, the hero loop and the arrival all move with time
     raf = requestAnimationFrame(tick);

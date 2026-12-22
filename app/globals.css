@@ -689,7 +689,9 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 }
 .live .scene[data-scene="s13"] { --flow-top: 105svh; }
 /* with the canvas the bowl is lowered and becomes the plan first; the words come up as it settles */
-.gl .scene[data-scene="s13"] { --flow-top: 185svh; }
+.gl .scene[data-scene="s13"] { --flow-top: 265svh; }
+/* the last words have gone before the next painting starts to rise */
+.live .scene[data-scene="s13"] .copy { padding-bottom: 85svh; }
 .live .scene[data-scene="s18"] { --flow-top: 90svh; }
 .live .copy--terms .copy__inner { width: min(36rem, 38vw); }
 /* laptop only: on phones scene 10 uses the full phone column like every other scene */
@@ -824,7 +826,8 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
     background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--night) 84%, transparent) 80px, color-mix(in srgb, var(--night) 88%, transparent));
   }
   .live .scene[data-flow] .copy { padding-top: var(--flow-top, 70svh); padding-bottom: 40svh; }
-  .live .scene[data-scene="s13"] { --flow-top: 170svh; }
+  .live .scene[data-scene="s13"] { --flow-top: 250svh; }
+  .live .scene[data-scene="s13"] .copy { padding-bottom: 85svh; }
 
   .live .scene[data-scene="s01"] { height: auto; }
   .live .copy--hero { position: relative; display: block; padding: 0; }

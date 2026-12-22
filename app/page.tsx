@@ -11,7 +11,7 @@ import { siteEmail } from "@/lib/env";
 // Phone scroll lengths are shorter: about 14 to 20 screens in all (HANDOFF.md, Phone).
 // Scene 2 plays its frames on phones too, so it keeps room to scrub.
 // scenes with no words, just their film
-const FILM_ONLY: Record<string, number> = { s02: 1.8, s03: 1.8, s07: 1, s11: 1.7, s15: 1.5, s17: 2.4, s19: 1.6 };
+const FILM_ONLY: Record<string, number> = { s02: 2.9, s03: 2.8, s07: 1.3, s11: 2.6, s15: 2.2, s17: 3.6, s19: 2.3 };
 const phoneScreens = (screens: number, hasCopy: boolean, id: string) =>
   FILM_ONLY[id] ?? (hasCopy ? Math.max(1.5, screens * 0.9) : 0.6);
 

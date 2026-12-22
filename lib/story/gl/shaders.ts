@@ -17,6 +17,9 @@ precision highp float;
 
 uniform sampler2D uA;
 uniform sampler2D uB;
+uniform sampler2D uFlow;     // film: movement between neighbouring frames, an atlas (scripts/flow.py)
+uniform vec4 uTile;          // film: the tile for this pair, x, y, w, h in atlas uv
+uniform float uFlowMax;      // film: the largest movement in the atlas, image uv
 uniform vec2 uRes;          // canvas size in device pixels
 uniform vec4 uAspect;       // image sizes: A.w, A.h, B.w, B.h
 uniform vec2 uZoom;         // zoom of A and B (1 = cover)
@@ -117,6 +120,14 @@ vec3 tap(sampler2D t, vec2 uv) {
 vec3 imgA(vec2 p) { return tap(uA, cover(p, uAspect.xy, uZoom.x, uPan.xy, uShift.xy)); }
 vec3 imgB(vec2 p) { return tap(uB, cover(p, uAspect.zw, uZoom.y, uPan.zw, uShift.zw)); }
 
+// how the painting moves here between this frame and the next, in image uv
+vec2 flowAt(vec2 uv) {
+  vec2 half_ = vec2(uTile.z * 0.5, uTile.w), pad = 0.75 / vec2(textureSize(uFlow, 0));
+  vec2 q = uTile.xy + clamp(clamp(uv, 0.0, 1.0) * half_, pad, half_ - pad);
+  vec2 v = (vec2(texture(uFlow, q).r, texture(uFlow, q + vec2(half_.x, 0.0)).r) * 255.0 - 128.0) / 127.0;
+  return v * abs(v) * uFlowMax;
+}
+
 // lapis two tone ordered dither of a colour, pixel by pixel
 vec3 lapisDither(vec3 c, vec2 cell) {
   float l = luma(c) + (bayer4(cell) - 0.5) * 0.55;
@@ -147,6 +158,11 @@ void main() {
     } else {
       col = imgA(p);
     }
+  } else if (uMode == 9) {
+    // film: the picture between two frames, both slid along the way things move, so nothing shows twice
+    vec2 uv = cover(p, uAspect.xy, uZoom.x, uPan.xy, uShift.xy);
+    vec2 f = flowAt(uv);
+    col = mix(tap(uA, uv - f * uT), tap(uB, uv + f * (1.0 - uT)), uT);
   } else if (uMode == 1) {
     col = mix(imgA(p), imgB(p), uT);
   } else if (uMode == 2) {
