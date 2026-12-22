@@ -1460,3 +1460,7 @@ html:not(.live) .scene[data-scene="s07"] { display: none; }
   }
 }
 @keyframes ab-drift { from { transform: scale(1.14) translateY(-2%); } to { transform: scale(1.02); } }
+
+/* About is full of large headings: no small section label riding over them, and the story heading waits beside the text */
+.ab .hl__label { display: none; }
+@media (min-width: 900px) { .ab-story h2 { position: sticky; top: calc(var(--bar-h) + 8svh); align-self: start; } }
