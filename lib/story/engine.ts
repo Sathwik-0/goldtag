@@ -473,14 +473,17 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     if (dead) return;
     // frames wait for the picture the visitor sees first: on laptops the arrival, on phones the page load
     if (phone) {
-      if (document.readyState === "complete") startLoading();
-      else window.addEventListener("load", startLoading, { once: true });
+      // a short breath after the load, so the first screen has the phone to itself; the first scroll starts it at once
+      if (document.readyState === "complete") later();
+      else window.addEventListener("load", later, { once: true });
     }
     wake();
   });
   // The films stream from whichever comes first: the first scroll, 1.2 s after the arrival, or 4 s after the page
   // loads. It never depends on the arrival alone. The stills that stand in for frames still on their way come with it.
   let loading = false;
+  let breath = 0;
+  function later() { breath = window.setTimeout(startLoading, 1500); }
   function startLoading() {
     if (dead || loading) return;
     loading = true;
@@ -504,7 +507,8 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
       window.removeEventListener("pointermove", onPointer);
       stars.destroy();
       window.removeEventListener("scroll", firstScroll);
-      window.removeEventListener("load", startLoading);
+      window.removeEventListener("load", later);
+      window.clearTimeout(breath);
       window.clearTimeout(loadTimer);
       canvas.removeEventListener("webglcontextlost", lost);
       canvas.removeEventListener("webglcontextrestored", onRestored);
