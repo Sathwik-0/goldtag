@@ -7,10 +7,11 @@ import { asset } from "@/lib/story/asset";
 const NARROW = new Set(["s02_last", "s06_last"]);
 
 // sizes: how wide the painting is drawn (scene 20 is drawn wider than the screen to crop into it).
+// wideAlways: no portrait crop at any size (a square frame on phones can hold two figures).
 // wideOnLandscape: a phone held sideways gets the wide painting instead of the portrait crop.
-type Props = { name: string; alt: string; priority?: boolean; className?: string; sizes?: string; wideOnLandscape?: boolean };
+type Props = { name: string; alt: string; priority?: boolean; className?: string; sizes?: string; wideOnLandscape?: boolean; wideAlways?: boolean };
 
-export default function StillPicture({ name, alt, priority = false, className = "pic", sizes = "100vw", wideOnLandscape = false }: Props) {
+export default function StillPicture({ name, alt, priority = false, className = "pic", sizes = "100vw", wideOnLandscape = false, wideAlways = false }: Props) {
   const hero = name === "s01";
   const s = stillSrc(name);
   const portrait = hero ? asset("/hero/poster_portrait.webp") : s.portrait;
@@ -19,7 +20,7 @@ export default function StillPicture({ name, alt, priority = false, className = 
     : `${s.mid} 1600w, ${s.wide} ${NARROW.has(name) ? 1672 : 2560}w`;
   return (
     <picture className={className}>
-      <source media={wideOnLandscape ? "(max-width: 899px) and (orientation: portrait)" : "(max-width: 899px)"} srcSet={portrait} />
+      {!wideAlways && <source media={wideOnLandscape ? "(max-width: 899px) and (orientation: portrait)" : "(max-width: 899px)"} srcSet={portrait} />}
       <img
         src={hero ? asset("/hero/poster.webp") : s.mid}
         srcSet={srcSet}

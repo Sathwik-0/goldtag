@@ -179,9 +179,39 @@ export const pages = {
   },
   about: {
     opening: "I’m Sathwik, an independent creative strategist in Hyderabad.",
-    // Everything below was drafted on 2026-12-22 from facts already on the site; waiting for Sathwik's yes (docs/progress.md)
+    // approved by Sathwik, 2026-12-22; story, why, tools and outside are his own notes, lightly set
     headline: "The person who reads your reviews makes your ads.",
-    todo: ["a short paragraph in his words", "a photo of him, if he wants one", "his tools", "life outside work", "exact LinkedIn, X and GitHub links"],
+    // His rules: never call him CTO or founder, never name a company, no mention of study
+    story: {
+      title: "How I got into this",
+      lead: "I build things. The biggest one so far is a voice agent that handles admissions calls for schools and colleges.",
+      body: "To build it, I had to work out the questions parents and students ask before they apply, and make sure each one got a clear answer. That’s when it clicked for me.",
+      turn: "People rarely say no because they don’t want it. They say no because something they asked went unanswered.",
+      end: "Ads work the same way.",
+    },
+    why: {
+      title: "Why pet brands",
+      lead: "Pet owners ask a lot before they buy, and they should.",
+      questions: ["Is it safe for my dog?", "Will my cat eat it?", "Does it have what the label says?"],
+      body: "They’re choosing for someone who can’t tell them what’s wrong. When a brand leaves a question open, the owner waits.",
+      end: "I’d rather make the ad that answers it than the one that talks louder.",
+    },
+    // he asked for a quote of my choosing (2026-12-22); written for him, so it is signed by him, not a famous name
+    quote: { text: "Behind every almost is a question waiting for an answer.", by: "Sathwik" },
+    tools: {
+      title: "What I work with",
+      rows: [
+        ["Claude", "to research and sort what customers say"],
+        ["Gemini and Google Flow", "to make images and short videos"],
+        ["Meta Ads Manager", "when a brand wants me to run the ads too"],
+      ],
+      end: "The tools change. Reading what your customers actually ask doesn’t.",
+    },
+    outside: {
+      title: "Outside work",
+      body: "I read a lot of manhwa, watch anime, and read books when I get the time.",
+      linksTitle: "Find me",
+    },
     approachTitle: "My Approach",
     principles: [
       { title: "Evidence over assumptions", body: "Before I write a line, I read what your buyers wrote. Their words decide what the ad says. My taste does not.", still: "s04_last", at: "82% 50%", alt: "An old olive tree hung with many small brass tags, one for every reason and doubt." },
@@ -236,7 +266,7 @@ export const pages = {
   notFound: {
     // approved at Stop B (2026-12-19)
     headline: "This page wandered off.",
-    // drafted 2026-12-22, waiting for Sathwik's yes
+    // approved 2026-12-22
     line: "I looked everywhere. Try one of these tags instead.",
     home: "TAKE ME HOME",
   },

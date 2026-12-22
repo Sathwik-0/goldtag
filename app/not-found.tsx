@@ -18,7 +18,7 @@ export default function NotFound() {
           <h1 className="h-hero nope__title">{pages.notFound.headline}</h1>
           <p className="body-copy nope__line">{pages.notFound.line}</p>
           <Link href="/" className="btn nope__home">{pages.notFound.home}</Link>
-          <ul className="nope__tags">
+          <ul className="tags">
             {liveMain.map((n) => <li key={n.href}><Link href={n.href} className="label">{n.label}</Link></li>)}
           </ul>
         </div>

@@ -21,3 +21,11 @@ export const quietNav: NavItem[] = [
 
 export const liveMain = mainNav.filter((n) => n.live);
 export const liveQuiet = quietNav.filter((n) => n.live);
+
+// Sathwik's own profiles, exactly as he gave them on 2026-12-22 (share tracking removed from the LinkedIn link)
+export const profiles = [
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/vadla-shiva-sathwik-athindra-484a4b3a7" },
+  { label: "X", href: "https://x.com/VAthindra" },
+  { label: "GitHub", href: "https://github.com/Sathwik-0" },
+  { label: "Email", href: "mailto:v.shivajpt@gmail.com" },
+] as const;
