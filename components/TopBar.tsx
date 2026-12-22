@@ -24,7 +24,14 @@ export default function TopBar() {
       const y = window.scrollY;
       // over a dark painting the bar turns cream; once the page body (cream) is under it, ink again
       const overHero = hero ? y < hero.offsetHeight - 40 : false;
-      bar.dataset.tone = overHero && hero?.dataset.tone === "dark" ? "dark" : "light";
+      // a dark section further down the page ([data-bar="dark"]) turns it cream too
+      const night = [...document.querySelectorAll('[data-bar="dark"]')].some((s) => {
+        const r = s.getBoundingClientRect();
+        return r.top <= 40 && r.bottom > 40;
+      });
+      const tone = night || (overHero && hero?.dataset.tone === "dark") ? "dark" : "light";
+      bar.dataset.tone = tone;
+      document.querySelectorAll<HTMLElement>(".hl--page").forEach((l) => { l.dataset.tone = tone; });
       bar.toggleAttribute("data-feather", y > 24);
     };
     set();

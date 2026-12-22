@@ -179,11 +179,34 @@ export const pages = {
   },
   about: {
     opening: "I’m Sathwik, an independent creative strategist in Hyderabad.",
-    openingTodo: "a short paragraph in his words",
+    // Everything below was drafted on 2026-12-22 from facts already on the site; waiting for Sathwik's yes (docs/progress.md)
+    headline: "The person who reads your reviews makes your ads.",
+    todo: ["a short paragraph in his words", "a photo of him, if he wants one", "his tools", "life outside work", "exact LinkedIn, X and GitHub links"],
     approachTitle: "My Approach",
-    principles: ["evidence over assumptions", "clarity over complexity", "curiosity over convention"],
-    toolkitTitle: "My Toolkit",
-    beyondTitle: "Beyond Work",
+    principles: [
+      { title: "Evidence over assumptions", body: "Before I write a line, I read what your buyers wrote. Their words decide what the ad says. My taste does not.", still: "s04_last", at: "82% 50%", alt: "An old olive tree hung with many small brass tags, one for every reason and doubt." },
+      { title: "Clarity over complexity", body: "One ad answers one doubt. If a line needs explaining, I cut it.", still: "s05_last", at: "68% 50%", alt: "A hand holds up one golden tag on a plain ground." },
+      { title: "Curiosity over convention", body: "I also read your rivals’ reviews and the questions people ask before they buy. The best reason is often one nobody has used yet.", still: "s16", at: "50% 50%", alt: "Looking up through olive branches hung with golden tags to a cloud." },
+    ],
+    who: {
+      title: "Who does the work?",
+      rows: [
+        ["Who reads your reviews?", "Me."],
+        ["Who picks the doubt to answer?", "Me."],
+        ["Who makes the ads?", "Me."],
+        ["Who tells you what the test says?", "Me."],
+        ["Who keeps every ad?", "You."],
+      ],
+    },
+    straight: {
+      title: "What I’ll tell you straight",
+      items: [
+        "If there isn’t enough to learn from yet, I’ll say so before you pay.",
+        "I don’t promise sales numbers. I show you what the tests say, even when it’s too early to tell.",
+        "If the ads don’t earn their place, you stop there.",
+      ],
+    },
+    close: { title: "Tell me your brand. I’ll find the doubt.", under: "It’s free, and yours to keep." },
   },
   contact: {
     purpose: "Get your Almost Bought Audit.",
@@ -213,6 +236,9 @@ export const pages = {
   notFound: {
     // approved at Stop B (2026-12-19)
     headline: "This page wandered off.",
+    // drafted 2026-12-22, waiting for Sathwik's yes
+    line: "I looked everywhere. Try one of these tags instead.",
+    home: "TAKE ME HOME",
   },
 } as const;
 

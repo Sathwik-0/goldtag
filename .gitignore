@@ -42,3 +42,4 @@ ehthumbs.db
 /reference
 /review/polish*
 /review/phase2/*.mjs
+__pycache__/
