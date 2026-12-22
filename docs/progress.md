@@ -1,6 +1,7 @@
 # Goldtag progress
 
 ## Now
+- Upgrade plan (Sathwik, 2026-12-22): Batch 0 (validate, no code) done on branch `upgrade-b0-validate`, table below. Waiting for his ?diag screenshots and his yes before Batch 1.
 - Phase 0 (branch `phase-0-setup`, draft PR https://github.com/Sathwik-0/goldtag/pull/1). Steps 1 to 8 done. Stop A approved 2026-12-19. Phase 0 complete.
 - Phase 1 (branch `phase-1-stills`, draft PR https://github.com/Sathwik-0/goldtag/pull/2, based on `phase-0-setup` because main is not merged yet). Done: stills pipeline; visual system, copy, top bar, menu, footer, skip link; home still story (first full pass, shots checked at 1440 x 900 and 390 x 844). Done: inner pages, 404, sitemap, robots, metadata; phone pass (mobile-native), impeccable audit (detector clean, contrast and aria fixes), Lighthouse home mobile 97/96/100/100, desktop 100 performance; review/phase1 shots. Stop B approved 2026-12-19 ("approve at stop b", recommendations taken). Phase 1 complete apart from items that need Sathwik (below).
 - Phase 2 (branch `phase-2-engine`, draft PR https://github.com/Sathwik-0/goldtag/pull/3, based on `phase-1-stills`): engine and chapter 1. Step 2 done: frames for s02 to s06 cut (see Frame sizes). Frames re-cut 2026-12-20 after a check by eye found the cleaner leaving pale star shapes in s04 to s06: the large star (1741,899) is a 30% white overlay fixed on every frame, now removed exactly by un-blending its measured alpha map (scripts/cleanup/star_1741_899_alpha.npy, from plain ground in s05 and s06) with the antialiased rim inpainted; the small star (1835,996) is tracked per frame (s02 slides it off to the right) and two faint stretches are placed by eye (s04 end, s06 under the dog). Checked by eye on every 4th to 6th frame of all five clips at 1440: clean. The blocky pixel patches are in the source clips and stay. Sathwik approved the polish on 2026-12-20; phase-1-polish merged in here (new footer, motion fixes, copy). Steps 3 to 5 (chapter 1) working on the canvas, checked in Chrome with software WebGL at 1440x900: lib/story/engine.ts draws the arrival (ditherIn, about 1.5 s, its clock capped at 50 ms a frame so a stall cannot skip it; the hero loop crossfades in only after it), then the SplitText headline reveal; scene 2 breakup with the bowl flash, s02 film then crossfade to s02_last, s03 burn, s03 to s06 films with crossfades, scene 7 pixel flood from the tag to s08, hand over to the still story at s08. Gl class set before paint (desktop, WebGL2, live); webglcontextlost falls back to the still story. Phone: canvas only for scene 2 (768 frames), s02 is 1.6 screens on phones. Phone s02 lines up with the portrait crops (x 0.53 to 0.70). Step 7 done: npm run scrollclip built (scripts/scrollclip.mjs), clips and shots in review/phase2. paperDraw (s13) and the lapis rise (s14) are left for phase-3-terms, where HANDOFF lists them with their frames. Stop C answer 2026-12-20: Sathwik says fix: on his laptop (Chrome) and Android phone scene 2 shows only a still. Checked the deployed preview in Chrome at 1440x900 (dpr 1 and 2) and a Pixel 7 size: every s02 to s06 frame and manifest loads (200), WebGL2 starts, the engine runs and plays; so the files, paths and build are fine. Not yet reproduced: his devices take one of the still story switches (reduced motion or save data, WebGL2 off, shader failure, frames not decoding), which were all silent. Added lib/story/diag.ts: every switch records its reason; dev console error for a missing frame or still; preview builds post the report to /api/diag (runtime log, kept 1 hour on Hobby); ?diag shows it on the page. Fixed: a 404 frame was re-fetched in a loop. Frame budget raise approved by Sathwik 2026-12-20. Item 1 of his five decisions done: crumble mode 6 in the compositor (cells of 30 px desk, 22 px phone; PCG hash delay mixed 62% toward the distance from the bowl rim ellipse RIM_EDGE fitted to s02_last; cells shrink and slide down, Bayer dither into lapis, a thin gold band at the break; the next image shows through), used for s02_last into s03 on desk and phone; film grain made static so nothing shimmers at rest; plain crossfade if reduced motion turns on mid visit (with it on from the start the still story shows, no transitions). Cost per frame, software WebGL so ratios only: 585x1266 crumble 38 ms vs crossfade 41 and burn 50; 2160x1350 crumble 138 vs crossfade 155 and burn 182, so about a crossfade. Shots: review/phase2/before_item1.jpg, review/phase2/after_item1_crumble.jpg (live preview). Item 2 done: the top bar audit button stays on screen and clickable over the footer (only the wordmark, MENU and the hairline step aside); a chapter indicator I to V (components/story/ChapterNav.tsx, a nav with links to s02, s08, s13, s16 and #audit, aria-current on the chapter under the middle of the screen, hidden on the arrival and the footer; laptop bottom left on the base line, phone under the bar at the left); the audit button, same words, under the last words of chapters I to IV (s06, s10, s14 fit, s16 questions; scenes.ts chapterEnd); Skip to the free audit was already the first keyboard stop (checked with Tab). The nav's screen reader name is Chapters (not shown on the page). Also fixed: scene 10 copy was squeezed into a thin column on phones (a laptop width rule had no media query). Item 3 done: on a phone (390x844) the first screen shows the headline (2 lines), the subline and FIND WHAT STOPS MY BUYERS together in the open sky above the woman's head, no scroll; the small print follows on cream. The subline and button moved into hero__top (hero__act) so they stay with the headline; laptop spacing unchanged. The phone headline had been held to 45vw (175 px) by a laptop rule, which made it six lines. Item 4 done: one fluid type scale as Tailwind theme tokens in app/globals.css (@theme: --text-step--2 to --text-step-6, 360 px at ratio 1.2 up to 1440 px at ratio 1.333, step 0 = 16 to 18 px; --text-label 11 to 12 px; --leading-display 1; --tracking-display -0.015em; --tracking-label 0.12em; --measure-body 46ch, about 50 characters). Every font size on every page now uses a token: body step 0 (16 px phone, 17 to 18 px laptop), h-hero step 5, h-section step 4, h-small and questions on phone step 2, questions step 3, page and 404 titles and menu links step 5, long page titles step 4, the inner footer wordmark step 6, small print step -1, all mono labels and buttons the label token (11 to 12 px, 0.1 to 0.12em). Display line height 1 (h-small 1.05), tracking -0.01 to -0.02em. Two exceptions kept on purpose: the footer wordmark (a logo sized to fit its frame) and the gold script word in Asked before starting (1.3em of its heading). The top bar fits at 360 px with labels at 0.1em (below 380 px MENU sits beside the audit button); at 320 px it runs 12 px into the gutter. Phone chapter numerals step aside in the two scenes where words scroll under the bar (s13, s18). HANDOFF.md and docs/assets.md now say the scene 12 sample ads use a made up dog supplement brand (not Zesty Paws or PetLab Co.); A2 no longer calls for a real review quote, since a made up brand has none. Item 5: all 20 scenes stay, none merged. Before and after sheets from the deployed preview: review/phase2/before_item1.jpg and after_item1_crumble.jpg, item2_nav_before_after.jpg, item3_phone_first_screen.jpg, item4_type_before_after.jpg. **Now:** all five decisions built; waiting for Sathwik's ?diag screenshots from his laptop and phone to find why scene 2 shows only a still there, then fix, prove on the live link, Stop C again for Sathwik's ?diag screenshots for the scene 2 cause. Later clips (s09 to s20) also need the 1741,899 star checked before their frames are cut.
@@ -14,6 +15,85 @@
 - Glass (Sathwik, 2026-12-20: "glassmorphism same like Pear, check the screenshot for each page"). In his reference shots glass appears only on the form fields and the small section labels; the header, the questions and the text on paintings sit straight on the art, so those stay as in the round above. Done: audit form fields are panes of clear glass (faint fill brighter top left, blur 3 px with a slight lift, hairline edge bright where the light hits, soft shadow under), pills for one line fields and a rounded pane for the question, label inside with a small line icon, panes tilted 0.7 to 1.6 degrees with the words level, gold edge on focus; name and email side by side from 600 px, stacked on phones. Chips are small tabs of milky glass. Same on /contact.
 
 - Form fields (Sathwik, 2026-12-20: "Remove the what do people ask the Optional one"). Done: the optional question is gone from the form, the API and copy.ts; the form is Name, Work email, Brand website. HANDOFF.md line 244 still lists the old field; his message wins. Glass decision (Sathwik, 2026-12-20): glass stays only on the form fields and section labels, like the reference; header, questions and text on paintings have none. Polish approved 2026-12-20.
+
+## Upgrade plan, Batch 0: validation (2026-12-22, no code changed)
+
+Checked against `phase-2-engine` at 28ba8f3 and its deployed preview, in cloud Chrome with software WebGL (1440 x 900, 390 x 844). CONFIRMED = seen in code and reproduced or visible on the preview. CODE ONLY = seen in code, not reproduced. PARTLY = some of the claim no longer matches. Sheets: review/phase2/b0_desk.jpg, b0_phone.jpg.
+
+### Scene 2 still bug
+| Test on the preview | s02 frames loaded | Real frames drawn | Result |
+| --- | --- | --- | --- |
+| Laptop, wait 14 s at the top, then scroll | 72 of 72 | 212, 0 stills | plays |
+| Laptop, scroll to scene 2 within about 1 s | 0, no frame requested in 12 s | 0, 210 stills | STILL ONLY |
+| Laptop, reload while in scene 2 | 0, no frame requested in 12 s | 0, 185 stills | STILL ONLY |
+| The two failing visits, after going back to the top for 9 s | 72 | 47 to 48 | recovers |
+| Laptop, reduced motion on | 0 | 0 | still story, reason shown by ?diag |
+| Laptop, WebGL2 off | 0 | 0 | still story, reason shown by ?diag |
+| Laptop window 880 px wide | 72 | 347 | plays (phone path) |
+| Phone size, normal and early scroll | 72 | 478 and 701 | plays |
+
+- CONFIRMED: the arrival gate is a real bug that shows only a still on laptops. `loader.start()` runs only after the arrival, which only advances at the top of the page. The hero picture also stays hidden on those visits.
+- HYPOTHESIS: that this is what Sathwik saw on his laptop. His ?diag screenshot decides it.
+- NOT EXPLAINED: his phone. The gate does not exist on the phone path and the phone tests all play.
+
+| Candidate cause | What ?diag shows if it is the one |
+| --- | --- |
+| Arrival gate (laptop) | html has `live gl` without `arrived`; s02 ok 0, missing 0, still count rising |
+| Reduced motion or Save Data | `reduced motion: true` or `save data: true`; engine off |
+| No WebGL2 | webgl2 line says null; engine off. chrome://gpu says WebGL2 disabled |
+| Missing or stale cached file | missing or bad above 0. A missing frame URL is also cached for a year (404 with the immutable header, seen) |
+| Old frames from cache | ?diag cannot show it: frames look wrong but count as ok. Compare with a private window |
+| Window under 900 px | screen line under 900; engine says phone |
+| Shader failure or context loss | engine off with that reason |
+| Slow network (phone) | s02 ok below 72 and climbing, missing 0 |
+
+### P0
+| Item | Result | Evidence |
+| --- | --- | --- |
+| P0-01 frames start only after arrival | CONFIRMED | table above |
+| P0-02 no fail safe if the script fails | CONFIRMED | scripts blocked for 9 s: pictures of s03 to s19 stay hidden and the hero picture is hidden |
+| P0-03 one year cache on unversioned files | CONFIRMED | manifest, frames and even a missing frame (404) all send max-age 31536000, immutable |
+| P0-04 form fails without keys | CONFIRMED in part | no variable is set in Vercel for this project; the 503 itself is CODE ONLY, no test was sent. Previews fail too (NODE_ENV is production there) |
+| P0-05 no privacy text | CONFIRMED | hidden TODO in AuditForm.tsx |
+| P0-06 Turnstile on client navigation | CODE ONLY | cannot be tested until keys exist |
+| P0-07 gold focus ring | CODE ONLY | 2 px gold; form fields remove the outline; ratios are the plan's |
+| P0-08 send hover | CODE ONLY | cream on gold deep |
+| P0-09 no pause on the hero loop | CONFIRMED | no control on the page; nothing pauses it when scrolled away |
+| P0-10 copy over busy paint | CONFIRMED for s04 and s06 | s06 headline and body run across the man; s04 body runs across leaves and tags. The settled hero subline is on sky; the reveal moment was not shot |
+| P0-11 repo is public | CONFIRMED | GitHub reports visibility public today |
+
+### P1
+| Item | Result | Evidence |
+| --- | --- | --- |
+| P1-01 brass never seen turning gold | CONFIRMED | s04 all brass, s05 opens already gold |
+| P1-02 32 laptop screens | CONFIRMED | 32.2 measured |
+| P1-03 s11, s17, s19 empty | CODE ONLY | not shot in this batch |
+| P1-04 questions | CONFIRMED | 3 screens, no live region |
+| P1-05 hero hidden until arrival | CONFIRMED | hero picture hidden before `arrived`; LCP not measured |
+| P1-06 four font preloads | CONFIRMED | 4 in the response header |
+| P1-07 all 392 frames fetched | CONFIRMED | 392 requests; memory not measured |
+| P1-08 gate checks only the API, no restore | CONFIRMED for the gate | with WebGL2 off the page still takes the canvas path first, then falls back; no restore handler in code |
+| P1-09 two black buttons, weak bar | CONFIRMED | s01; bar hard to read on s04, s05, s07; button 38 px |
+| P1-10 s08 ruler near the centre | CONFIRMED | about 55% across; HANDOFF says right margin |
+| P1-11 footer tagline tiny | PARTLY | it is 18 px at 1440, not 12 to 13, under a 148 px wordmark. Small was the 2026-12-20 footer brief, so a bigger size needs Sathwik's yes |
+| P1-12 hero breaks mid sentence | CONFIRMED, half done | breaks as described; balance and pretty are already in the CSS |
+| P1-13 phone crops | PARTLY | s08 end and s13 confirmed; s05 mid shows the tag well |
+| P1-14 form errors, double send | CODE ONLY | the button is live again after a send; one generic error line |
+| P1-15 what happens next | CODE ONLY | one thanks line only |
+| P1-16 no proof of work | CONFIRMED | no such page |
+| P1-17 no face, no links | CODE ONLY | links are a hidden TODO |
+| P1-18 deliverable and timeline | CODE ONLY | not in the copy |
+| P1-19 chapter links land on silent frames | PARTLY | II lands with its words visible and sets the hash; I goes to s02, which has no words; scrolling does not update the hash |
+| P1-20 landmarks | CONFIRMED | no aria-expanded on MENU, no footer element on home, no scroll padding |
+| P1-21 home title | CONFIRMED | title is only "Goldtag"; no canonical, no JSON-LD |
+| P1-22 reduced motion | CODE ONLY | stills only; no motion switch |
+
+### Production variables (names only; none is set in Vercel today)
+Required: SITE_EMAIL, NEXT_PUBLIC_TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY, and FORMSPREE_FORM_ID (or RESEND_API_KEY, plus RESEND_FROM for a sender on his own domain).
+
+### Notes on the plan
+- Decision 29 names Vercel KV, which Vercel no longer offers; a store would have to come from the Vercel Marketplace. No change made.
+- Not measured: Lighthouse, LCP, memory, smoothness, contrast on paint. Software WebGL cannot prove them.
 
 ## Done
 - Phase 1 home story: server rendered scenes (every still and line is real HTML), client engine components/story/Story.tsx (GSAP ScrollTrigger, useGSAP scope, matchMedia for phone and laptop). Live mode only when html has class live (set before paint unless reduced motion). Crossfades between scenes and between first and last stills, copy in after the picture settles and out before the next, running head, The Work counter, questions carousel (scroll, buttons, arrow keys, swipe), form scene with Canis Major SVG (lines draw in on scroll, Sirius brightens on send), footer panel in scene 20. Phone: copy in a soft panel in the lower third, hero option (b), top bar gets a soft ground once the page moves. Form posts to app/api/audit (honeypot, Turnstile when keyed, Formspree or Resend, dev stub without keys, error in production without keys). npm run shoot -- tour shoots one frame per scene.
