@@ -1,6 +1,6 @@
 # Vendored skills
 
-Fetched 2026-12-19 with `git clone --depth 1`. Copied as is, no edits.
+Fetched with `git clone --depth 1`: GSAP and Emil Kowalski on 2026-12-19, impeccable on 2026-12-22. Copied as is, no edits. All three checked file by file against upstream on 2026-12-22: identical.
 
 | Skill folders | Repo | Commit | Licence |
 | --- | --- | --- | --- |
