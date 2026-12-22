@@ -133,8 +133,10 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 }
 
 :focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 3px;
+  /* ink with cream on both sides: readable on any painting, light or dark */
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--cream), 0 0 0 6px var(--cream);
 }
 
 .btn {
@@ -165,7 +167,7 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 }
 .btn--solid { background: var(--gold); color: var(--ink); }
 @media (hover: hover) and (pointer: fine) {
-  .btn--solid:hover { background: var(--gold-deep); color: var(--cream); }
+  .btn--solid:hover { background: var(--gold-light); color: var(--ink); border-color: var(--gold-light); }
 }
 
 /* ---------- surfaces ---------- */
@@ -528,7 +530,7 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 /* questions */
 .qs { text-align: center; }
 .qs__head { margin-bottom: 2rem; }
-.qs__script { font-size: 1.3em; line-height: 0.8; color: var(--gold-deep); padding-inline: 0.05em; }
+.qs__script { font-size: 1.3em; line-height: 0.8; color: color-mix(in srgb, var(--gold-deep) 62%, var(--ink)); padding-inline: 0.05em; }
 .qs__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem; }
 .qs__q {
   background: none;
@@ -598,6 +600,9 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   transition: opacity var(--dur-ui) var(--ease-out);
 }
+/* the ring goes round the pane itself, so it keeps the pane's shape and tilt */
+.audit-form__field:focus-within::before { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+.audit-form[data-tone="light"] .audit-form__field:focus-within::before { outline-color: var(--ink); }
 .audit-form__field:focus-within::after {
   background: linear-gradient(135deg, var(--gold-light) 0%, color-mix(in srgb, var(--gold) 40%, transparent) 45%, color-mix(in srgb, var(--gold-light) 70%, transparent) 100%);
 }
@@ -616,7 +621,7 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   .audit-form { grid-template-columns: 1fr; gap: 14px; }
   .audit-form > .audit-form__field--half { grid-column: 1 / -1; }
 }
-.audit-form input:focus-visible, .audit-form textarea:focus-visible { outline: none; }
+.audit-form input:focus-visible, .audit-form textarea:focus-visible { outline: none; box-shadow: none; }
 .audit-form .muted-on { opacity: 0.75; }
 .audit-form__send { justify-self: start; margin-top: 8px; }
 .audit-form__send[aria-busy="true"] { opacity: 0.7; cursor: progress; }
@@ -672,9 +677,11 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   pointer-events: none;
   color: var(--ink);
 }
-.live .scene ~ .scene:not([data-flow]) .copy { opacity: 0; visibility: hidden; }
+/* off stage words are see through, not hidden, so screen readers and the Tab key still find them (Story.tsx) */
+.live .scene ~ .scene:not([data-flow]) .copy { opacity: 0; }
 .live .scene[data-tone="dark"] .copy { color: var(--cream); }
-.live .copy__inner { pointer-events: auto; width: min(34rem, 38vw); max-width: none; }
+.live .scene[data-flow] .copy__inner, .live .copy[data-on] .copy__inner { pointer-events: auto; }
+.live .copy__inner { width: min(34rem, 38vw); max-width: none; }
 .live .scene[data-side="left"] .copy { justify-content: flex-start; }
 .live .scene[data-side="right"] .copy { justify-content: flex-end; }
 .live .scene[data-side="center"] .copy { justify-content: center; }
@@ -1219,6 +1226,8 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 .gl:not(.arrived) .copy--hero *, .gl:not(.arrived) .hero__scroll { animation-play-state: paused !important; }
 .live .hero__h1 { animation-delay: 1.8s; }
 .live.arrived .hero__h1 { animation: none; }
+/* phones: the headline is there from the first paint, before any script */
+@media (max-width: 899px) { .live .hero__h1 { animation: none; } }
 /* the constellation is drawn over the canvas; its scene's own still rests while the canvas paints */
 .gl .scene[data-scene="s18"] .fig { z-index: 1; background: none; pointer-events: none; }
 .gl .scene[data-scene="s18"] .pic { visibility: hidden; }
@@ -1283,3 +1292,10 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 }
 /* read as a plain page, scene 7 (the flood of pixels) is the same sky as scene 8: show it once */
 html:not(.live) .scene[data-scene="s07"] { display: none; }
+
+/* laptop, scene 6: headline and line stay clear of the man's sleeve */
+@media (min-width: 900px) { .live .scene[data-scene="s06"] :is(.block__body, .h-section, .hair) { max-width: min(19em, 21vw); } }
+/* fingers: a taller place to tap than the letters themselves (the look does not change) */
+.foot__row a, .topbar__menu, .topbar__audit, .topbar__brand { position: relative; }
+.foot__row a::before, .topbar__menu::before, .topbar__audit::before, .topbar__brand::before { content: ""; position: absolute; inset: -8px -6px; }
+@media (max-width: 899px) { .foot__links { gap: 14px 18px; } .foot__row a::before { inset: -10px -8px; } }
