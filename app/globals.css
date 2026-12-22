@@ -1447,6 +1447,8 @@ html:not(.live) .scene[data-scene="s07"] { display: none; }
 }
 
 /* his line, alone in the sky */
+.ab-quote blockquote span { display: block; text-wrap: balance; }
+.ab-quote blockquote span + span { margin-top: 0.22em; }
 .ab-quote { position: relative; margin: 0; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 12svh var(--gutter); text-align: center; background: var(--sky); }
 .ab-quote .pic { height: 108%; } /* the top of the next scene's statue stays out of the frame */
 .ab-quote blockquote { position: relative; margin: 0; max-width: 15em; font-family: var(--font-serif), Georgia, serif; font-weight: 300; font-size: var(--text-step-6); line-height: 1.04; letter-spacing: var(--tracking-display); text-wrap: balance; text-shadow: 0 0 34px color-mix(in srgb, var(--cream) 55%, transparent); }
@@ -1454,7 +1456,7 @@ html:not(.live) .scene[data-scene="s07"] { display: none; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .ab-quote .pic { animation: ab-drift linear both; animation-timeline: view(); }
-    .ab-quote figcaption { animation: ab-write linear both; animation-timeline: view(); animation-range: entry 45% cover 36%; }
+    .ab-quote figcaption { animation: ab-write linear both; animation-timeline: view(); animation-range: entry 30% cover 28%; }
   }
 }
 @keyframes ab-drift { from { transform: scale(1.14) translateY(-2%); } to { transform: scale(1.02); } }

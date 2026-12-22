@@ -197,7 +197,7 @@ export const pages = {
       end: "I’d rather make the ad that answers it than the one that talks louder.",
     },
     // he asked for a quote of my choosing (2026-12-22); written for him, so it is signed by him, not a famous name
-    quote: { text: "Behind every almost is a question waiting for an answer.", by: "Athindra" },
+    quote: { lines: ["Everyone looks at who bought.", "I look at who almost did."], by: "Athindra" },
     tools: {
       title: "What I work with",
       rows: [

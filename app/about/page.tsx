@@ -59,7 +59,7 @@ export default function About() {
 
         <figure className="ab-quote">
           <StillPicture name="s08" alt="" />
-          <blockquote>{p.quote.text}</blockquote>
+          <blockquote>{p.quote.lines.map((l) => <span key={l}>{l} </span>)}</blockquote>
           <figcaption>{p.quote.by}</figcaption>
         </figure>
 
