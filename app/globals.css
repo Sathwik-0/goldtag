@@ -715,7 +715,8 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
     -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%);
     mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%);
   }
-  .live .scene[data-scene="s18"] { --flow-top: 40svh; }
+  /* the audit links land once the form has climbed clear of the Herald */
+  .live .scene[data-scene="s18"] { --flow-top: 40svh; scroll-margin-top: -52svh; }
   .live .scene[data-scene="s18"] .copy { padding-bottom: 56svh; padding-inline: 20px; }
   .live .copy--form .copy__inner { padding: 0; }
   .live .copy--form .copy__inner::before { display: none; }
