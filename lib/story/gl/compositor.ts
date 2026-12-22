@@ -16,7 +16,7 @@ export type Layer = {
   live?: boolean; // video: upload again on every draw
 };
 
-export const MODE = { none: 0, crossfade: 1, breakup: 2, flood: 3, burn: 4, paper: 5, crumble: 6 } as const;
+export const MODE = { none: 0, crossfade: 1, breakup: 2, flood: 3, burn: 4, paper: 5, crumble: 6, rise: 7, portal: 8, film: 9 } as const;
 
 export type DrawState = {
   a: Layer;
@@ -27,17 +27,23 @@ export type DrawState = {
   /** crumble: cell size in CSS pixels, and the edge it starts from (ellipse in image uv: cx, cy, rx, ry) */
   cell?: number;
   edge?: [number, number, number, number];
+  /** film: the movement atlas, the tile for this pair of frames and the largest movement in it */
+  flow?: { atlas: Layer; tile: [number, number, number, number]; max: number };
   flood?: { x: number; y: number };
   flash?: { x: number; y: number; amt: number };
   drift?: number;
+  /** portal: the ring's centre in screen uv and its radius in screen heights; b shows inside it */
+  portal?: { x: number; y: number; r: number };
+  /** bare paper behind the words: edge (screen x where it has gone), strength 0 to 1, side -1 left, 1 right */
+  veil?: { edge: number; amt: number; side: number };
   time: number;
 };
 
-type Tex = { tex: WebGLTexture; used: number };
+type Tex = { tex: WebGLTexture; used: number; w: number; h: number };
 
 const LAPIS: [number, number, number] = [0x1e / 255, 0x3a / 255, 0x8f / 255];
 const GLOW: [number, number, number] = [0.98, 0.78, 0.36];
-const MAX_TEX = 10;
+const MAX_TEX = 12;
 
 export class Compositor {
   readonly gl: WebGL2RenderingContext;
@@ -46,6 +52,7 @@ export class Compositor {
   private cache = new Map<string, Tex>();
   private tick = 0;
   private dpr = 1;
+  private soft = 1;
 
   static create(canvas: HTMLCanvasElement): Compositor | null {
     const gl = canvas.getContext("webgl2", {
@@ -89,10 +96,11 @@ export class Compositor {
     for (const n of [
       "uA", "uB", "uRes", "uAspect", "uZoom", "uPan", "uShift", "uMode", "uT", "uDither", "uPixelSize", "uLapis",
       "uFloodOrigin", "uFlood", "uDot", "uDotSize", "uBurn", "uBurnEdge", "uGlow", "uFlash", "uPaper",
-      "uFringe", "uTime", "uDrift", "uCell", "uEdge",
+      "uFringe", "uTime", "uDrift", "uCell", "uEdge", "uPortal", "uVeil", "uFlow", "uTile", "uFlowMax",
     ]) this.u[n] = gl.getUniformLocation(prog, n);
     gl.uniform1i(this.u.uA, 0);
     gl.uniform1i(this.u.uB, 1);
+    gl.uniform1i(this.u.uFlow, 2);
     gl.uniform3fv(this.u.uLapis, LAPIS);
     gl.uniform3fv(this.u.uGlow, GLOW);
     gl.uniform1f(this.u.uBurnEdge, 0.07);
@@ -111,9 +119,13 @@ export class Compositor {
     return s;
   }
 
+  /** Paint fewer pixels from now on: the machine is dropping frames. */
+  soften() { this.soft = Math.max(0.5, this.soft * 0.82); }
+
   /** Match the canvas to its CSS size; device pixels capped so the shader stays cheap on big screens. */
   resize(canvas: HTMLCanvasElement) {
-    this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const full = Math.min(window.devicePixelRatio || 1, 1.5);
+    this.dpr = Math.max(Math.min(full, full > 1 ? 1 : 0.75), full * this.soft);
     const w = Math.min(2560, Math.round(canvas.clientWidth * this.dpr));
     const h = Math.round((w / Math.max(1, canvas.clientWidth)) * canvas.clientHeight);
     if (canvas.width !== w || canvas.height !== h) {
@@ -129,33 +141,35 @@ export class Compositor {
     let t = this.cache.get(layer.key);
     const fresh = !t;
     if (!t) {
-      if (this.cache.size >= MAX_TEX) this.evict();
-      const tex = gl.createTexture()!;
-      t = { tex, used: 0 };
+      // a full cache hands its oldest texture on: writing into it is much cheaper than making a new one per frame
+      t = (this.cache.size >= MAX_TEX ? this.evict() : null) ?? { tex: gl.createTexture()!, used: 0, w: 0, h: 0 };
       this.cache.set(layer.key, t);
     }
     t.used = ++this.tick;
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, t.tex);
     if (fresh || layer.live) {
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, layer.src);
-      if (fresh) {
+      const made = t.w === 0;
+      if (t.w === layer.w && t.h === layer.h) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, layer.src);
+      else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, layer.src);
+      t.w = layer.w;
+      t.h = layer.h;
+      if (made) {
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
       }
     }
   }
 
-  private evict() {
+  private evict(): Tex | null {
     let oldest: string | null = null;
     let min = Infinity;
     for (const [k, v] of this.cache) if (v.used < min) { min = v.used; oldest = k; }
-    if (oldest) {
-      this.gl.deleteTexture(this.cache.get(oldest)!.tex);
-      this.cache.delete(oldest);
-    }
+    const t = oldest ? this.cache.get(oldest)! : null;
+    if (oldest) this.cache.delete(oldest);
+    return t;
   }
 
   draw(s: DrawState) {
@@ -164,6 +178,11 @@ export class Compositor {
     const b = s.b ?? s.a;
     this.bind(0, s.a);
     this.bind(1, b);
+    if (s.flow) {
+      this.bind(2, s.flow.atlas);
+      gl.uniform4f(u.uTile, ...s.flow.tile);
+      gl.uniform1f(u.uFlowMax, s.flow.max);
+    }
     gl.uniform2f(u.uRes, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.uniform4f(u.uAspect, s.a.w, s.a.h, b.w, b.h);
     gl.uniform2f(u.uZoom, s.a.zoom ?? 1, b.zoom ?? 1);
@@ -180,12 +199,14 @@ export class Compositor {
     gl.uniform1f(u.uDotSize, 9 * this.dpr);
     gl.uniform2f(u.uFloodOrigin, s.flood?.x ?? 0.5, s.flood?.y ?? 0.5);
     gl.uniform3f(u.uFlash, s.flash?.x ?? 0.5, s.flash?.y ?? 0.5, s.flash?.amt ?? 0);
-    gl.uniform1f(u.uFringe, 1.6 * this.dpr);
+    gl.uniform1f(u.uFringe, (gl.drawingBufferWidth < gl.drawingBufferHeight ? 0.5 : 1.3) * this.dpr);
     gl.uniform1f(u.uTime, s.time);
     gl.uniform1f(u.uDrift, s.drift ?? 1);
     gl.uniform1f(u.uCell, (s.cell ?? 28) * this.dpr);
     const e = s.edge ?? [0.5, 0.5, 0.5, 0.5];
     gl.uniform4f(u.uEdge, e[0], e[1], e[2], e[3]);
+    gl.uniform3f(u.uPortal, s.portal?.x ?? 0.5, s.portal?.y ?? 0.5, s.portal?.r ?? 0);
+    gl.uniform3f(u.uVeil, s.veil?.edge ?? 0.5, s.veil?.amt ?? 0, s.veil?.side ?? -1);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 

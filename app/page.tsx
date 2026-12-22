@@ -10,8 +10,10 @@ import { siteEmail } from "@/lib/env";
 
 // Phone scroll lengths are shorter: about 14 to 20 screens in all (HANDOFF.md, Phone).
 // Scene 2 plays its frames on phones too, so it keeps room to scrub.
+// scenes with no words, just their film
+const FILM_ONLY: Record<string, number> = { s02: 2.9, s03: 2.8, s07: 1.3, s11: 2.6, s15: 2.2, s17: 3.6, s19: 2.3 };
 const phoneScreens = (screens: number, hasCopy: boolean, id: string) =>
-  id === "s02" ? 1.6 : hasCopy ? Math.max(1.3, screens * 0.7) : 0.6;
+  FILM_ONLY[id] ?? (hasCopy ? Math.max(1.5, screens * 0.9) : 0.6);
 
 export default function Home() {
   const email = siteEmail();
@@ -47,12 +49,15 @@ export default function Home() {
               {s.id === "s01" && (
                 <video className="hero-loop" muted playsInline loop preload="none" aria-hidden="true" data-src={asset("/hero/loop.mp4")} />
               )}
+              {s.id === "s20" && (
+                <video className="foot-loop" muted playsInline loop preload="none" aria-hidden="true" data-src={asset("/hero/footer-loop.mp4")} />
+              )}
               {s.id === "s18" && <CanisMajor />}
             </figure>
             {s.copy && (
               <div className={`copy copy--${s.copy}`}>
                 <div className="copy__inner">
-                  <SceneCopy id={s.copy} email={email} end={s.chapterEnd} />
+                  <SceneCopy id={s.copy} email={email} end={s.chapterEnd} caption={s.caption} />
                 </div>
               </div>
             )}

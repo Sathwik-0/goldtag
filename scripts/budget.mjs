@@ -33,5 +33,9 @@ if (existsSync("public/films")) {
     rows.push(`info ${s} 1440: ${t.files} frames, ${kb(t.bytes)}, ${t.files ? kb(t.bytes / t.files) : "0 KB"} a frame (target about 25 KB)`);
   }
 }
-check("all 1440 frames", total, 22 * 1024 * 1024);
+// raised on 2026-12-22: the whole story plays now (HANDOFF's 22 MB was for part of it). It streams scene by scene.
+check("all 1440 frames", total, 56 * 1024 * 1024);
+let port = 0;
+for (const s of readdirSync("public/films")) port += dirSize(join("public/films", s, "port")).bytes;
+check("all phone frames", port, 26 * 1024 * 1024);
 console.log(rows.join("\n"));

@@ -57,7 +57,8 @@ def track(frames, m, width, mk):
         bx, by = round(px) + pad, round(py) + pad
         box = (max(bx - n // 2 - win, 0), max(by - n // 2 - win, 0),
                min(bx + n // 2 + win, width + 2 * pad), min(by + n // 2 + win, h + 2 * pad))
-        d = sparkle.detect(big, *box, scales=tuple(n * s / 96 for s in (0.6, 0.75, 0.9, 1.0, 1.1)), smooth=2.0 * k)
+        empty = box[2] - box[0] < n or box[3] - box[1] < n  # the star has left the frame
+        d = None if empty else sparkle.detect(big, *box, scales=tuple(n * s / 96 for s in (0.6, 0.75, 0.9, 1.0, 1.1)), smooth=2.0 * k)
         if d and d["score"] >= (0.5 if live else 0.65):  # a new star must match well; a followed one may fade
             nx, ny = d["cx"] - pad, d["cy"] - pad
             vel = ((nx - pos[0]) * 0.6 + vel[0] * 0.4, (ny - pos[1]) * 0.6 + vel[1] * 0.4) if live else (0.0, 0.0)

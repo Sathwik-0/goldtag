@@ -8,9 +8,9 @@ from PIL import Image
 
 # Phone crop centre (x, 0 to 1) per still, from the Assets table phone crop column.
 FOCUS = {
-    "s01": 0.53, "s02_last": 0.70, "s03_first": 0.72, "s03_last": 0.72, "s04_last": 0.57,
-    "s05_first": 0.50, "s05_last": 0.72, "s06_first": 0.72, "s06_last": 0.82, "s08": 0.25,
-    "s09_last": 0.33, "s10_last": 0.33, "s11_last": 0.50, "s13_first": 0.27, "s13_last": 0.28,
+    "s01": 0.53, "s02_last": 0.70, "s03_first": 0.62, "s03_last": 0.61, "s04_last": 0.57,
+    "s05_first": 0.50, "s05_last": 0.64, "s06_first": 0.72, "s06_last": 0.82, "s08": 0.25,
+    "s09_last": 0.33, "s10_last": 0.33, "s11_last": 0.50, "s13_first": 0.37, "s13_last": 0.29,
     "s14_first": 0.76, "s14_last": 0.76, "s15": 0.50, "s15_last": 0.50, "s16": 0.50,
     "s17_last": 0.50, "s18": 0.20, "s19_last": 0.21, "s20_last": 0.22, "about_terrace": 0.52, "nope": 0.66,
 }

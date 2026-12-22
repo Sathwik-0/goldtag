@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { NextConfig } from "next";
 
@@ -23,6 +23,22 @@ function checkProductionKeys() {
   if (missing.length) throw new Error(`Production build stopped: the audit form needs these variables in Vercel: ${missing.join(", ")}`);
 }
 checkProductionKeys();
+
+// Every frame list must match the frames on disk, or a scene would play with holes in it.
+function checkFrames() {
+  const root = join(process.cwd(), "public/films");
+  for (const id of readdirSync(root).filter((f) => /^s\d+$/.test(f))) {
+    const { tiers } = JSON.parse(readFileSync(join(root, id, "manifest.json"), "utf8")) as { tiers: Record<string, { count: number; flow?: number }> };
+    for (const [tier, { count, flow }] of Object.entries(tiers)) {
+      let n = 0;
+      try { n = readdirSync(join(root, id, tier)).length; } catch {}
+      if (n !== count) throw new Error(`Build stopped: ${id}/${tier} lists ${count} frames but has ${n}. Run npm run frames -- ${id}${tier === "port" ? " port" : ""}`);
+      // the movement map is made from the frames, so new frames need a new map (cutting frames clears the number)
+      if (!flow || !existsSync(join(root, id, `flow_${tier}.webp`))) throw new Error(`Build stopped: ${id}/${tier} has no movement map. Run npm run flow -- ${id}${tier === "port" ? " port" : ""}`);
+    }
+  }
+}
+checkFrames();
 
 const immutable = [
   { key: "Cache-Control", value: "public, max-age=31536000, immutable" },

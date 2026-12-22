@@ -627,7 +627,7 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 /* Canis Major */
 /* open sky up and right of the Herald's fingertip, clear of the words in the right two thirds */
 .cm { position: absolute; left: 21.5%; top: 7%; width: 12%; height: 34%; pointer-events: none; overflow: visible; }
-.cm__line { stroke: var(--gold-light); stroke-opacity: 0.38; stroke-width: 0.05; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.cm__line { stroke: var(--gold-light); stroke-opacity: 0.7; stroke-width: 0.06; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
 .cm__star { fill: var(--cream); }
 .cm__glow { opacity: 0.55; transform-box: fill-box; transform-origin: center; transition: opacity 1.2s var(--ease-out), transform 1.2s var(--ease-out); }
 .cm.is-bright .cm__glow { opacity: 1; transform: scale(1.6); }
@@ -688,6 +688,10 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   padding-bottom: 45svh;
 }
 .live .scene[data-scene="s13"] { --flow-top: 105svh; }
+/* with the canvas the bowl is lowered and becomes the plan first; the words come up as it settles */
+.gl .scene[data-scene="s13"] { --flow-top: 265svh; }
+/* the last words have gone before the next painting starts to rise */
+.live .scene[data-scene="s13"] .copy { padding-bottom: 85svh; }
 .live .scene[data-scene="s18"] { --flow-top: 90svh; }
 .live .copy--terms .copy__inner { width: min(36rem, 38vw); }
 /* laptop only: on phones scene 10 uses the full phone column like every other scene */
@@ -701,9 +705,9 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 /* phone: the Herald stands in a band at the foot of the screen for the whole scene, hand and all;
    the form scrolls full width in the sky above him and never under his band */
 @media (max-width: 899px) {
-  .live .scene[data-scene="s18"] { background: var(--night); }
+  .live .scene:is([data-scene="s18"], [data-scene="s19"]) { background: var(--night); }
   .live .scene[data-scene="s18"] .fig {
-    top: auto; bottom: 0; height: 50svh; z-index: 3; pointer-events: none; background: none;
+    top: auto; bottom: 0; height: 50svh; z-index: 3; pointer-events: none; background: var(--night);
     -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
     mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
   }
@@ -713,7 +717,8 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
     -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%);
     mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%);
   }
-  .live .scene[data-scene="s18"] { --flow-top: 14svh; }
+  /* the audit links land once the form has climbed clear of the Herald */
+  .live .scene[data-scene="s18"] { --flow-top: 40svh; scroll-margin-top: -52svh; }
   .live .scene[data-scene="s18"] .copy { padding-bottom: 56svh; padding-inline: 20px; }
   .live .copy--form .copy__inner { padding: 0; }
   .live .copy--form .copy__inner::before { display: none; }
@@ -821,7 +826,8 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
     background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--night) 84%, transparent) 80px, color-mix(in srgb, var(--night) 88%, transparent));
   }
   .live .scene[data-flow] .copy { padding-top: var(--flow-top, 70svh); padding-bottom: 40svh; }
-  .live .scene[data-scene="s13"] { --flow-top: 90svh; }
+  .live .scene[data-scene="s13"] { --flow-top: 250svh; }
+  .live .scene[data-scene="s13"] .copy { padding-bottom: 85svh; }
 
   .live .scene[data-scene="s01"] { height: auto; }
   .live .copy--hero { position: relative; display: block; padding: 0; }
@@ -871,6 +877,7 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 .hl__rail { top: var(--bar-h); bottom: 0; width: 1px; }
 .hl__rail--l { left: var(--rail); }
 .hl__rail--r { right: var(--rail); }
+/* the ruler stands on the right rail, so the rail's own ticks rest there */
 /* ticks: a short mark every 8 percent of the rail, a long one at its middle */
 .hl__rail::before, .hl__rail::after { content: ""; position: absolute; top: 0; bottom: 0; }
 .hl__rail--l::before {
@@ -931,26 +938,26 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   position: absolute;
   top: calc(var(--bar-h) + 10vh);
   bottom: calc(var(--rail) + 9vh);
-  left: calc(100% - var(--gutter) - var(--col) - 40px);
+  left: calc(100% - var(--rail) - 12px);
   width: 12px;
   opacity: 0;
   transition: opacity var(--dur-overlay) ease;
 }
 .hl__ruler[data-on] { opacity: 1; }
 .hl__ruler .hl__ruler-line {
-  left: 0; top: 0; bottom: 0; width: 9px;
+  right: 0; top: 0; bottom: 0; width: 9px;
   background:
-    linear-gradient(var(--line), var(--line)) left / 1px 100% no-repeat,
-    repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 10%) left / 9px 100% no-repeat;
+    linear-gradient(var(--line), var(--line)) right / 1px 100% no-repeat,
+    repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 10%) right / 9px 100% no-repeat;
 }
 .hl__ruler .hl__ruler-mark {
-  left: -3px; top: calc(var(--p, 0) * 100%); width: 7px; height: 7px; margin-top: -3px;
+  right: -3px; top: calc(var(--p, 0) * 100%); width: 7px; height: 7px; margin-top: -3px;
   background: var(--spark);
   transform: rotate(45deg);
 }
 .hl__count {
   position: absolute;
-  left: -2px;
+  right: -2px;
   top: calc(100% + 14px);
   margin: 0;
   font-size: var(--text-step--1);
@@ -1002,7 +1009,7 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 /* wide painting: drawn at 189% of the width so its left half (woman, tree, man) fills the frame,
    the tree on the centre line, the figures cropped by the sides, the sky above for the wordmark */
 @media not all and (max-width: 899px) and (orientation: portrait) {
-  .scene[data-scene="s20"] .pic img {
+  .scene[data-scene="s20"] :is(.pic img, .foot-loop) {
     --W: max(188.7vw, 177.8svh);
     width: var(--W);
     height: calc(var(--W) * 0.5625);
@@ -1212,3 +1219,67 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 .gl:not(.arrived) .copy--hero *, .gl:not(.arrived) .hero__scroll { animation-play-state: paused !important; }
 .live .hero__h1 { animation-delay: 1.8s; }
 .live.arrived .hero__h1 { animation: none; }
+/* the constellation is drawn over the canvas; its scene's own still rests while the canvas paints */
+.gl .scene[data-scene="s18"] .fig { z-index: 1; background: none; pointer-events: none; }
+.gl .scene[data-scene="s18"] .pic { visibility: hidden; }
+/* the footer scrolls in over the canvas */
+.live .scene[data-scene="s20"] { z-index: 2; }
+.foot-loop { display: none; }
+@media (min-width: 900px) {
+  .live .foot-loop { display: block; position: absolute; opacity: 0; transition: opacity 1200ms ease; }
+  .live .foot-loop[data-on] { opacity: 1; }
+}
+
+/* ---- words that stay readable on any painting ---- */
+/* the bar sits on a short fade of its own ground; where words scroll beneath it, the fade is solid */
+.live .topbar::before, .topbar::before { opacity: 0.62; }
+.topbar[data-feather]::before { opacity: 1; }
+.topbar[data-away]::before { opacity: 0; }
+/* the running head and the chapter numerals are printed on small slips of the plate's paper */
+.live .hl__label, .chapters__list {
+  background: color-mix(in srgb, var(--cream) 78%, transparent);
+  text-shadow: none;
+}
+.live .hl__label { padding: 5px 10px 5px 0; }
+.chapters__link { text-shadow: none; opacity: 0.72; }
+.hl[data-tone="dark"] .hl__label, .chapters[data-tone="dark"] .chapters__list { background: color-mix(in srgb, var(--night) 72%, transparent); text-shadow: none; }
+.chapters[data-tone="dark"] .chapters__link { text-shadow: none; }
+
+/* captions: one line under a scene that has no other words, like the title strip under an engraving */
+.cap { display: flex; justify-content: center; }
+.cap__line {
+  margin: 0; max-width: 50ch; padding: 0.55em 1.1em 0.62em; text-align: center; text-wrap: balance;
+  font-family: var(--font-serif), Georgia, serif; font-size: var(--text-step-2); line-height: 1.25; letter-spacing: -0.005em;
+  color: var(--ink); background: color-mix(in srgb, var(--cream) 92%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); outline-offset: -5px;
+}
+.scene[data-tone="dark"]:not([data-ground="cream"]) .cap__line { color: var(--cream); background: color-mix(in srgb, var(--night) 82%, transparent); outline-color: color-mix(in srgb, var(--gold-light) 55%, transparent); }
+.live .copy--cap { align-items: flex-end; padding-bottom: 10vh; }
+.live .scene .copy--cap .copy__inner { width: auto; }
+.live .scene .copy--cap .copy__inner::before { display: none; }
+@media (max-width: 899px) {
+  .live .copy--cap { padding-bottom: max(9svh, env(safe-area-inset-bottom)); }
+  .live .scene .copy--cap .copy__inner { width: 100%; padding: 0; }
+  .cap__line { font-size: var(--text-step-1); }
+}
+
+/* laptop: the form holds its place beside the Herald while the page scrolls past, so nobody has to chase it */
+@media (min-width: 900px) {
+  .live .scene[data-scene="s18"] { --flow-top: 60svh; }
+  .live .scene[data-scene="s18"] .copy { min-height: calc(var(--screens) * 100svh); padding-bottom: 20svh; }
+  .live .scene[data-scene="s18"] .copy__inner { position: sticky; top: max(calc(var(--bar-h) + 24px), 26svh); }
+}
+/* the footer's row crosses robes, the dog and stone: a strip of paper under it keeps it readable */
+@media (min-width: 900px) {
+  .foot__row { left: 0; right: 0; padding-inline: var(--gutter); text-shadow: none; background: color-mix(in srgb, var(--cream) 84%, transparent); border-top: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); }
+}
+@media (max-width: 899px) {
+  /* the paper behind long words ends as softly as it begins */
+  .live .scene[data-scene="s13"] .copy__inner::before {
+    inset-block: -80px -110px;
+    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--cream) 88%, transparent) 80px, color-mix(in srgb, var(--cream) 90%, transparent) calc(100% - 110px), transparent);
+  }
+  .foot__row { left: 0; right: 0; bottom: 0; top: auto; padding: 10px var(--gutter) max(12px, env(safe-area-inset-bottom)); text-shadow: none; background: color-mix(in srgb, var(--cream) 86%, transparent); border-top: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); }
+}
+/* read as a plain page, scene 7 (the flood of pixels) is the same sky as scene 8: show it once */
+html:not(.live) .scene[data-scene="s07"] { display: none; }

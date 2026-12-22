@@ -4,19 +4,21 @@
 // are decoded to ImageBitmaps; bitmaps behind are closed. A frame that is not ready yet is replaced by the
 // nearest decoded one. Nothing here ever blocks scrolling.
 
-export type Tier = "1440" | "768";
-type Manifest = { fps: number; tiers: Record<string, { count: number }> };
+export type Tier = "1440" | "port"; // laptops: the whole frame; phones: a 9:16 crop (scripts/cut_frames.py)
+type Manifest = { fps: number; tiers: Record<string, { count: number; flow?: number }> };
 
 import { asset } from "./asset";
 import { diag, note } from "./diag";
 
 const FETCHES = 6;
-const DECODES = 2;
+const DECODES = 3;
 
 export class FrameLoader {
   readonly tier: Tier;
   private films: string[];
   private counts = new Map<string, number>();
+  private flowMax = new Map<string, number>();
+  private flows = new Map<string, ImageBitmap | null>();
   private blobs = new Map<string, Blob>();
   private bitmaps = new Map<string, ImageBitmap>();
   private fetching = new Set<string>();
@@ -35,9 +37,9 @@ export class FrameLoader {
   constructor(films: string[], tier: Tier) {
     this.films = films;
     this.tier = tier;
-    // about 90 bitmaps on the small tier; fewer on 1440, where each one is about 4.7 MB decoded
-    this.behind = tier === "768" ? 24 : 16;
-    this.ahead = tier === "768" ? 66 : 48;
+    // decoded bitmaps kept around the reader: about 4.7 MB each on 1440, 2.4 MB on a phone
+    this.behind = tier === "port" ? 10 : 12;
+    this.ahead = tier === "port" ? 26 : 40;
   }
 
   async init() {
@@ -48,6 +50,7 @@ export class FrameLoader {
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
           const m = (await r.json()) as Manifest;
           const n = m.tiers[this.tier]?.count ?? 0;
+          this.flowMax.set(f, m.tiers[this.tier]?.flow ?? 0);
           if (!n) note(`film ${f} has no ${this.tier} frames in its manifest`, true);
           this.counts.set(f, n);
         } catch (e) {
@@ -77,6 +80,7 @@ export class FrameLoader {
     this.focusIdx = idx;
     this.allowed = allowed;
     if (changed) this.pump();
+    if (changed && this.started) for (const f of allowed) this.flow(f, 0); // small, so ahead of the frames
   }
 
   /** The bitmap for a frame, or the nearest decoded one in the same film, or null. */
@@ -92,6 +96,31 @@ export class FrameLoader {
       if (d > 40) break;
     }
     return null;
+  }
+
+  /** The bitmap for exactly this frame, or null while it is not decoded. */
+  exact(film: string, idx: number): { key: string; bmp: ImageBitmap } | null {
+    const key = `${film}:${idx}`, bmp = this.bitmaps.get(key);
+    return bmp ? { key, bmp } : null;
+  }
+
+  /** How the picture moves from this frame to the next (scripts/flow.py), or null until the film's atlas is here. */
+  flow(film: string, idx: number) {
+    const max = this.flowMax.get(film);
+    if (!max) return null;
+    if (!this.flows.has(film)) {
+      this.flows.set(film, null);
+      fetch(asset(`/films/${film}/flow_${this.tier}.webp`), { signal: this.abort.signal })
+        .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.blob(); })
+        .then((b) => createImageBitmap(b, { colorSpaceConversion: "none" }))
+        .then((bmp) => { if (this.dead) bmp.close(); else this.flows.set(film, bmp); })
+        .catch((e) => { if (!this.dead) note(`movement map would not load: ${film} (${String(e)})`); });
+    }
+    const bmp = this.flows.get(film);
+    if (!bmp) return null;
+    const cols = 4, rows = Math.ceil((this.count(film) - 1) / cols);
+    const tile: [number, number, number, number] = [(idx % cols) / cols, Math.floor(idx / cols) / rows, 1 / cols, 1 / rows];
+    return { atlas: { key: `flow:${film}`, src: bmp, w: bmp.width, h: bmp.height }, tile, max };
   }
 
   private url(film: string, i: number) {
@@ -206,6 +235,8 @@ export class FrameLoader {
     this.abort.abort();
     for (const b of this.bitmaps.values()) b.close();
     this.bitmaps.clear();
+    for (const b of this.flows.values()) b?.close();
+    this.flows.clear();
     this.blobs.clear();
   }
 }

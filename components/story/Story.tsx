@@ -2,7 +2,7 @@
 // The scroll engine for Phase 1 (stills). Native scroll; GSAP ScrollTrigger turns each scene's scroll range into
 // crossfades between its stills and the next scene. Copy plays once after the picture settles and leaves
 // before the next one arrives (timings in lib/motion.ts, rules in docs/pear-motion-study.md). Runs only when <html> has the "live" class (set before paint, see app/layout.tsx).
-// Phase 2: the WebGL2 canvas (lib/story/engine.ts) draws the arrival and chapter 1 over the stills; the scene ranges stay the same.
+// The WebGL2 canvas (lib/story/engine.ts) paints the whole story over the stills; the scene ranges stay the same.
 import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -12,13 +12,13 @@ import HairlineLayer from "../HairlineLayer";
 import ChapterNav from "./ChapterNav";
 import { scenes } from "@/lib/story/scenes";
 import { setupMotion, ease, dur, gap, move, push, handover } from "@/lib/motion";
-import { createEngine, type Engine } from "@/lib/story/engine";
+import { createEngine, arriveShare, type Engine } from "@/lib/story/engine";
 import { startDiag, diag, note } from "@/lib/story/diag";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
-// scenes the canvas draws on laptops (arrival to scene 7); the still story takes over at scene 8
-const CANVAS_SCENES = new Set(["s01", "s02", "s03", "s04", "s05", "s06", "s07"]);
+// scenes whose crop frame rests while the canvas plays their film: a frame drawn around a moving picture points at nothing.
+const FILMED = (id: string) => id !== "s01";
 
 export default function Story({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLElement>(null);
@@ -59,7 +59,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
         const cleanups: (() => void)[] = [];
 
         // The painted canvas (lib/story/engine.ts). Laptops with WebGL2 ("gl", set before paint) get the arrival
-        // and chapter 1 on it; phones get scene 2's frames. Without it the still story shows, as in Phase 1.
+        // and the whole story on it; phones get scenes 2 to 17. Without it the still story shows, as in Phase 1.
         // a window opened narrow and then widened gets the canvas too
         if (!phone && gt?.gl) html.classList.add("gl");
         let glOn = !phone && html.classList.contains("gl");
@@ -123,7 +123,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
           layer.toggleAttribute("data-flow", s.hasAttribute("data-flow"));
           label.textContent = s.dataset.label ?? "";
           // crop frames mark a detail in a still; over the moving film they would point at nothing
-          frames.forEach((f, id) => f.toggleAttribute("data-on", id === s.dataset.scene && !(glOn && CANVAS_SCENES.has(id))));
+          frames.forEach((f, id) => f.toggleAttribute("data-on", id === s.dataset.scene && !(glOn && FILMED(id))));
           ruler.toggleAttribute("data-on", s.dataset.chapter === "work" && !!s.dataset.label);
         };
 
@@ -139,16 +139,23 @@ export default function Story({ children }: { children: React.ReactNode }) {
           //    or, at a chapter break, its own hand over (lib/motion.ts, handover)
           const kind = handover[sec.dataset.scene ?? ""];
           if (i > 0) {
-            const arrive = { trigger: sec, start: "top 35%", end: "top top", scrub: true };
+            // phones, scene 18: the Herald's band is in place before the form's words climb out from behind it
+            const arrive = phone && sec.dataset.scene === "s18"
+              ? { trigger: sec, start: "top 92%", end: "top 48%", scrub: true }
+              : { trigger: sec, start: `top ${(phone && sec.dataset.scene === "s19" ? 0.35 : arriveShare(sec.dataset.scene!, phone)) * 100}%`, end: "top top", scrub: true };
             if (kind === "rise" || kind === "sweep") {
               fig.dataset.wipe = kind;
               gsap.set(fig, { autoAlpha: 1 });
               gsap.fromTo(fig, { "--wipe": "0%" }, {
                 "--wipe": "118%", ease: ease.scrub,
-                scrollTrigger: { ...arrive, start: "top 75%" },
+                scrollTrigger: { ...arrive, start: "top 80%" },
               });
             } else {
               gsap.fromTo(fig, { autoAlpha: 0 }, { autoAlpha: 1, ease: "none", scrollTrigger: arrive });
+            }
+            // phones: the Herald's band lies over everything in scene 18, so it has to leave as the tree arrives
+            if (phone && sec.dataset.scene === "s19") {
+              gsap.fromTo(figs[i - 1], { filter: "opacity(1)" }, { filter: "opacity(0)", ease: ease.scrub, immediateRender: false, scrollTrigger: arrive });
             }
             if (kind === "zoomOut") {
               gsap.fromTo(pics, { scale: 1.12 }, { scale: 1, ease: ease.scrub, scrollTrigger: { ...arrive, end: "top -15%" } });
@@ -173,6 +180,8 @@ export default function Story({ children }: { children: React.ReactNode }) {
             });
             copyIn = 50;
           }
+          const at = scenes.find((x) => x.id === sec.dataset.scene)?.copyAt;
+          if (at !== undefined) copyIn = at;
 
           // 2b. no dead holds: the painting keeps a slow push in for as long as it is on screen, toward the
           //     detail its crop frame marks (or the centre), so the page never sits still for long
@@ -182,7 +191,8 @@ export default function Story({ children }: { children: React.ReactNode }) {
           const prev = scenes[scenes.indexOf(sc!) - 1];
           const amount = phone ? push.phone : push.desk;
           const from = prev && sc && prev.stills.at(-1) === sc.stills[0] ? amount : 1;
-          gsap.fromTo(fig, { scale: from }, {
+          // the canvas paints this scene and has its own push; the constellation over scene 18 must not drift from it
+          if (!glOn) gsap.fromTo(fig, { scale: from }, {
             scale: from + (amount - 1), ease: ease.scrub,
             transformOrigin: fr ? `${((fr[0] + fr[2]) / 2) * 100}% ${((fr[1] + fr[3]) / 2) * 100}%` : "50% 50%",
             scrollTrigger: { trigger: sec, start: i === 0 ? "top top" : "top bottom", end: "bottom top", scrub: true },
@@ -196,7 +206,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
               // the hero words leave first, clipped away toward the left, before the picture changes
               const shut = "inset(-10% 100% -10% -10%)", open = "inset(-10% -10% -10% -10%)";
               ScrollTrigger.create({
-                trigger: sec, start: "bottom 60%",
+                trigger: sec, start: "bottom 90%",
                 onEnter: () => gsap.to(copy, { clipPath: shut, autoAlpha: 0, duration: dur.exit + 0.15, ease: ease.inOut, overwrite: true }),
                 onLeaveBack: () => gsap.to(copy, { clipPath: open, autoAlpha: 1, duration: dur.enter, ease: ease.out, overwrite: true }),
               });
@@ -233,8 +243,8 @@ export default function Story({ children }: { children: React.ReactNode }) {
                 leave = gsap.to(copy, { autoAlpha: 0, y: -move.riseSmall, filter: "blur(4px)", duration: dur.exit, ease: ease.out });
               };
               ScrollTrigger.create({
-                // starts as the picture finishes arriving; leaves just before the next picture starts (bottom 35%)
-                trigger: sec, start: copyIn ? `top -${copyIn}%` : "top 8%", end: "bottom 45%",
+                // starts as the picture finishes arriving; leaves just before the next picture starts (bottom 80%)
+                trigger: sec, start: copyIn ? `top -${copyIn}%` : "top 8%", end: sections[i + 1]?.dataset.chapter === "footer" ? "bottom 98%" : phone && sections[i + 1]?.dataset.scene === "s18" ? "bottom 94%" : "bottom 88%",
                 onEnter: show, onEnterBack: show, onLeave: hide, onLeaveBack: hide,
               });
             }
@@ -265,11 +275,24 @@ export default function Story({ children }: { children: React.ReactNode }) {
           placeFrames();
           engine?.measure();
         };
+        // scene 17 opens in daylight and ends at night: its words and bar change tone as the dark comes
+        const dusk = sections.findIndex((s) => s.dataset.scene === "s17");
+        let night: boolean | null = null;
+        const toneOf17 = () => {
+          if (current !== dusk || edges[dusk + 1] === undefined) { night = null; return; }
+          const isNight = window.scrollY > edges[dusk] + (edges[dusk + 1] - edges[dusk]) * 0.32;
+          if (isNight === night) return;
+          night = isNight;
+          const tone = isNight ? "dark" : "light";
+          if (topbar) topbar.dataset.tone = tone;
+          layer.dataset.tone = tone;
+        };
         const track = () => {
           const mid = window.scrollY + window.innerHeight / 2;
           let i = 0;
           while (i + 1 < edges.length && edges[i + 1] <= mid) i++;
           activate(i);
+          toneOf17();
         };
         ScrollTrigger.create({
           trigger: root.current, start: "top top", end: "bottom bottom",
@@ -296,7 +319,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
           const n = qs.querySelectorAll(".qs__item").length;
           let last = -1;
           const st = ScrollTrigger.create({
-            trigger: qSec, start: "top -20%", end: "bottom 80%",
+            trigger: qSec, start: "top -20%", end: "bottom 98%",
             onUpdate: (self) => {
               const idx = Math.min(n - 1, Math.floor(self.progress * n));
               if (idx !== last) {
@@ -392,6 +415,19 @@ export default function Story({ children }: { children: React.ReactNode }) {
           };
           if (document.readyState === "complete") start();
           else window.addEventListener("load", start, { once: true });
+        }
+
+        // Scene 20: the footer painting moves softly while it is on screen (laptops)
+        const footLoop = root.current!.querySelector<HTMLVideoElement>(".foot-loop");
+        if (!phone && footLoop && !nav.connection?.saveData) {
+          footLoop.addEventListener("playing", () => footLoop.setAttribute("data-on", ""), { once: true });
+          const io = new IntersectionObserver(([e]) => {
+            if (!e.isIntersecting) return footLoop.pause();
+            if (!footLoop.src) footLoop.src = footLoop.dataset.src ?? "";
+            footLoop.play().catch(() => {});
+          }, { rootMargin: "50% 0px" });
+          io.observe(footLoop);
+          cleanups.push(() => { io.disconnect(); footLoop.pause(); });
         }
 
         measure();
