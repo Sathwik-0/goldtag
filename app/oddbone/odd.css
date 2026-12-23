@@ -351,7 +351,7 @@
   .board li:nth-child(-n+6) { border-bottom-width: .5cqw; }
   .board__rule { font-size: 5cqw; padding-top: 2cqw; }
   .board__chew { width: 34%; right: 9%; top: -4%; }
-  .rev h2 { font-size: 13.2vw; white-space: nowrap; }
+  .rev h2 { font-size: min(13vw, calc((100vw - 2 * var(--gut)) * .138)); white-space: nowrap; }
   .rev .wide { display: none; }
   .rev h2 em { display: block; white-space: normal; }
   .rev__grid { display: block; padding-block: 76px 64px; }
