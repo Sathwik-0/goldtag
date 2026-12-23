@@ -47,7 +47,7 @@ export default function TopBar() {
   // stays: it is reachable from every scene.
   useEffect(() => {
     const bar = document.getElementById("topbar");
-    const foot = document.querySelector<HTMLElement>('[data-scene="s20"], .site-footer');
+    const foot = document.querySelector<HTMLElement>('[data-scene="s20"]');
     if (!bar || !foot || !("IntersectionObserver" in window)) return;
     const set = (away: boolean) => {
       bar.toggleAttribute("data-away", away);

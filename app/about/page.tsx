@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Principles from "@/components/about/Principles";
+import Closing from "@/components/Closing";
 import Footer from "@/components/Footer";
 import HairlineLayer from "@/components/HairlineLayer";
 import StillPicture from "@/components/story/StillPicture";
-import { pages, topBar } from "@/content/copy";
+import { pages } from "@/content/copy";
 import { profiles } from "@/content/nav";
 
 // About, rebuilt 2026-12-22 (Sathwik gave full authority over this page): the terrace with the headline in its sky,
@@ -110,14 +111,7 @@ export default function About() {
           </div>
         </section>
 
-        <section className="ab-close" data-bar="dark">
-          <StillPicture name="s19_last" alt="A young olive tree in a marble pot under a night sky, small points of light on its branches." />
-          <div className="ab-close__copy">
-            <h2 className="h-hero">{p.close.title}</h2>
-            <a href="/contact" className="btn btn--solid">{topBar.audit}</a>
-            <p className="ab-close__under">{p.close.under}</p>
-          </div>
-        </section>
+        <Closing still="s19_last" alt="A young olive tree in a marble pot under a night sky, small points of light on its branches." {...p.close} />
       </main>
       <Footer />
     </>

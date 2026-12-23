@@ -35,6 +35,8 @@ export function HeroCopy() {
         <p className="hero__under">{hero.underButton}</p>
       </div>
       <p className="label hero__scroll" aria-hidden="true">{hero.scroll}</p>
+      {/* the painting moves by itself for as long as it is on screen, so there is a way to hold it (WCAG 2.2.2); shown by Story.tsx once it plays */}
+      <button type="button" className="label hero__hold" data-hold="" hidden>{hero.hold}</button>
     </div>
   );
 }

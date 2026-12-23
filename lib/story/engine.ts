@@ -173,7 +173,7 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
   const hero = (now: number): { a: Layer; b: Layer | null; t: number } | null => {
     const s = still("s01");
     if (!s) return null;
-    if (arrived && video && video.readyState >= 2 && !video.paused) {
+    if (arrived && video && video.readyState >= 2 && (!video.paused || video.hasAttribute("data-held"))) {
       if (!videoAt) videoAt = now;
       const v: Layer = { key: "hero:loop", src: video, w: video.videoWidth || 1600, h: video.videoHeight || 900, live: true };
       const t = clamp((now - videoAt) / 600);

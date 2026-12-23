@@ -26,6 +26,8 @@ export const hero = {
   underButton:
     "Within a week: the 3 doubts that stopped your buyers, in their own words, and one ad concept that answers the biggest. No call, no ad account access. Yours to keep, hire me or not.",
   scroll: "SCROLL",
+  hold: "PAUSE",
+  play: "PLAY",
 } as const;
 
 export const chapters = {
@@ -176,7 +178,23 @@ export const pages = {
   creativeStrategy: {
     headline: site.longLine,
     line: "I help pet wellness brands understand what customers value, what makes them hesitate, and where their messaging misses the mark.",
-    columns: ["CUSTOMER RESEARCH", "CREATIVE STRATEGY", "CREATIVE EXECUTION"],
+    // new wording, 2026-12-23: waiting for Athindra's yes (title, hint, the three answers, list titles, close)
+    doubts: {
+      title: "Every doubt needs its own answer.",
+      hint: "Three things pet owners ask before they buy. Open one to see what the ad has to show.",
+      items: [
+        ["Is it safe for my dog?", "The ad shows every ingredient, and says plainly what isn’t in it."],
+        ["Will my cat eat it?", "The ad shows a picky cat eating it, in one take."],
+        ["Does it have what the label says?", "The ad puts the lab result right next to the label."],
+      ],
+    },
+    // every line in these lists comes from the approved answers and steps
+    steps: [
+      { ...method.s04, listTitle: "What I read", list: ["Reviews and comments", "Questions people ask before buying", "Support emails", "Your rivals’ reviews"] },
+      { ...method.s05, listTitle: "What I make", list: ["Static ads", "Short videos", "The hooks that open them", "Versions you can test against each other"] },
+      { ...method.s06, listTitle: "How we judge it", list: ["One number, picked before the ads go live", "Compared with what you run today", "The ads that earn their place stay"] },
+    ],
+    close: { title: "Which doubt is stopping your buyers?", under: "I’ll tell you within a week. It’s free." },
   },
   about: {
     opening: "I’m Athindra, an independent creative strategist in Hyderabad.",
@@ -240,29 +258,41 @@ export const pages = {
     close: { title: "Tell me your brand. I’ll find the doubt.", under: "It’s free, and yours to keep." },
   },
   contact: {
-    purpose: "Get your Almost Bought Audit.",
+    // new wording, 2026-12-23: waiting for Athindra's yes
+    next: {
+      title: "What happens after you send it",
+      items: [
+        ["I read.", "Everything pet owners say about your brand and your rivals."],
+        ["You get it within a week.", "The 3 doubts that stopped your buyers, in their own words, and one ad concept that answers the biggest."],
+        ["You decide.", "It’s yours to keep, hire me or not. If you want more, we talk."],
+      ],
+    },
+    elsewhere: "Or find me here",
   },
   services: {
-    // Shown as proposed until real clients exist (HANDOFF.md, Every other page).
-    // the word PROPOSED and the Monthly lines: derived from HANDOFF notes, approved at Stop B (2026-12-19)
-    proposedLabel: "PROPOSED",
+    // rebuilt 2026-12-23. Facts are the approved ones; the short labels and some joins are new: waiting for Athindra's yes
+    rows: { get: "You get", give: "You give", then: "Then" },
     offers: [
       {
-        name: "Almost Bought Audit",
-        line: "Free",
-        detail: "Within a week: the 3 doubts that stopped your buyers, in their own words, and one ad concept that answers the biggest. No call, no ad account access.",
+        when: "Start here", name: "Almost Bought Audit", price: "Free",
+        get: "The 3 doubts that stopped your buyers, in their own words, and one ad concept that answers the biggest. Within a week.",
+        give: "Your brand website. No call, no ad account access.",
+        then: "It’s yours to keep, hire me or not.",
       },
       {
-        name: "The pilot",
-        line: "One doubt first. Keep what turns gold.",
-        detail: "Every brand’s doubt is different, so every pilot is too. We talk first, then I send you one fixed price.",
+        when: "If you want the ads", name: "The pilot", price: "One fixed price",
+        get: "A short read of your buyers, then finished ads that answer their biggest doubt, ready to run.",
+        give: "A short call. Then I send the price, and nothing starts until you say yes.",
+        then: "We read the results together. If the ads don’t earn their place, you stop there and keep every one.",
       },
       {
-        name: "Monthly",
-        line: "If the pilot earns it",
-        detail: "Agreed after the pilot.",
+        when: "Only if the pilot earns it", name: "Monthly", price: "Agreed after the pilot",
+        get: "The next doubt, and the next. New ads made from what your buyers say and what the last test showed.",
+        give: "A yes, once you’ve seen the pilot’s results.",
+        then: "If you want, I run your Meta campaigns too, with your access. The ad budget always stays yours.",
       },
     ],
+    close: { title: "Start with the free one.", under: "No call, no ad account access. Yours to keep, hire me or not." },
   },
   notFound: {
     // approved at Stop B (2026-12-19)

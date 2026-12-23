@@ -10,6 +10,7 @@ import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 import HairlineLayer from "../HairlineLayer";
 import ChapterNav from "./ChapterNav";
+import { hero } from "@/content/copy";
 import { scenes } from "@/lib/story/scenes";
 import { setupMotion, ease, dur, gap, move, push, handover } from "@/lib/motion";
 import { createEngine, arriveShare, type Engine } from "@/lib/story/engine";
@@ -434,9 +435,19 @@ export default function Story({ children }: { children: React.ReactNode }) {
           };
           if (document.readyState === "complete") start();
           else window.addEventListener("load", start, { once: true });
+          const hold = root.current!.querySelector<HTMLButtonElement>("[data-hold]");
+          const onHold = () => {
+            const held = video.toggleAttribute("data-held");
+            if (hold) hold.textContent = held ? hero.play : hero.hold;
+            if (held) video.pause();
+            else video.play().catch(() => {});
+          };
+          video.addEventListener("playing", () => { if (hold) hold.hidden = false; }, { once: true });
+          hold?.addEventListener("click", onHold);
+          cleanups.push(() => hold?.removeEventListener("click", onHold));
           // it rests while the hero is off screen
           const io = new IntersectionObserver(([e]) => {
-            if (!video.src) return;
+            if (!video.src || video.hasAttribute("data-held")) return;
             if (e.isIntersecting) video.play().catch(() => {});
             else video.pause();
           });

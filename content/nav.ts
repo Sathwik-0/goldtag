@@ -1,13 +1,14 @@
 // Pages, in menu and footer order. A page with no real entries yet is left out of menu and footer
 // (HANDOFF.md, Every other page). Flip `live` once a page has content.
-export type NavItem = { label: string; href: string; live: boolean };
+// `line` and `still`: the menu's one line and painting for a page (line: new wording, 2026-12-23, waiting for Athindra's yes).
+export type NavItem = { label: string; href: string; live: boolean; line?: string; still?: string; at?: string };
 
 export const mainNav: NavItem[] = [
-  { label: "Creative Strategy", href: "/creative-strategy", live: true },
+  { label: "Creative Strategy", href: "/creative-strategy", live: true, line: "How I find the doubt and answer it", still: "s04_last", at: "78% 50%" },
   { label: "Work", href: "/work", live: false }, // no concept ads yet (art/work is empty)
-  { label: "Services", href: "/services", live: true },
-  { label: "About", href: "/about", live: true },
-  { label: "Contact", href: "/contact", live: true },
+  { label: "Services", href: "/services", live: true, line: "What you get, and what it costs", still: "s13_last", at: "6% 50%" },
+  { label: "About", href: "/about", live: true, line: "Who does the work", still: "about_terrace", at: "20% 50%" },
+  { label: "Contact", href: "/contact", live: true, line: "Send me your brand", still: "s18", at: "8% 50%" },
   { label: "Explorations", href: "/explorations", live: false },
   { label: "Field Notes", href: "/field-notes", live: false },
 ];

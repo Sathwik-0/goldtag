@@ -2,7 +2,16 @@
 
 ## Now
 
-**Next:** the Work page, the page for each ad and homepage scene 12. On hold until Sathwik talks them through and says go.
+**Next:** Athindra reviews the site upgrade below. The Work page, the page for each ad and homepage scene 12 stay on hold until he talks them through and says go (2026-12-23: "Don't put the work page in the website now").
+
+### Site upgrade (branch `site-upgrade`, base `oddbone-landing`, 2026-12-23)
+He gave full authority over wording, layout, structure and look, and asked for the pages that are already live to be improved as far as they can go. No ads and no Work page were added.
+- **Home:** the chapter numerals say their names (I DOUBT TO GOLD, II THE WORK and so on) and replace the second label at the top; a calm patch of each painting's own sky sits behind words that lay on birds, clouds or stars; the way from the free audit to the pilot is one line with four stops; PAUSE holds the moving hero painting; phone: the small print rises as a mist, not a cream box, SCROLL goes after the first flick, the footer wordmark is clear of the audit button.
+- **Contact:** the form is in the first screen beside the Herald and his star, then what happens after you send it.
+- **Services:** three ways to work in the order a brand meets them, each with its price, what you get, what you give and what happens then. PROPOSED labels are gone.
+- **Creative Strategy:** three real questions to open (the brass tag in the painting turns gold when one is answered; plain `<details>`), the three steps as three tall paintings with lists, the one rule, a daylight ending.
+- **Menu:** one line under each page and its painting beside the list. **Footer:** the painted morning on every page (`FooterPanel` is gone). **All inner pages:** full first screen, the painting settles and the words rise once.
+- The six second fail safe in `app/layout.tsx` now looks for `#story`, because every page has a `.scene` footer.
 
 ### Oddbone landing page, version 3 (branch `oddbone-landing`, PR 10, 2026-12-23)
 Sathwik: "This is the first draft. I wanted to pull up an agent if needed, multiple agents, and find their weakness and fix them." Three fresh agents looked at version 2: a doubtful dog owner, an art director and a tester. What changed:
