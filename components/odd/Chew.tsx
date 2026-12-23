@@ -8,9 +8,9 @@ import { useEffect, useRef } from "react";
 import { asset } from "@/lib/story/asset";
 
 const FRAMES = 36;
-const LEAVE = 0.18; // a stop lets go when its middle is this far down the screen
+const LEAVE = 0.18; // a stop lets go when its middle is this far down the screen, or earlier when the next stop is close
 const LAND = 0.8; // and the next one catches it here, low on the screen, before anyone reads what is around it
-const AIR = 0.35; // every flight lasts at least this much scrolling
+const AIR = 0.35; // a flight should last this much scrolling, in screens
 const BITE = 0.66; // the last one waits until it is well in view, then it is eaten
 
 export function Chew({ className = "", turn = 0, last = false }: { className?: string; turn?: number; last?: boolean }) {
@@ -24,7 +24,7 @@ export function Chew({ className = "", turn = 0, last = false }: { className?: s
   );
 }
 
-type Stop = { el: HTMLElement; x: number; y: number; w: number; turn: number };
+type Stop = { el: HTMLElement; x: number; y: number; w: number; turn: number; go: number; land: number };
 
 export function Flight() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -57,8 +57,16 @@ export function Flight() {
       dirty = null;
       stops = [...page.querySelectorAll<HTMLElement>("[data-chew]")].filter((el) => el.offsetWidth).map((el) => {
         const r = el.getBoundingClientRect(); // the box itself is never turned, only the picture in it
-        return { el, x: r.left + r.width / 2, y: r.top + scrollY + r.height / 2, w: r.width, turn: Number(el.dataset.chew) };
+        return { el, x: r.left + r.width / 2, y: r.top + scrollY + r.height / 2, w: r.width, turn: Number(el.dataset.chew), go: 0, land: 0 };
       }).sort((a, b) => a.y - b.y);
+      // for every flight: the page scroll where it leaves and where it lands
+      let from = 8;
+      for (let i = 0; i < stops.length - 1; i++) {
+        const a = stops[i], b = stops[i + 1];
+        a.go = Math.max(from, Math.min(a.y - vh * LEAVE, b.y - vh * (LAND + AIR)));
+        b.land = Math.max(b.y - vh * LAND, a.go + vh * 0.2);
+        from = b.land + vh * 0.06;
+      }
     };
 
     const show = (i: number) => {
@@ -74,29 +82,26 @@ export function Flight() {
       delete end.dataset.bite;
       if (yes) [1, 2, 3].forEach((n) => timers.push(setTimeout(() => { end.dataset.bite = String(n); }, n * 430)));
     };
-    // where the flight from stop i ends, in page scroll
-    const arrive = (i: number) => Math.max(stops[i + 1].y - vh * LAND, stops[i].y - vh * (LEAVE - AIR));
 
     const draw = () => {
       raf = 0;
       if (dirty) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(...dirty); dirty = null; }
       const y = scrollY;
       let i = 0;
-      while (i < stops.length - 1 && y > arrive(i)) i++;
+      while (i < stops.length - 1 && y > stops[i + 1].land) i++;
       const a = stops[i], b = stops[i + 1];
       if (!a) return;
-      const s0 = a.y - vh * LEAVE;
-      const s1 = b ? arrive(i) : Infinity;
+      const s0 = a.go;
       eat(!b && y > a.y - vh * BITE);
       if (!b || y <= s0) return show(i);
-      const p = Math.min(1, Math.max(0, (y - s0) / (s1 - s0)));
+      const p = Math.min(1, Math.max(0, (y - s0) / (b.land - s0)));
       show(-1);
       const e = p * p * (3 - 2 * p);
       const lift = Math.sin(Math.PI * p);
       const w = (a.w + (b.w - a.w) * e) * (1 + 0.16 * lift);
       const x = a.x + (b.x - a.x) * e;
-      const ty = vh * LEAVE + (b.y - s1 - vh * LEAVE) * p - lift * vh * 0.05;
-      const turns = Math.max(1, Math.round((s1 - s0) / (vh * 0.7)));
+      const ty = (a.y - s0) * (1 - p) + (b.y - b.land) * p - lift * vh * 0.05;
+      const turns = Math.max(1, Math.round((b.land - s0) / (vh * 0.7)));
       const f = Math.round(e * turns * FRAMES) % FRAMES;
       const rot = ((a.turn + (b.turn - a.turn) * e) * Math.PI) / 180;
       const pic = pics[f], shade = shades[f];
