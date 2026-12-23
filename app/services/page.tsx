@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 export default function Services() {
   return (
     <>
-      <main className="sv">
+      <main className="sv" id="main" tabIndex={-1}>
         <PageHero
           still="s13_last"
           alt="A framed plan seen from above, with a Greek key border and a paw print in each corner: a crew sets the golden bowl on its plinth."

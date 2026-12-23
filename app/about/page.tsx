@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 export default function About() {
   return (
     <>
-      <main className="ab">
+      <main className="ab" id="main" tabIndex={-1}>
         <header className="page-hero ab-hero" data-tone="light">
           <HairlineLayer variant="page" label="About" tone="light" />
           <StillPicture

@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 export default function CreativeStrategy() {
   return (
     <>
-      <main className="cs">
+      <main className="cs" id="main" tabIndex={-1}>
         <PageHero
           still="s04_last"
           alt="An old olive tree on a marble terrace, its branches hung with many small brass tags."

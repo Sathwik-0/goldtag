@@ -1,5 +1,5 @@
-// Every visible line on the site, exactly as in HANDOFF.md (Locked decisions and full site copy).
-// Never edit wording here without Sathwik's yes. No dashes. Curly apostrophes.
+// Every visible line on the site. The words began in HANDOFF.md; the 2026-12-23 upgrade changed many (docs/progress.md).
+// Never edit wording here without Athindra's yes. No dashes. Curly apostrophes.
 // `todo` marks a block Sathwik has not written yet: visible as [TODO] in development, hidden in production.
 // `draft` marks wording that is shown for review at Stop B and is not final.
 
@@ -10,6 +10,7 @@ export const site = {
   description: "I read what pet owners ask and worry about before they buy, then make the ad that answers it. Start with a free audit.", // search and link previews, 2026-12-23
   longLine: "Understand what makes people choose. Create work that gives them a reason.",
   skipLink: "Skip to the free audit",
+  skipToMain: "Skip to the page",
   place: "GOLDTAG · HYDERABAD, INDIA",
 } as const;
 
@@ -163,7 +164,10 @@ export const auditForm = {
     name: "Name",
     email: "Work email",
     website: "Brand website",
+    emailLike: "name@brand.com", // the browser shows it when the address is not complete
   },
+  sending: "SENDING",
+  search: "Tell me your brand and get the 3 doubts most likely stopping your buyers, and one ad concept that answers the biggest. Free, within a week.",
   button: "SEND FOR MY AUDIT",
   // {email} is replaced with SITE_EMAIL; the sentence after "Or" is dropped when SITE_EMAIL is not set
   underButton: "Your audit comes by email within a week. No call, no ad account access. Yours to keep, hire me or not.",
@@ -313,4 +317,3 @@ export const pages = {
   },
 } as const;
 
-export const scrollCue = hero.scroll;

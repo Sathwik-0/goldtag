@@ -14,7 +14,7 @@ const p = pages.contact;
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: auditForm.body,
+  description: auditForm.search,
   alternates: { canonical: "/contact" },
 };
 
@@ -22,7 +22,7 @@ export default function Contact() {
   const email = siteEmail();
   return (
     <>
-      <main className="ct">
+      <main className="ct" id="main" tabIndex={-1}>
         <header className="page-hero ct-hero" data-tone="dark">
           <HairlineLayer variant="page" label="Contact" tone="dark" />
           <div className="ct-hero__art">

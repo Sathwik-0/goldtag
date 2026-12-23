@@ -55,7 +55,6 @@ export default function HairlineLayer(props: Props) {
         <div className="hl__ruler" data-hl-ruler="">
           <i className="hl__ruler-line" />
           <i className="hl__ruler-mark" />
-          <p className="hl__count label" data-hl-count="">0%</p>
         </div>
       )}
     </div>

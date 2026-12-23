@@ -33,14 +33,21 @@ export default function AuditForm({ email, tone = "dark" }: { email?: string; to
   const said = useRef<HTMLParagraphElement>(null);
   const sent = status === "sent";
   // the button that had the focus is gone: put it on the thanks line, so the keyboard and screen readers stay here
-  useEffect(() => { if (sent) said.current?.focus({ preventScroll: true }); }, [sent]);
+  // (and on phones, where the fields above it have just gone, bring the line back on screen)
+  useEffect(() => {
+    if (!sent) return;
+    said.current?.focus({ preventScroll: true });
+    said.current?.scrollIntoView({ block: "nearest" });
+  }, [sent]);
+  // Next keeps this page's state after you leave it: come back to an empty form, not to the last thanks line
+  useEffect(() => () => setStatus((s) => (s === "sent" ? "idle" : s)), []);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (status === "sending") return;
     setStatus("sending");
     try {
-      const res = await fetch("/api/audit", { method: "POST", body: new FormData(e.currentTarget) });
+      const res = await fetch("/api/audit", { method: "POST", headers: { Accept: "application/json" }, body: new FormData(e.currentTarget) });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; stub?: boolean };
       if (!res.ok || !data.ok) throw new Error("send failed");
       setStub(Boolean(data.stub));
@@ -59,20 +66,21 @@ export default function AuditForm({ email, tone = "dark" }: { email?: string; to
     return <>{before}{mail}{after}</>;
   };
 
+  // method and action are for a send before the script has loaded: the route then answers with a small page
   return (
-    <form className="audit-form" data-sent={sent ? "" : undefined} data-tone={tone} onSubmit={onSubmit} noValidate={false} aria-describedby={`${id}-status`}>
+    <form method="post" action="/api/audit" className="audit-form" data-sent={sent ? "" : undefined} data-tone={tone} onSubmit={onSubmit} noValidate={false} aria-describedby={`${id}-status`}>
       {!sent && <>
       <div className="audit-form__field audit-form__field--half" style={{ "--tilt": "-1.6deg" } as React.CSSProperties}>
         <label htmlFor={`${id}-name`}><Icon name="name" />{f.name}</label>
-        <input id={`${id}-name`} name="name" type="text" autoComplete="name" required maxLength={120} />
+        <input id={`${id}-name`} name="name" type="text" autoComplete="name" pattern=".*\S.*" required maxLength={120} />
       </div>
       <div className="audit-form__field audit-form__field--half" style={{ "--tilt": "1.2deg" } as React.CSSProperties}>
         <label htmlFor={`${id}-email`}><Icon name="email" />{f.email}</label>
-        <input id={`${id}-email`} name="email" type="email" autoComplete="email" inputMode="email" required maxLength={200} />
+        <input id={`${id}-email`} name="email" type="email" autoComplete="email" inputMode="email" pattern="[^\s@]+@[^\s@]+\.[^\s@]+" title={f.emailLike} required maxLength={200} />
       </div>
       <div className="audit-form__field" style={{ "--tilt": "-0.7deg" } as React.CSSProperties}>
         <label htmlFor={`${id}-website`}><Icon name="website" />{f.website}</label>
-        <input id={`${id}-website`} name="website" type="text" inputMode="url" autoComplete="url" required maxLength={300} />
+        <input id={`${id}-website`} name="website" type="text" inputMode="url" autoComplete="url" pattern=".*\S.*" required maxLength={300} />
       </div>
       {/* Honeypot: hidden from people, filled in by bots. */}
       <div className="hp" aria-hidden="true">
@@ -82,11 +90,12 @@ export default function AuditForm({ email, tone = "dark" }: { email?: string; to
       {TURNSTILE_KEY && (
         <Turnstile sitekey={TURNSTILE_KEY} theme={tone === "dark" ? "dark" : "light"} resetKey={tries} />
       )}
-      <button type="submit" className="btn btn--solid audit-form__send" aria-busy={status === "sending"} disabled={status === "sending"}>
-        {auditForm.button}
+      <button type="submit" className="btn btn--solid audit-form__send" aria-busy={status === "sending"} aria-disabled={status === "sending"}>
+        {status === "sending" ? auditForm.sending : auditForm.button}
       </button>
       </>}
       <p id={`${id}-status`} ref={said} tabIndex={sent ? -1 : undefined} className="audit-form__under" role="status" aria-live="polite">
+        {status === "sending" && <span className="sr-only">{auditForm.sending} </span>}
         {sent && auditForm.thanks}
         {status === "error" && (email ? withEmail(auditForm.error) : auditForm.errorNoEmail)}
         {(status === "idle" || status === "sending") && (
