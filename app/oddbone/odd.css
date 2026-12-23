@@ -216,7 +216,7 @@ html:has(.odd) { background: #f5b81f; }
 }
 @media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
   .top__grid { min-height: 0; grid-template-rows: auto; }
-  .top h1 { grid-column: 1 / -1; font-size: 22.5vw; }
+  .top h1 { grid-column: 1 / -1; font-size: min(22.5vw, 16svh); }
   .top__do { align-self: center; }
   .top__pic { grid-row: auto; }
 }
