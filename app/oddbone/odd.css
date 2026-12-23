@@ -203,7 +203,7 @@
 /* 6 who says so */
 .rev { background: #2158e8; color: #fff; }
 .rev__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); column-gap: 3vw; align-items: center; padding-block: clamp(72px, 9vw, 150px); }
-.rev h2 { grid-column: 1 / -1; font-size: min(6.5vw, 6.7rem); }
+.odd .rev h2 { grid-column: 1 / -1; font-size: min(6.9vw, 7.1rem); }
 @media (min-width: 761px) { .rev .phone { display: none; } }
 .rev h2 em { font-style: normal; color: #ffe45c; }
 .rev__side { grid-column: 2; grid-row: 2; margin: 1vw calc(var(--gut) * -.6) 0 0; }
@@ -351,7 +351,7 @@
   .board li:nth-child(-n+6) { border-bottom-width: .5cqw; }
   .board__rule { font-size: 5cqw; padding-top: 2cqw; }
   .board__chew { width: 34%; right: 9%; top: -4%; }
-  .rev h2 { font-size: min(13vw, calc((100vw - 2 * var(--gut)) * .138)); white-space: nowrap; }
+  .odd .rev h2 { font-size: min(13vw, calc((100vw - 2 * var(--gut)) * .138)); white-space: nowrap; }
   .rev .wide { display: none; }
   .rev h2 em { display: block; white-space: normal; }
   .rev__grid { display: block; padding-block: 76px 64px; }
