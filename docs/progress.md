@@ -2,6 +2,15 @@
 
 ## Now
 
+### Oddbone landing page, version 3 (branch `oddbone-landing`, PR 10, 2026-12-23)
+Sathwik: "This is the first draft. I wanted to pull up an agent if needed, multiple agents, and find their weakness and fix them." Three fresh agents looked at version 2: a doubtful dog owner, an art director and a tester. What changed:
+- **Every opening has its own object** from its own ad (`public/oddbone/p/`): flyer, receipt, whiteboard, Cancel button, blank review, bowl, chewed slipper, stairs, 1 2 3. Same floor and light as the jar. The jar is really open now, with chews heaped inside.
+- **Honest wording:** the monthly charge is stated, "cheaper than your slippers" and "week one starts today" are gone (not true for every dog, and the chews have to arrive first), two new questions (card, how do you know he ate them), the owner picks the first chew date before saving week 8.
+- **Receipt** is rendered paper (`paper.webp` as a border image, `slot.webp`), **whiteboard** has marker lines, **scale** has a clean dial and separate chews, the ending is one line on wide screens, and the nine ads are a real dialog with the doubt under each one.
+- **The chew** flies along the edge, passes under words, and steps off the screen edge when scrolling stops.
+- **Fixed from the tester:** bar covering short screens, focus ring on dark openings, focus behind the phone bar, the jump when the address bar hides, focus leaving the pop up, taps before the script loads (`command`/`commandfor`), double tap on Cancel, 200% text, buttons without pictures, high contrast mode.
+- All new wording waits for his yes. Not tested on a real phone, Safari or Firefox. The Goldtag fonts still load on this route (about 200 KB), left alone so the main site is not touched.
+
 ### Oddbone landing page, version 2 (branch `oddbone-landing`, PR 10)
 - **Nine openings, one for each ad.** `/oddbone/receipt`, `/oddbone/stairs` and so on: the headline, colour and first section match the ad that was tapped (`openings` in `content/oddbone.ts`, `app/oddbone/[ad]/page.tsx`). `/oddbone` and any mistyped name open like FOUND. "You tapped" at the top right opens a picker with all nine (native popover).
 - **The jar opens.** Three layers (`jshadow`, `jbody`, `jlid`): the lid lifts, one chew hops out, the lid drops. CSS only, off for reduced motion.

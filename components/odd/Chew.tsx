@@ -43,6 +43,8 @@ export function Flight() {
     let now = -2; // the stop shown, -1 while flying, -2 before the start
     let eating = false;
     let vw = 0, vh = 0, dpr = 1;
+    let aside = 0, still = false, side = 1, last = 0; // it steps aside when the reader stops while it is in the air
+    let rest: ReturnType<typeof setTimeout> | undefined;
     let dirty: [number, number, number, number] | null = null;
     const pics: HTMLImageElement[] = [];
     const shades: HTMLCanvasElement[] = [];
@@ -83,7 +85,7 @@ export function Flight() {
       if (yes) [1, 2, 3].forEach((n) => timers.push(setTimeout(() => { end.dataset.bite = String(n); }, n * 430)));
     };
 
-    const draw = () => {
+    const draw = (t = 0) => {
       raf = 0;
       if (dirty) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(...dirty); dirty = null; }
       const y = scrollY;
@@ -93,32 +95,47 @@ export function Flight() {
       if (!a) return;
       const s0 = a.go;
       eat(!b && y > a.y - vh * BITE);
-      if (!b || y <= s0) return show(i);
+      if (!b || y <= s0) { aside = 0; return show(i); }
       const p = Math.min(1, Math.max(0, (y - s0) / (b.land - s0)));
       show(-1);
       const e = p * p * (3 - 2 * p);
       const lift = Math.sin(Math.PI * p);
-      const w = (a.w + (b.w - a.w) * e) * (1 + 0.16 * lift);
-      const x = a.x + (b.x - a.x) * e;
+      const w = (a.w + (b.w - a.w) * e) * (1 + (vw < 761 ? -0.42 : 0.08) * lift);
+      // swing out to the nearer edge on the way, so it passes beside the words and not over them
+      const straight = a.x + (b.x - a.x) * e;
+      const out = a.x < vw * 0.4 && b.x < vw * 0.4 ? w * 0.22 : vw - w * 0.22;
+      const path = straight + (out - straight) * Math.min(1, lift * 1.15);
+      const step = Math.min(1, Math.max(0, t - last) / 260);
+      last = t;
+      if (aside === 0) side = path < vw * 0.4 ? -1 : 1;
+      aside = still ? Math.min(1, aside + step) : Math.max(0, aside - step * 1.6);
+      if (still ? aside < 1 : aside > 0) raf = requestAnimationFrame(draw);
+      const x = path + ((side > 0 ? vw + w * 0.24 : -w * 0.24) - path) * (1 - (1 - aside) ** 3);
       const ty = (a.y - s0) * (1 - p) + (b.y - b.land) * p - lift * vh * 0.05;
       const turns = Math.max(1, Math.round((b.land - s0) / (vh * 0.7)));
       const f = Math.round(e * turns * FRAMES) % FRAMES;
       const rot = ((a.turn + (b.turn - a.turn) * e) * Math.PI) / 180;
       const pic = pics[f], shade = shades[f];
-      const side = w * dpr;
+      const size = w * dpr;
       const d = w * (0.03 + 0.16 * lift);
       ctx.setTransform(1, 0, 0, 1, (x + d * 0.8) * dpr, (ty + d) * dpr);
       ctx.rotate(rot);
       ctx.globalAlpha = 0.3 - 0.14 * lift;
-      ctx.drawImage(shade, -side * 0.52, -side * 0.52, side * 1.04, side * 1.04);
+      ctx.drawImage(shade, -size * 0.52, -size * 0.52, size * 1.04, size * 1.04);
       ctx.globalAlpha = 1;
       ctx.setTransform(1, 0, 0, 1, x * dpr, ty * dpr);
       ctx.rotate(rot);
-      ctx.drawImage(pic, -side / 2, -side / 2, side, side);
-      const q = side * 0.95;
+      ctx.drawImage(pic, -size / 2, -size / 2, size, size);
+      const q = size * 0.95;
       dirty = [x * dpr - q, ty * dpr - q, q * 2, q * 2];
     };
     const ask = () => { raf ||= requestAnimationFrame(draw); };
+    const scrolled = () => {
+      still = false;
+      clearTimeout(rest);
+      rest = setTimeout(() => { still = true; last = performance.now(); ask(); }, 180);
+      ask();
+    };
     const again = () => { measure(); now = -2; ask(); };
 
     const begin = async () => {
@@ -141,19 +158,25 @@ export function Flight() {
       }
       page.setAttribute("data-flight", "");
       again();
-      window.addEventListener("scroll", ask, { passive: true });
+      window.addEventListener("scroll", scrolled, { passive: true });
+      window.addEventListener("resize", resized); // a phone hiding its address bar changes the screen, not the page
+      window.addEventListener("odd:moved", again);
       ro.observe(page);
     };
+    const resized = () => { if (window.innerHeight !== vh) again(); };
     const ro = new ResizeObserver(again);
     const start = setTimeout(begin, document.readyState === "complete" ? 200 : 1200);
 
     return () => {
       off = true;
       clearTimeout(start);
+      clearTimeout(rest);
       timers.forEach(clearTimeout);
       cancelAnimationFrame(raf);
       ro.disconnect();
-      window.removeEventListener("scroll", ask);
+      window.removeEventListener("scroll", scrolled);
+      window.removeEventListener("resize", resized);
+      window.removeEventListener("odd:moved", again);
       page.removeAttribute("data-flight");
     };
   }, []);
