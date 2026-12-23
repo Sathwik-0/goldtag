@@ -1,10 +1,11 @@
 "use client";
 // The Oddbone landing page. One offer, one button. Each stop answers one doubt the ads raised:
-// will he eat it, what does it do, how many and how much, what is in it, does it work, can I stop.
+// will he eat it, what does it do, how many and how much, what is in it, does it work, who says so, can I stop.
+// `ad` is the ad that was tapped: it sets the opening and which doubt is answered first.
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/story/asset";
-import { MAX_LB, MIN_LB, PRICE, START_LB, chewsFor, formula, odd } from "@/content/oddbone";
+import { MAX_LB, MIN_LB, PRICE, START_LB, TRY_DAYS, adIds, chewsFor, formula, odd, openings, type AdId, type Opening, type Part } from "@/content/oddbone";
 import { Chew, Flight } from "./Chew";
 
 const mg = (n: number) => n.toLocaleString("en-US");
@@ -50,6 +51,7 @@ function Weigh({ lb, setLb }: { lb: number; setLb: (n: number) => void }) {
           <p className="weigh__sum" aria-live="polite">
             <strong>{n} {n === 1 ? t.chew : t.chews}</strong>
             <span>{usd(n * PRICE)} {t.day}, {usd(n * PRICE * 30)} {t.month}</span>
+            <span className="weigh__first">{t.firstA} {n * TRY_DAYS} {t.firstB}</span>
           </p>
           <details className="trick">
             <summary>{t.trick}</summary>
@@ -194,6 +196,42 @@ function Week8() {
   );
 }
 
+// Five star shaped holes. Anyone can press one, and it will not stay: nobody has tried a chew yet.
+function Review() {
+  const t = odd.review;
+  const [n, setN] = useState(0);
+  const [fell, setFell] = useState(0); // how many just dropped out again
+  const drop = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(drop.current), []);
+  const give = (k: number) => {
+    clearTimeout(drop.current);
+    setFell(0);
+    setN(k);
+    drop.current = setTimeout(() => { setN(0); setFell(k); }, 950);
+  };
+  return (
+    <section className="rev" aria-labelledby="rev-h">
+      <div className="wrap rev__grid">
+        <h2 id="rev-h" className="big">{t.head[0]} <br className="phone" />{t.head[1]}<br className="wide" /><em>{t.turn}</em></h2>
+        <div className="rev__side">
+          <div className="rev__card">
+            <Pic name="rev0" w={1500} h={850} />
+            {[1, 2, 3, 4, 5].map((k) => <span key={k} className="rev__fill" data-on={k <= n || undefined} data-fell={k <= fell || undefined} style={{ "--k": k } as React.CSSProperties}><Pic name="rev1" w={1500} h={850} /></span>)}
+            <p className="rev__who">{t.who}</p>
+            <div className="rev__stars">
+              {t.stars.map((s, i) => <button key={s} type="button" aria-label={`${t.star} ${s}`} onClick={() => give(i + 1)} />)}
+            </div>
+            <p className="rev__say" role="status">{fell ? t.nice : t.blank}</p>
+          </div>
+          <p className="rev__dare">{t.dare}</p>
+        </div>
+        <p className="lead rev__lead">{t.body}</p>
+        <Chew className="rev__chew" turn={12} />
+      </div>
+    </section>
+  );
+}
+
 function Cancel() {
   const t = odd.cancel;
   const [down, setDown] = useState(false);
@@ -217,8 +255,32 @@ function Cancel() {
   );
 }
 
-export default function Landing() {
+function Tapped({ ad }: { ad: AdId }) {
+  const t = odd.tapped;
+  return (
+    <>
+      <button type="button" className="tapped" popoverTarget="ads"><span>{t.label}</span><b>{openings[ad].name}</b>
+        <Pic name={`ads/${ad}`} w={300} h={375} eager /></button>
+      <div id="ads" popover="auto" className="ads" role="dialog" aria-labelledby="ads-h">
+        <div className="ads__top">
+          <div><h2 id="ads-h">{t.head}</h2><p>{t.body}</p></div>
+          <button type="button" className="quiet" popoverTarget="ads" popoverTargetAction="hide">{t.close}</button>
+        </div>
+        <ul>
+          {/* plain links: a tap on an ad is a fresh load too */}
+          {adIds.map((id) => <li key={id}><a href={`/oddbone/${id}`} aria-current={id === ad ? "page" : undefined}><Pic name={`ads/${id}`} w={300} h={375} /><span>{openings[id].name}</span></a></li>)}
+        </ul>
+      </div>
+    </>
+  );
+}
+
+const ORDER: Part[] = ["hon", "weigh", "rec", "wk", "rev", "can"];
+
+export default function Landing({ ad }: { ad: AdId }) {
+  const open: Opening = openings[ad];
   const [lb, setLb] = useState(START_LB);
+  const stops = open.first ? [open.first, ...ORDER.filter((k) => k !== open.first)] : ORDER;
   const n = chewsFor(lb);
   const dialog = useRef<HTMLDialogElement>(null);
   const stick = useRef<HTMLDivElement>(null);
@@ -239,39 +301,49 @@ export default function Landing() {
     return () => io.disconnect();
   }, []);
 
+  const parts: Record<Part, React.ReactNode> = {
+    hon: (
+      <section className="hon" aria-labelledby="hon-h">
+        <div className="wrap hon__grid">
+          <h2 id="hon-h">{odd.honest.head}</h2>
+          <p className="lead">{odd.honest.body}</p>
+          <Chew className="hon__chew" turn={28} />
+        </div>
+      </section>
+    ),
+    weigh: <Weigh lb={lb} setLb={setLb} />,
+    rec: <Receipt lb={lb} />,
+    wk: <Week8 />,
+    rev: <Review />,
+    can: <Cancel />,
+  };
+
   return (
     <>
       <a className="odd-skip" href="#try">{odd.skip}</a>
       <header className="strip"><span>{odd.concept}</span><Link href="/">goldtag.</Link></header>
       <div className="stick" ref={stick} inert><span className="mark">{odd.brand}</span><button type="button" className="go" onClick={order}>{odd.cta}</button></div>
       <main>
-        <section className="top" aria-labelledby="top-h">
+        <section className="top" aria-labelledby="top-h" data-dark={open.dark || undefined}
+          style={{ "--bg": open.bg, "--ink": open.ink, "--head": open.head2 ?? open.ink } as React.CSSProperties}>
           <div className="wrap top__grid">
-            <p className="mark top__mark">{odd.brand}</p>
-            <h1 id="top-h">{odd.hero.head.map((l) => <span key={l}>{l} </span>)}</h1>
+            <div className="top__bar"><p className="mark">{odd.brand}</p><Tapped ad={ad} /></div>
+            <h1 id="top-h">{open.head.map((l) => <span key={l}>{l} </span>)}</h1>
             <div className="top__do">
-              <p className="lead">{odd.hero.body}</p>
+              <p className="lead">{open.body}</p>
               <button type="button" id="hero-cta" className="go go--big" onClick={order}>{odd.cta}<small>{odd.ctaNote}</small></button>
             </div>
             <div className="top__pic">
-              <Pic name="jar" w={1500} h={1667} eager alt="An Oddbone jar with the whole formula on the front: glucosamine HCl 500 mg, MSM 250 mg, green lipped mussel 150 mg, chondroitin 100 mg, secret blends none." />
+              {/* the jar in three parts, so its lid can lift: shadow, body with the chews in it, lid */}
+              <Pic name="jshadow" w={1500} h={1667} eager className="jar" />
+              <Pic name="jbody" w={1500} h={1667} eager className="jar" alt={odd.hero.jar} />
+              <Pic name="jlid" w={1500} h={1667} eager className="jar jar__lid" />
               <Chew className="top__chew" turn={-16} />
             </div>
           </div>
         </section>
 
-        <section className="hon" aria-labelledby="hon-h">
-          <div className="wrap hon__grid">
-            <h2 id="hon-h">{odd.honest.head}</h2>
-            <p className="lead">{odd.honest.body}</p>
-            <Chew className="hon__chew" turn={28} />
-          </div>
-        </section>
-
-        <Weigh lb={lb} setLb={setLb} />
-        <Receipt lb={lb} />
-        <Week8 />
-        <Cancel />
+        {stops.map((k) => <Fragment key={k}>{parts[k]}</Fragment>)}
 
         <section className="ask" aria-labelledby="ask-h">
           <div className="wrap ask__grid">
@@ -290,8 +362,8 @@ export default function Landing() {
               <Pic name="try0" w={1500} h={792} className="up" /><Pic name="try1" w={1500} h={792} className="dn" />
             </button>
             <dl className="deal">
-              <div><dt>{odd.end.today}</dt><dd>{odd.end.todayV}</dd></div>
-              <div><dt>{odd.end.ifYes}</dt><dd>{odd.end.ifYesA} {usd(n * PRICE * 30)}. {odd.end.forA} {lb} {odd.end.forB} {n} {n === 1 ? odd.weigh.chew : odd.weigh.chews}.</dd></div>
+              <div><dt>{odd.end.today}</dt><dd>{n * TRY_DAYS} {odd.end.todayA} {lb} {odd.end.todayB}</dd></div>
+              <div><dt>{odd.end.ifYes}</dt><dd>{odd.end.ifYesA} {usd(n * PRICE * 30)}. {odd.end.ifYesB} {n} {n === 1 ? odd.weigh.chew : odd.weigh.chews}.</dd></div>
               <div><dt>{odd.end.ifNo}</dt><dd>{odd.end.ifNoV}</dd></div>
             </dl>
             <Chew className="end__chew" turn={-9} last />
@@ -311,6 +383,10 @@ export default function Landing() {
           <p className="slip__tag">{odd.concept}</p>
           <h2 id="slip-h">{odd.dialog.head}</h2>
           <p>{odd.dialog.body}</p>
+          <dl className="slip__sum">
+            <div><dt>{n * TRY_DAYS} {odd.dialog.chews} {lb} {odd.dialog.dog}</dt><dd>$0.00</dd></div>
+            <div><dt>{odd.dialog.total}</dt><dd>$0.00</dd></div>
+          </dl>
           <Link className="go" href="/#audit" onClick={() => dialog.current?.close()}>{odd.dialog.audit}</Link>
           <button type="button" className="quiet" onClick={() => dialog.current?.close()}>{odd.dialog.back}</button>
         </div>

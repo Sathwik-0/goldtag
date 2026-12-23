@@ -6,7 +6,7 @@ import { site } from "@/content/copy";
 export default function SkipLink() {
   const path = usePathname();
   const onHome = path === "/";
-  if (path === "/oddbone") return null; // the concept page brings its own
+  if (path?.startsWith("/oddbone")) return null; // the concept page brings its own
   return (
     <a href={onHome ? "#audit" : "/contact"} className="skip-link label">
       {site.skipLink}
