@@ -1,0 +1,156 @@
+"use client";
+// The one chew that travels down the page.
+// Every stop is a <Chew> with a plain picture in it, so the page is complete without this script.
+// When motion is welcome, only the stop on screen shows its picture; between two stops a fixed canvas
+// flies the same chew from one to the next, turning it with 36 rendered frames. At rest it is a normal
+// picture in the page again, so it can never lag behind the scroll.
+import { useEffect, useRef } from "react";
+import { asset } from "@/lib/story/asset";
+
+const FRAMES = 36;
+const LEAVE = 0.18; // a stop lets go when its middle is this far down the screen
+const LAND = 0.8; // and the next one catches it here, low on the screen, before anyone reads what is around it
+const AIR = 0.35; // every flight lasts at least this much scrolling
+const BITE = 0.66; // the last one waits until it is well in view, then it is eaten
+
+export function Chew({ className = "", turn = 0, last = false }: { className?: string; turn?: number; last?: boolean }) {
+  return (
+    <span className={`chew ${className}`} data-chew={turn} aria-hidden="true" style={{ "--turn": `${turn}deg` } as React.CSSProperties}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={asset("/oddbone/chew.webp")} alt="" width={900} height={900} decoding="async" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {last && [1, 2, 3].map((n) => <img key={n} className={`bite bite${n}`} src={asset(`/oddbone/bite${n}.webp`)} alt="" width={900} height={900} loading="lazy" decoding="async" />)}
+    </span>
+  );
+}
+
+type Stop = { el: HTMLElement; x: number; y: number; w: number; turn: number };
+
+export function Flight() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const cv = ref.current;
+    const ctx = cv?.getContext("2d");
+    if (!cv || !ctx || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const conn = (navigator as { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
+    const page = cv.closest<HTMLElement>(".odd");
+    if (!page) return;
+
+    let off = false;
+    let raf = 0;
+    let stops: Stop[] = [];
+    let now = -2; // the stop shown, -1 while flying, -2 before the start
+    let eating = false;
+    let vw = 0, vh = 0, dpr = 1;
+    let dirty: [number, number, number, number] | null = null;
+    const pics: HTMLImageElement[] = [];
+    const shades: HTMLCanvasElement[] = [];
+    const timers: ReturnType<typeof setTimeout>[] = [];
+
+    const measure = () => {
+      vw = document.documentElement.clientWidth;
+      vh = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.round(vw * dpr);
+      cv.height = Math.round(vh * dpr);
+      dirty = null;
+      stops = [...page.querySelectorAll<HTMLElement>("[data-chew]")].filter((el) => el.offsetWidth).map((el) => {
+        const r = el.getBoundingClientRect(); // the box itself is never turned, only the picture in it
+        return { el, x: r.left + r.width / 2, y: r.top + scrollY + r.height / 2, w: r.width, turn: Number(el.dataset.chew) };
+      }).sort((a, b) => a.y - b.y);
+    };
+
+    const show = (i: number) => {
+      if (i === now) return;
+      now = i;
+      stops.forEach((s, k) => s.el.toggleAttribute("data-here", k === i));
+    };
+    const eat = (yes: boolean) => {
+      if (yes === eating) return;
+      eating = yes;
+      timers.splice(0).forEach(clearTimeout);
+      const end = stops[stops.length - 1].el;
+      delete end.dataset.bite;
+      if (yes) [1, 2, 3].forEach((n) => timers.push(setTimeout(() => { end.dataset.bite = String(n); }, n * 430)));
+    };
+    // where the flight from stop i ends, in page scroll
+    const arrive = (i: number) => Math.max(stops[i + 1].y - vh * LAND, stops[i].y - vh * (LEAVE - AIR));
+
+    const draw = () => {
+      raf = 0;
+      if (dirty) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(...dirty); dirty = null; }
+      const y = scrollY;
+      let i = 0;
+      while (i < stops.length - 1 && y > arrive(i)) i++;
+      const a = stops[i], b = stops[i + 1];
+      if (!a) return;
+      const s0 = a.y - vh * LEAVE;
+      const s1 = b ? arrive(i) : Infinity;
+      eat(!b && y > a.y - vh * BITE);
+      if (!b || y <= s0) return show(i);
+      const p = Math.min(1, Math.max(0, (y - s0) / (s1 - s0)));
+      show(-1);
+      const e = p * p * (3 - 2 * p);
+      const lift = Math.sin(Math.PI * p);
+      const w = (a.w + (b.w - a.w) * e) * (1 + 0.16 * lift);
+      const x = a.x + (b.x - a.x) * e;
+      const ty = vh * LEAVE + (b.y - s1 - vh * LEAVE) * p - lift * vh * 0.05;
+      const turns = Math.max(1, Math.round((s1 - s0) / (vh * 0.7)));
+      const f = Math.round(e * turns * FRAMES) % FRAMES;
+      const rot = ((a.turn + (b.turn - a.turn) * e) * Math.PI) / 180;
+      const pic = pics[f], shade = shades[f];
+      const side = w * dpr;
+      const d = w * (0.03 + 0.16 * lift);
+      ctx.setTransform(1, 0, 0, 1, (x + d * 0.8) * dpr, (ty + d) * dpr);
+      ctx.rotate(rot);
+      ctx.globalAlpha = 0.3 - 0.14 * lift;
+      ctx.drawImage(shade, -side * 0.52, -side * 0.52, side * 1.04, side * 1.04);
+      ctx.globalAlpha = 1;
+      ctx.setTransform(1, 0, 0, 1, x * dpr, ty * dpr);
+      ctx.rotate(rot);
+      ctx.drawImage(pic, -side / 2, -side / 2, side, side);
+      const q = side * 0.95;
+      dirty = [x * dpr - q, ty * dpr - q, q * 2, q * 2];
+    };
+    const ask = () => { raf ||= requestAnimationFrame(draw); };
+    const again = () => { measure(); now = -2; ask(); };
+
+    const begin = async () => {
+      const got = await Promise.all(Array.from({ length: FRAMES }, async (_, n) => {
+        const im = new Image();
+        im.src = asset(`/oddbone/spin/${String(n).padStart(2, "0")}.webp`);
+        await im.decode();
+        return im;
+      })).catch(() => null);
+      if (off || !got) return; // without the frames every stop simply keeps its own picture
+      pics.push(...got);
+      for (const im of got) {
+        const c = document.createElement("canvas"); // a tiny black copy: drawn large it is a soft shadow
+        c.width = c.height = 44;
+        const g = c.getContext("2d")!;
+        g.drawImage(im, 0, 0, 44, 44);
+        g.globalCompositeOperation = "source-in";
+        g.fillRect(0, 0, 44, 44);
+        shades.push(c);
+      }
+      page.setAttribute("data-flight", "");
+      again();
+      window.addEventListener("scroll", ask, { passive: true });
+      ro.observe(page);
+    };
+    const ro = new ResizeObserver(again);
+    const start = setTimeout(begin, document.readyState === "complete" ? 200 : 1200);
+
+    return () => {
+      off = true;
+      clearTimeout(start);
+      timers.forEach(clearTimeout);
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener("scroll", ask);
+      page.removeAttribute("data-flight");
+    };
+  }, []);
+  return <canvas ref={ref} className="flight" aria-hidden="true" />;
+}

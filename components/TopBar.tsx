@@ -59,6 +59,7 @@ export default function TopBar() {
     io.observe(foot);
     return () => { io.disconnect(); set(false); };
   }, [path]);
+  if (path === "/oddbone") return null; // a landing page has one way out: its button
   return (
     <>
       <header className="topbar" data-tone="light" id="topbar">
