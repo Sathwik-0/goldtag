@@ -28,6 +28,7 @@ export const hero = {
   scroll: "SCROLL",
   hold: "PAUSE",
   play: "PLAY",
+  holdWhat: "the moving painting", // for screen readers, after PAUSE or PLAY
 } as const;
 
 export const chapters = {
@@ -106,6 +107,7 @@ export const terms = {
   },
   pricing:
     "Every brand’s doubt is different, so every pilot is too. We talk first, then I send you one fixed price.",
+  more: "See what you get at each step", // 2026-12-23
   path: ["ALMOST BOUGHT AUDIT (FREE)", "SHORT CALL", "YOUR FIXED QUOTE", "THE PILOT"],
   disclosureLabel: "FULL DISCLOSURE",
   meta: "Want me to run your Meta campaigns too? I can, with your access. The ad budget always stays yours.",
@@ -164,6 +166,7 @@ export const auditForm = {
   underButton: "I read every message and reply within a week.",
   orWrite: "Or write to {email}.",
   thanks: "Thanks. I’ll reply within a week.",
+  thanksMore: "See who’s reading", // 2026-12-23, goes to About
   error: "Something went wrong. Please try again, or write to {email}.",
   errorNoEmail: "Something went wrong. Please try again.",
   privacyTodo: "Privacy note under the form",
@@ -194,7 +197,7 @@ export const pages = {
       { ...method.s05, listTitle: "What I make", list: ["Static ads", "Short videos", "The hooks that open them", "Versions you can test against each other"] },
       { ...method.s06, listTitle: "How we judge it", list: ["One number, picked before the ads go live", "Compared with what you run today", "The ads that earn their place stay"] },
     ],
-    close: { title: "Which doubt is stopping your buyers?", under: "I’ll tell you within a week. It’s free." },
+    close: { title: "Which doubt is stopping your buyers?", under: "I’ll tell you within a week. It’s free.", more: ["See what you get, and what it costs", "/services"] },
   },
   about: {
     opening: "I’m Athindra, an independent creative strategist in Hyderabad.",
@@ -255,7 +258,7 @@ export const pages = {
         "If the ads don’t earn their place, you stop there.",
       ],
     },
-    close: { title: "Tell me your brand. I’ll find the doubt.", under: "It’s free, and yours to keep." },
+    close: { title: "Tell me your brand. I’ll find the doubt.", under: "It’s free, and yours to keep.", more: ["See how I find it", "/creative-strategy"] },
   },
   contact: {
     // new wording, 2026-12-23: waiting for Athindra's yes
@@ -292,7 +295,7 @@ export const pages = {
         then: "If you want, I run your Meta campaigns too, with your access. The ad budget always stays yours.",
       },
     ],
-    close: { title: "Start with the free one.", under: "No call, no ad account access. Yours to keep, hire me or not." },
+    close: { title: "Start with the free one.", under: "No call, no ad account access. Yours to keep, hire me or not.", more: ["See who does the work", "/about"] },
   },
   notFound: {
     // approved at Stop B (2026-12-19)

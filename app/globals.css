@@ -31,9 +31,9 @@
 
 /* Type scale (Sathwik, 2026-12-20): one fluid modular scale, 360 px at ratio 1.2 up to 1440 px at ratio 1.333,
    step 0 = 16 px on a 360 phone and 18 px at 1440. Every font size on every page is one of these tokens,
-   so Tailwind gets text-step-0 and friends too. Mono capital labels have their own 11 to 12 px token. */
+   so Tailwind gets text-step-0 and friends too. Mono capital labels have their own 12 to 13 px token. */
 @theme {
-  --text-label: clamp(0.6875rem, 0.6667rem + 0.0926vw, 0.75rem);
+  --text-label: clamp(0.75rem, 0.7292rem + 0.0926vw, 0.8125rem);
   --text-step--2: clamp(0.6328rem, 0.7150rem - 0.0913vw, 0.6944rem);
   --text-step--1: clamp(0.8333rem, 0.8299rem + 0.0155vw, 0.8438rem);
   --text-step-0: clamp(1rem, 0.9583rem + 0.1852vw, 1.125rem);
@@ -1723,3 +1723,22 @@ html:not(.live) .scene[data-scene="s07"] { display: none; }
 @media (min-width: 900px) and (max-aspect-ratio: 17/10) {
   .ab-why > .pic { top: auto; bottom: 0; height: auto; aspect-ratio: 16 / 9; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%); mask-image: linear-gradient(to bottom, transparent, #000 12%); }
 }
+
+/* phones keep the bar's two labels at 11 px, so the brand, MENU and the audit button share one line */
+@media (max-width: 599px) { .topbar .label, .topbar__audit { font-size: 0.6875rem; } }
+.ab-close__more { margin-top: 2.2rem; }
+.ab-close[data-tone="dark"] .link, .ct-hero .link { text-decoration-color: var(--gold-light); }
+.terms__more { margin-top: 1.2rem !important; }
+.audit-form[data-sent] .audit-form__under { font-family: var(--font-serif), Georgia, serif; font-weight: 300; font-size: var(--text-step-4); line-height: 1.08; letter-spacing: var(--tracking-display); max-width: 9em; outline: none; box-shadow: none; }
+@media (prefers-reduced-motion: no-preference) { .audit-form[data-sent] > * { animation: page-rise 600ms var(--ease-out) both; } }
+
+/* gold for small words: the palette's deep gold, a shade darker, so it passes 4.5 to 1 on cream and parchment */
+:root { --gold-ink: #755618; }
+.sv-offer dt, .cs-steps h3 { color: var(--gold-ink); }
+@media (hover: hover) and (pointer: fine) { .cs-doubts__list summary:hover { color: var(--gold-ink); } }
+/* the ruler already shows how far the chapter has run; its number said nothing to a buyer */
+.hl__count { display: none; }
+@media (min-width: 900px) { .live .hero__under { font-size: 0.9375rem; line-height: 1.5; max-width: 29em; } }
+/* once the brand is sent, the pitch has done its job */
+.ct-hero__copy:has(.audit-form[data-sent]) .body-copy, .audit:has(.audit-form[data-sent]) .block__body { display: none; }
+.sv { overflow-x: clip; }

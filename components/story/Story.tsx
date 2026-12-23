@@ -438,7 +438,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
           const hold = root.current!.querySelector<HTMLButtonElement>("[data-hold]");
           const onHold = () => {
             const held = video.toggleAttribute("data-held");
-            if (hold) hold.textContent = held ? hero.play : hero.hold;
+            if (hold?.firstElementChild) hold.firstElementChild.textContent = held ? hero.play : hero.hold;
             if (held) video.pause();
             else video.play().catch(() => {});
           };

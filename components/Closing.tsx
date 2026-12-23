@@ -1,11 +1,11 @@
-// The last words of an inner page: one painting edge to edge, one line, the audit button.
+// The last words of an inner page: one painting edge to edge, one line, the audit button and the next page to read.
 import Link from "next/link";
 import StillPicture from "./story/StillPicture";
 import { topBar } from "@/content/copy";
 
-type Props = { still: string; alt: string; title: string; under: string; tone?: "dark" | "light" };
+type Props = { still: string; alt: string; title: string; under: string; more?: readonly [string, string]; tone?: "dark" | "light" };
 
-export default function Closing({ still, alt, title, under, tone = "dark" }: Props) {
+export default function Closing({ still, alt, title, under, more, tone = "dark" }: Props) {
   return (
     <section className="ab-close" data-tone={tone} data-bar={tone === "dark" ? "dark" : undefined}>
       <StillPicture name={still} alt={alt} />
@@ -13,6 +13,7 @@ export default function Closing({ still, alt, title, under, tone = "dark" }: Pro
         <h2 className="h-hero">{title}</h2>
         <Link href="/contact" className={tone === "dark" ? "btn btn--solid" : "btn"}>{topBar.audit}</Link>
         <p className="ab-close__under">{under}</p>
+        {more && <p className="ab-close__more"><Link href={more[1]} className="link">{more[0]}</Link></p>}
       </div>
     </section>
   );

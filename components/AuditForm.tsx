@@ -1,10 +1,11 @@
 "use client";
 // The Almost Bought Audit form (scene 18 and /contact). Posts to /api/audit.
 // Turnstile loads only when NEXT_PUBLIC_TURNSTILE_SITE_KEY is set; a hidden honeypot is the second check.
-// When it sends, Sirius brightens and the line under the button becomes the thanks line.
+// When it sends, Sirius brightens and the fields make way for the thanks line, set large, with one place to go next.
 // Each field is a pane of clear glass over the painting (globals.css, "glass fields"): the label
 // with a small line icon sits inside the pane, the pane tilts a little, the words stay level.
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import Link from "next/link";
 import { auditForm } from "@/content/copy";
 import Todo from "./Todo";
 import Turnstile from "./Turnstile";
@@ -29,6 +30,10 @@ export default function AuditForm({ email, tone = "dark" }: { email?: string; to
   const [tries, setTries] = useState(0);
   const id = useId();
   const f = auditForm.fields;
+  const said = useRef<HTMLParagraphElement>(null);
+  const sent = status === "sent";
+  // the button that had the focus is gone: put it on the thanks line, so the keyboard and screen readers stay here
+  useEffect(() => { if (sent) said.current?.focus({ preventScroll: true }); }, [sent]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -55,7 +60,8 @@ export default function AuditForm({ email, tone = "dark" }: { email?: string; to
   };
 
   return (
-    <form className="audit-form" data-tone={tone} onSubmit={onSubmit} noValidate={false} aria-describedby={`${id}-status`}>
+    <form className="audit-form" data-sent={sent ? "" : undefined} data-tone={tone} onSubmit={onSubmit} noValidate={false} aria-describedby={`${id}-status`}>
+      {!sent && <>
       <div className="audit-form__field audit-form__field--half" style={{ "--tilt": "-1.6deg" } as React.CSSProperties}>
         <label htmlFor={`${id}-name`}><Icon name="name" />{f.name}</label>
         <input id={`${id}-name`} name="name" type="text" autoComplete="name" required maxLength={120} />
@@ -79,8 +85,9 @@ export default function AuditForm({ email, tone = "dark" }: { email?: string; to
       <button type="submit" className="btn btn--solid audit-form__send" aria-busy={status === "sending"} disabled={status === "sending"}>
         {auditForm.button}
       </button>
-      <p id={`${id}-status`} className="audit-form__under" role="status" aria-live="polite">
-        {status === "sent" && auditForm.thanks}
+      </>}
+      <p id={`${id}-status`} ref={said} tabIndex={sent ? -1 : undefined} className="audit-form__under" role="status" aria-live="polite">
+        {sent && auditForm.thanks}
         {status === "error" && (email ? withEmail(auditForm.error) : auditForm.errorNoEmail)}
         {(status === "idle" || status === "sending") && (
           <>
@@ -88,6 +95,7 @@ export default function AuditForm({ email, tone = "dark" }: { email?: string; to
           </>
         )}
       </p>
+      {sent && <p className="audit-form__next"><Link href="/about" className="link">{auditForm.thanksMore}</Link></p>}
       {stub && status === "sent" && <Todo as="p" what="dev stub: nothing was sent (no form service keys)" />}
       {!email && <Todo as="p" what="SITE_EMAIL not set" />}
       <Todo as="p" what={auditForm.privacyTodo} />

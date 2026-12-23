@@ -11,6 +11,8 @@ He gave full authority over wording, layout, structure and look, and asked for t
 - **Services:** three ways to work in the order a brand meets them, each with its price, what you get, what you give and what happens then. PROPOSED labels are gone.
 - **Creative Strategy:** three real questions to open (the brass tag in the painting turns gold when one is answered; plain `<details>`), the three steps as three tall paintings with lists, the one rule, a daylight ending.
 - **Menu:** one line under each page and its painting beside the list. **Footer:** the painted morning on every page (`FooterPanel` is gone). **All inner pages:** full first screen, the painting settles and the words rise once.
+- **Form:** after it sends, the fields make way for a large thank you line, the keyboard focus goes there and Sirius brightens. **Links:** each page ending and the home Terms point to the next page to read. **Reading:** labels are 12 to 13 px (were 11 to 12), small gold words use `--gold-ink` (passes 4.5 to 1), the percent counter is gone.
+- Checked at 1440x900, 1024x768, 820x1180, 390x844 and 360x640: no sideways scroll, no console errors, one h1 a page, the reduced motion page. Not tested on a real phone, Safari or Firefox; smoothness is for Athindra to judge. The form needs `FORMSPREE_FORM_ID` (or Resend) in Vercel before it can send for real.
 - The six second fail safe in `app/layout.tsx` now looks for `#story`, because every page has a `.scene` footer.
 
 ### Oddbone landing page, version 3 (branch `oddbone-landing`, PR 10, 2026-12-23)

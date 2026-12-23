@@ -36,7 +36,7 @@ export function HeroCopy() {
       </div>
       <p className="label hero__scroll" aria-hidden="true">{hero.scroll}</p>
       {/* the painting moves by itself for as long as it is on screen, so there is a way to hold it (WCAG 2.2.2); shown by Story.tsx once it plays */}
-      <button type="button" className="label hero__hold" data-hold="" hidden>{hero.hold}</button>
+      <button type="button" className="label hero__hold" data-hold="" hidden><span>{hero.hold}</span><span className="sr-only"> {hero.holdWhat}</span></button>
     </div>
   );
 }
@@ -58,6 +58,7 @@ function Terms() {
       <ol className="terms__path label">
         {terms.path.map((p) => <li key={p}>{p}</li>)}
       </ol>
+      <p className="body-copy terms__more"><Link className="link" href="/services">{terms.more}</Link></p>
       <hr className="rule" />
       <p className="label">{terms.disclosureLabel}</p>
       <p className="body-copy">{terms.meta}</p>
