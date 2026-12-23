@@ -347,9 +347,8 @@
   .top h1 { grid-column: 1 / -1; font-size: min(22.5vw, 16svh); }
   .top__do { align-self: center; }
   .top__pic { grid-row: auto; --w: 58vw; }
-  .top__pic > .jar { margin-left: -16%; }
-  .top__pic > .jar + .jar { margin-left: -16%; }
-  .top__chew { left: calc(var(--w) * .10); }
+  .top__pic > .jar { margin-left: -12vw; }
+  .top__chew { left: .6vw; }
 }
 @media (max-width: 900px) {
   .weigh__grid, .rec__grid, .ask__grid { grid-template-columns: minmax(0, 1fr); }
