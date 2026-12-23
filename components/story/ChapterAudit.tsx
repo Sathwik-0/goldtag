@@ -2,5 +2,5 @@
 import { topBar } from "@/content/copy";
 
 export default function ChapterAudit() {
-  return <a href="#audit" className="btn chapter-audit">{topBar.audit}</a>;
+  return <a href="#audit" className="btn chapter-audit">{topBar.auditLong}</a>;
 }

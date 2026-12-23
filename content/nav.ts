@@ -6,7 +6,7 @@ export type NavItem = { label: string; href: string; live: boolean; line?: strin
 export const mainNav: NavItem[] = [
   { label: "Creative Strategy", href: "/creative-strategy", live: true, line: "How I find the doubt and answer it", still: "s04_last", at: "78% 50%" },
   { label: "Work", href: "/work", live: false }, // no concept ads yet (art/work is empty)
-  { label: "Services", href: "/services", live: true, line: "What you get, and what it costs", still: "s13_last", at: "6% 50%" },
+  { label: "Services", href: "/services", live: true, line: "What you get, and how pricing works", still: "s13_last", at: "6% 50%" },
   { label: "About", href: "/about", live: true, line: "Who does the work", still: "about_terrace", at: "20% 50%" },
   { label: "Contact", href: "/contact", live: true, line: "Send me your brand", still: "s18", at: "8% 50%" },
   { label: "Explorations", href: "/explorations", live: false },

@@ -4,6 +4,18 @@
 
 **Next:** Athindra reviews the site upgrade below. The Work page, the page for each ad and homepage scene 12 stay on hold until he talks them through and says go (2026-12-23: "Don't put the work page in the website now").
 
+### Fresh eyes round on the upgrade (branch `site-upgrade`, 2026-12-23)
+Athindra: "draft a new fresh agent ... or multiple agents ... tell them to find the weaknesses and fix them." Four read only reviewers: art director, doubtful buyer, phone visitor, tester. Done from the first three (the tester's list follows):
+- **Bug:** the main hero button took no taps on phones and tablets (`.live .copy` had no pointer events there). Fixed, tapped at 390 and 768.
+- **Home form on phones** is laid out like Contact: form first and whole, the Herald rises under it. Every audit link lands on the heading; on laptops it lands with the whole form on screen. Fields stay clear of the bar when the keyboard shrinks the page.
+- **Short phones (browser bars showing):** the hero button sits at the foot of the screen, off her face; the chapter numerals step aside; the footer tagline is off her face. **Tablets upright** get the wide footer painting. **Sideways phones** have their own layout.
+- **Reduced motion on phones:** words and button are in the first screen.
+- **Services** opens on the whole framed plan, the audit leads with its own button, pilot and monthly stand side by side. **About** ends on the engraver's desk. Scene 2's caption waits until the dog is out of the picture, and the bar stays light until the bowl fills the screen. Tails of g and y are no longer cut in the headline.
+- **Contact:** the bar's audit button goes to the form on the same page (it used to reload and wipe it).
+- **Wording** changed across `content/copy.ts` (free said on the first screen, "most likely stopping", "beat what you run today"); waits for his yes.
+- Left alone: glass section labels and the scroll pace (his decisions).
+- Lines that would be new promises are NOT on the site; he has to say yes first: no pet clients yet, real or AI footage, a privacy line, what the pilot quote lists.
+
 ### Site upgrade (branch `site-upgrade`, base `oddbone-landing`, 2026-12-23)
 He gave full authority over wording, layout, structure and look, and asked for the pages that are already live to be improved as far as they can go. No ads and no Work page were added.
 - **Home:** the chapter numerals say their names (I DOUBT TO GOLD, II THE WORK and so on) and replace the second label at the top; a calm patch of each painting's own sky sits behind words that lay on birds, clouds or stars; the way from the free audit to the pilot is one line with four stops; PAUSE holds the moving hero painting; phone: the small print rises as a mist, not a cream box, SCROLL goes after the first flick, the footer wordmark is clear of the audit button.

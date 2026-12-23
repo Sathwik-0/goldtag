@@ -4,7 +4,7 @@ import Footer from "@/components/Footer";
 import PageHero from "@/components/PageHero";
 import StillPicture from "@/components/story/StillPicture";
 import { TagGlyph } from "@/components/Wordmark";
-import { pages, work } from "@/content/copy";
+import { pages } from "@/content/copy";
 import { stillSrc } from "@/lib/story/scenes";
 
 // Creative Strategy, rebuilt 2026-12-23: the tree of doubts, three real questions to open (the brass tag in the
@@ -43,11 +43,11 @@ export default function CreativeStrategy() {
             <h2 id="cs-doubts" className="h-section">{p.doubts.title}</h2>
             <p className="body-copy">{p.doubts.hint}</p>
             <div className="cs-doubts__list">
-              {p.doubts.items.map(([q, a]) => (
-                <details key={q} name="doubt">
+              {p.doubts.items.map(([q, a], i) => (
+                <details key={q} name="doubt" open={i === 0}>
                   <summary>
                     <span className="cs-doubts__tag" aria-hidden="true"><TagGlyph metal="brass" /><TagGlyph metal="gold" /></span>
-                    {q}
+                    <span>{q}</span>
                   </summary>
                   <p>{a}</p>
                 </details>
@@ -75,7 +75,7 @@ export default function CreativeStrategy() {
 
         <section className="cs-rule">
           <StillPicture name="s09_last" alt="A giant statue of a golden retriever against the sky, half gold and half bare stone, a man gilding it from a scaffold." />
-          <p>{work.s09.body}</p>
+          <p>{p.rule}</p>
         </section>
 
         <Closing tone="light" still="s16" alt="Looking up through olive branches hung with golden tags to a cloud." {...p.close} />

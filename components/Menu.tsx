@@ -55,8 +55,8 @@ export default function Menu({ ref, path }: { ref: Ref<HTMLDialogElement>; path:
           </ul>
         )}
       </nav>
-      <a href={path === "/" ? "#audit" : "/contact"} className="btn btn--solid menu__audit" onClick={close}>
-        {topBar.audit}
+      <a href={path === "/" ? "#audit" : path === "/contact" ? "#form" : "/contact"} className="btn btn--solid menu__audit" onClick={close}>
+        {topBar.auditLong}
       </a>
     </dialog>
   );

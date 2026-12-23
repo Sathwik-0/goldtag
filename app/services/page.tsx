@@ -1,22 +1,23 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Closing from "@/components/Closing";
 import Footer from "@/components/Footer";
 import PageHero from "@/components/PageHero";
 import StillPicture from "@/components/story/StillPicture";
-import { fit, pages, questions, terms } from "@/content/copy";
+import { fit, pages, questions, terms, topBar } from "@/content/copy";
 
 // Services, rebuilt 2026-12-23: the three ways to work together in the order a brand meets them (find one doubt,
 // answer it, keep going), each with its price, what you get, what you give and what happens then.
 const p = pages.services;
 const art = [
-  { still: "s05_last", at: "84% 50%", alt: "A hand holds up one golden tag on a plain ground." },
-  { still: "s10_last", at: "30% 50%", alt: "A woman in sage green reads a storyboard at the foot of a giant statue of a dog while a worker climbs the scaffold." },
-  { still: "s14_last", at: "86% 50%", alt: "A woman in sage green prunes a small potted olive tree hung with golden tags." },
+  { still: "s15", at: "50% 50%", alt: "One golden tag shines in the sky inside a rainbow halo." },
+  { still: "s13_first", at: "24% 50%", alt: "An engraving of a crew lowering the golden bowl onto a marble plinth with a winch." },
+  { still: "s06_first", at: "78% 50%", alt: "A young man in a green robe kneels and clips a gold tag onto a golden retriever’s collar." },
 ];
 
 export const metadata: Metadata = {
   title: "Services",
-  description: `${terms.headline} ${terms.body}`,
+  description: `${p.headline} ${p.line}`,
   alternates: { canonical: "/services" },
 };
 
@@ -27,8 +28,8 @@ export default function Services() {
         <PageHero
           still="s13_last"
           alt="A framed plan seen from above, with a Greek key border and a paw print in each corner: a crew sets the golden bowl on its plinth."
-          title={terms.headline}
-          purpose={terms.body}
+          title={p.headline}
+          purpose={p.line}
           section="Services"
           place="right"
         />
@@ -47,11 +48,13 @@ export default function Services() {
                 <div><dt className="label">{p.rows.give}</dt><dd>{o.give}</dd></div>
                 <div><dt className="label">{p.rows.then}</dt><dd>{o.then}</dd></div>
               </dl>
+              {i === 0 && <Link href="/contact" className="btn sv-offer__btn">{topBar.auditLong}</Link>}
             </div>
           </section>
         ))}
 
         <section className="sv-say" data-bar="dark" aria-labelledby="sv-say">
+          <StillPicture name="s17_last" alt="" />
           <h2 id="sv-say" className="label">{terms.disclosureLabel}</h2>
           <p>{terms.honesty}</p>
         </section>
@@ -74,7 +77,7 @@ export default function Services() {
           <div className="accordion">
             {questions.items.map((q, i) => (
               <details key={q.q} name="ask" open={i === 0}>
-                <summary>{q.q}</summary>
+                <summary><span>{q.q}</span></summary>
                 <p className="body-copy">{q.a}</p>
               </details>
             ))}

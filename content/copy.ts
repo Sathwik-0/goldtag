@@ -7,6 +7,7 @@ export const site = {
   name: "Goldtag",
   wordmark: "goldtag.",
   homeTitle: "Goldtag | Ads for pet wellness brands that answer buyers’ doubts", // approved 2026-12-22
+  description: "I read what pet owners ask and worry about before they buy, then make the ad that answers it. Start with a free audit.", // search and link previews, 2026-12-23
   longLine: "Understand what makes people choose. Create work that gives them a reason.",
   skipLink: "Skip to the free audit",
   place: "GOLDTAG · HYDERABAD, INDIA",
@@ -15,7 +16,8 @@ export const site = {
 export const topBar = {
   menu: "MENU",
   close: "CLOSE",
-  audit: "ALMOST BOUGHT AUDIT",
+  audit: "FREE AUDIT", // the bar; 2026-12-23, was the audit's name, which a first visitor does not know yet
+  auditLong: "GET MY FREE AUDIT", // chapter ends, page endings, menu
 } as const;
 
 export const hero = {
@@ -23,8 +25,9 @@ export const hero = {
   subline:
     "I read what your customers ask and worry about before they buy, then make the ad that answers it. For pet wellness brands.",
   button: "FIND WHAT STOPS MY BUYERS",
+  free: "Free. Within a week. No call.", // 2026-12-23: right under the button, on the first screen
   underButton:
-    "Within a week: the 3 doubts that stopped your buyers, in their own words, and one ad concept that answers the biggest. No call, no ad account access. Yours to keep, hire me or not.",
+    "You get the 3 doubts most likely stopping your buyers, in pet owners’ own words, and one ad concept that answers the biggest. No ad account access. Yours to keep, hire me or not.",
   scroll: "SCROLL",
   hold: "PAUSE",
   play: "PLAY",
@@ -60,29 +63,29 @@ export const method: Record<"s04" | "s05" | "s06", Block> = {
   s05: {
     label: "STATIC ADS, UGC AND META CAMPAIGNS",
     headline: "I make it.",
-    body: "I pick the one reason worth saying and turn it into ads: images, short videos and the hooks that open them.",
+    body: "I take the biggest doubt and turn its answer into ads: images, short videos and the lines that open them.",
   },
   s06: {
     label: "PILOT FIRST",
     headline: "You keep what sells.",
-    body: "Start with one small paid test. Keep the ads that earn their place.",
+    body: "Start with one small paid test. Keep running the ads that beat what you run today.",
   },
 };
 
 export const work: Record<"s08" | "s09" | "s10", Block> = {
   s08: {
     headline: "Every ad starts with something a pet owner actually said.",
-    body: "No hand off from a research team to a creative team. The person who reads your reviews makes your ads.",
+    body: "Is it safe for my dog? Will my cat eat it? Does it have what the label says? Each question needs its own answer.",
   },
   s09: {
     label: "CUSTOMER RESEARCH",
     headline: "Research and ads are one job here.",
-    body: "Every ad I make points back to something a customer said. If I can’t point to it, it stays out.",
+    body: "The person who reads your reviews makes your ads. If I can’t point an ad back to something a customer said, it stays out.",
   },
   s10: {
     label: "FINISHED ADS",
     headline: "Static ads and UGC, made to be tested.",
-    body: "Static ads and UGC, with the hooks that open them, made in versions you can test against each other. If you want, I run them as Meta campaigns too.",
+    body: "Each doubt gets a few versions with different opening lines, so you can see which one works. If you want, I run them as Meta campaigns too.",
   },
 };
 
@@ -96,13 +99,13 @@ export const selectedWork = {
 
 export const terms = {
   headline: "One doubt first. Keep what turns gold.",
-  body: "The pilot covers your biggest doubt. If the ads don’t earn their place, you stop there.",
+  body: "The pilot covers your biggest doubt. If the ads don’t beat what you run today, you stop there.",
   // approved at Stop B (2026-12-19)
   steps: {
     items: [
       "I read your buyers and find the biggest doubt.",
       "I make the ads that answer it. You run them, or I run them as Meta campaigns with your access.",
-      "We read the results together. If they earn it, I stay on monthly. If not, you keep every ad and owe nothing more.",
+      "We read the results together. If the ads beat what you run today, I can stay on monthly. If not, you keep every ad and owe nothing more.",
     ],
   },
   pricing:
@@ -117,7 +120,7 @@ export const terms = {
 
 export const fit = {
   whoTitle: "Who I take on",
-  who: "I take on a few brands at a time. Pet wellness brands that already sell and already have pet owners talking. If there isn’t enough to learn from yet, I’ll tell you before you pay.",
+  who: "Pet food, treat, supplement and wellness brands that already sell and already have pet owners talking. If there isn’t enough to learn from yet, I’ll tell you before you pay.",
   notFitTitle: "Not a fit",
   notFit: "Probably not a fit if your products aren’t for pets, or you need ads by tomorrow.",
   me: "I’m Athindra, an independent creative strategist in Hyderabad.",
@@ -147,15 +150,15 @@ export const questions = {
       a: "I can also read comments, questions, support emails and reviews of similar products. If there still isn’t enough, I’ll say so before you pay.",
     },
     {
-      q: "What if my reviews are mostly good?",
-      a: "Happy buyers still mention what almost stopped them. I also read your rivals’ reviews and the questions people ask before buying.",
+      q: "How can reviews show why people didn’t buy?",
+      a: "Happy buyers still mention what almost stopped them. People who haven’t bought yet ask questions in comments. I read both, for your brand and your rivals. That gives a strong lead, not proof. The test is the proof.",
     },
   ],
 } as const;
 
 export const auditForm = {
   headline: "Get your Almost Bought Audit.",
-  body: "It’s free. Tell me your brand, and I’ll read what pet owners say about it and your rivals. Within a week you get the 3 doubts that stopped your buyers and one ad concept that answers the biggest.",
+  body: "It’s free. Tell me your brand, and I’ll read what pet owners say about it and your rivals. You get the 3 doubts most likely stopping your buyers and one ad concept that answers the biggest.",
   fields: {
     name: "Name",
     email: "Work email",
@@ -163,9 +166,9 @@ export const auditForm = {
   },
   button: "SEND FOR MY AUDIT",
   // {email} is replaced with SITE_EMAIL; the sentence after "Or" is dropped when SITE_EMAIL is not set
-  underButton: "I read every message and reply within a week.",
+  underButton: "Your audit comes by email within a week. No call, no ad account access. Yours to keep, hire me or not.",
   orWrite: "Or write to {email}.",
-  thanks: "Thanks. I’ll reply within a week.",
+  thanks: "Thanks. Your audit will be in your inbox within a week.",
   thanksMore: "See who’s reading", // 2026-12-23, goes to About
   error: "Something went wrong. Please try again, or write to {email}.",
   errorNoEmail: "Something went wrong. Please try again.",
@@ -179,28 +182,30 @@ export const footer = {
 
 export const pages = {
   creativeStrategy: {
-    headline: site.longLine,
-    line: "I help pet wellness brands understand what customers value, what makes them hesitate, and where their messaging misses the mark.",
+    headline: "Find the doubt. Make the ad that answers it.",
+    line: "How I go from what pet owners write to an ad you can test.",
     // new wording, 2026-12-23: waiting for Athindra's yes (title, hint, the three answers, list titles, close)
     doubts: {
       title: "Every doubt needs its own answer.",
-      hint: "Three things pet owners ask before they buy. Open one to see what the ad has to show.",
+      hint: "Three things pet owners ask before they buy. Open each one to see what the ad has to show.",
       items: [
         ["Is it safe for my dog?", "The ad shows every ingredient, and says plainly what isn’t in it."],
-        ["Will my cat eat it?", "The ad shows a picky cat eating it, in one take."],
+        ["Will my cat eat it?", "The ad shows a real picky cat eating it, in one take."],
         ["Does it have what the label says?", "The ad puts the lab result right next to the label."],
       ],
     },
+    rule: "Every ad I make points back to something a customer said. If I can’t point to it, it stays out.",
     // every line in these lists comes from the approved answers and steps
     steps: [
       { ...method.s04, listTitle: "What I read", list: ["Reviews and comments", "Questions people ask before buying", "Support emails", "Your rivals’ reviews"] },
       { ...method.s05, listTitle: "What I make", list: ["Static ads", "Short videos", "The hooks that open them", "Versions you can test against each other"] },
-      { ...method.s06, listTitle: "How we judge it", list: ["One number, picked before the ads go live", "Compared with what you run today", "The ads that earn their place stay"] },
+      { ...method.s06, listTitle: "How we judge it", list: ["One number, picked before the ads go live", "Compared with what you run today", "The ads that beat it stay"] },
     ],
-    close: { title: "Which doubt is stopping your buyers?", under: "I’ll tell you within a week. It’s free.", more: ["See what you get, and what it costs", "/services"] },
+    close: { title: "Which doubt is stopping your buyers?", under: "I’ll tell you within a week. It’s free.", more: ["See what you get at each step", "/services"] },
   },
   about: {
     opening: "I’m Athindra, an independent creative strategist in Hyderabad.",
+    openingLink: "See my LinkedIn", // 2026-12-23
     // approved by Sathwik, 2026-12-22; story, why, tools and outside are his own notes, lightly set
     headline: "The person who reads your reviews makes your ads.",
     // His rules: never call him CTO or founder, never name a company, no mention of study
@@ -237,7 +242,7 @@ export const pages = {
     approachTitle: "My Approach",
     principles: [
       { title: "Evidence over assumptions", body: "Before I write a line, I read what your buyers wrote. Their words decide what the ad says. My taste does not.", still: "s04_last", at: "82% 50%", alt: "An old olive tree hung with many small brass tags, one for every reason and doubt." },
-      { title: "Clarity over complexity", body: "One ad answers one doubt. If a line needs explaining, I cut it.", still: "s05_last", at: "68% 50%", alt: "A hand holds up one golden tag on a plain ground." },
+      { title: "Clarity over complexity", body: "One ad answers one doubt. If a line needs explaining, I cut it.", still: "s05_last", at: "84% 50%", alt: "A hand holds up one golden tag on a plain ground." },
       { title: "Curiosity over convention", body: "I also read your rivals’ reviews and the questions people ask before they buy. The best reason is often one nobody has used yet.", still: "s16", at: "50% 50%", alt: "Looking up through olive branches hung with golden tags to a cloud." },
     ],
     who: {
@@ -255,7 +260,7 @@ export const pages = {
       items: [
         "If there isn’t enough to learn from yet, I’ll say so before you pay.",
         "I don’t promise sales numbers. I show you what the tests say, even when it’s too early to tell.",
-        "If the ads don’t earn their place, you stop there.",
+        "If the ads don’t beat what you run today, you stop there.",
       ],
     },
     close: { title: "Tell me your brand. I’ll find the doubt.", under: "It’s free, and yours to keep.", more: ["See how I find it", "/creative-strategy"] },
@@ -265,8 +270,8 @@ export const pages = {
     next: {
       title: "What happens after you send it",
       items: [
-        ["I read.", "Everything pet owners say about your brand and your rivals."],
-        ["You get it within a week.", "The 3 doubts that stopped your buyers, in their own words, and one ad concept that answers the biggest."],
+        ["I read.", "Reviews, comments and questions from pet owners, about your brand and your rivals. If there isn’t enough to learn from, I’ll tell you."],
+        ["You get it within a week.", "The 3 doubts most likely stopping your buyers, in pet owners’ own words, and one ad concept that answers the biggest."],
         ["You decide.", "It’s yours to keep, hire me or not. If you want more, we talk."],
       ],
     },
@@ -274,25 +279,27 @@ export const pages = {
   },
   services: {
     // rebuilt 2026-12-23. Facts are the approved ones; the short labels and some joins are new: waiting for Athindra's yes
+    headline: "Start free. Pay only if you want the ads.",
+    line: "The pilot answers your biggest doubt. If the ads don’t beat what you run today, you stop there and keep every one.",
     rows: { get: "You get", give: "You give", then: "Then" },
     offers: [
       {
         when: "Start here", name: "Almost Bought Audit", price: "Free",
-        get: "The 3 doubts that stopped your buyers, in their own words, and one ad concept that answers the biggest. Within a week.",
+        get: "The 3 doubts most likely stopping your buyers, in pet owners’ own words, and one ad concept that answers the biggest. Within a week.",
         give: "Your brand website. No call, no ad account access.",
         then: "It’s yours to keep, hire me or not.",
       },
       {
         when: "If you want the ads", name: "The pilot", price: "One fixed price",
         get: "A short read of your buyers, then finished ads that answer their biggest doubt, ready to run.",
-        give: "A short call. Then I send the price, and nothing starts until you say yes.",
-        then: "We read the results together. If the ads don’t earn their place, you stop there and keep every one.",
+        give: "A short call. You run the ads, or give me access and I run them. The ad budget always stays yours.",
+        then: "We compare the ads with what you run today. If they don’t beat it, you stop there and keep every one.",
       },
       {
         when: "Only if the pilot earns it", name: "Monthly", price: "Agreed after the pilot",
         get: "The next doubt, and the next. New ads made from what your buyers say and what the last test showed.",
         give: "A yes, once you’ve seen the pilot’s results.",
-        then: "If you want, I run your Meta campaigns too, with your access. The ad budget always stays yours.",
+        then: "The same rule every time: the ads have to beat what you run today.",
       },
     ],
     close: { title: "Start with the free one.", under: "No call, no ad account access. Yours to keep, hire me or not.", more: ["See who does the work", "/about"] },

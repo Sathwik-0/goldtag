@@ -9,7 +9,7 @@ import { profiles } from "@/content/nav";
 
 // About, rebuilt 2026-12-22 (Sathwik gave full authority over this page): the terrace with the headline in its sky,
 // how he got into this, why pet brands, the three principles with a plate that changes, who does the work, three promises,
-// his tools, life outside work and links, and a night ending.
+// his tools, life outside work and links, and the hands that engrave the doubt.
 const p = pages.about;
 
 export const metadata: Metadata = {
@@ -28,10 +28,11 @@ export default function About() {
             name="about_terrace"
             alt="Two women rest on a marble terrace above a river valley, and a golden retriever lies by the balustrade."
             priority
+            wideOnLandscape
           />
           <div className="ab-hero__copy">
             <h1 className="h-hero">{p.headline}</h1>
-            <p className="body-copy">{p.opening}</p>
+            <p className="body-copy">{p.opening} <a className="link" href={profiles[0].href} rel="me">{p.openingLink}</a></p>
           </div>
         </header>
 
@@ -111,7 +112,7 @@ export default function About() {
           </div>
         </section>
 
-        <Closing still="s19_last" alt="A young olive tree in a marble pot under a night sky, small points of light on its branches." {...p.close} />
+        <Closing tone="light" side="left" still="s03_first" alt="Two hands in green velvet sleeves engrave a line into a brass tag." {...p.close} />
       </main>
       <Footer />
     </>

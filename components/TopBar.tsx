@@ -75,7 +75,7 @@ export default function TopBar() {
         >
           {topBar.menu}
         </button>
-        <a href={onHome ? "#audit" : "/contact"} className="btn topbar__audit">
+        <a href={onHome ? "#audit" : path === "/contact" ? "#form" : "/contact"} className="btn topbar__audit">
           {topBar.audit}
         </a>
       </header>

@@ -8,7 +8,7 @@ export default function SkipLink() {
   const onHome = path === "/";
   if (path?.startsWith("/oddbone")) return null; // the concept page brings its own
   return (
-    <a href={onHome ? "#audit" : "/contact"} className="skip-link label">
+    <a href={onHome ? "#audit" : path === "/contact" ? "#form" : "/contact"} className="skip-link label">
       {site.skipLink}
     </a>
   );

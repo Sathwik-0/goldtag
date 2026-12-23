@@ -156,7 +156,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
             // phones, scene 18: the Herald's band is in place before the form's words climb out from behind it
             const arrive = phone && sec.dataset.scene === "s18"
               ? { trigger: sec, start: "top 92%", end: "top 48%", scrub: true }
-              : { trigger: sec, start: `top ${(phone && sec.dataset.scene === "s19" ? 0.35 : arriveShare(sec.dataset.scene!, phone)) * 100}%`, end: "top top", scrub: true };
+              : { trigger: sec, start: `top ${(phone && sec.dataset.scene === "s19" ? 0.9 : arriveShare(sec.dataset.scene!, phone)) * 100}%`, end: "top top", scrub: true };
             if (kind === "rise" || kind === "sweep") {
               fig.dataset.wipe = kind;
               gsap.set(fig, { autoAlpha: 1 });
@@ -295,12 +295,14 @@ export default function Story({ children }: { children: React.ReactNode }) {
           placeFrames();
           engine?.measure();
         };
-        // scene 17 opens in daylight and ends at night: its words and bar change tone as the dark comes
-        const dusk = sections.findIndex((s) => s.dataset.scene === "s17");
+        // two scenes change light on the way: 17 opens in daylight and ends at night, 2 opens on the hero's blue sky
+        // and closes in on the dark bowl. Their words and bar change tone as the picture does.
+        const TURN: Record<string, number> = { s17: 0.32, s02: 0.56 };
         let night: boolean | null = null;
-        const toneOf17 = () => {
-          if (current !== dusk || edges[dusk + 1] === undefined) { night = null; return; }
-          const isNight = window.scrollY > edges[dusk] + (edges[dusk + 1] - edges[dusk]) * 0.32;
+        const toneOfTurn = () => {
+          const at = TURN[sections[current]?.dataset.scene ?? ""];
+          if (at === undefined || edges[current + 1] === undefined) { night = null; return; }
+          const isNight = window.scrollY > edges[current] + (edges[current + 1] - edges[current]) * at;
           if (isNight === night) return;
           night = isNight;
           const tone = isNight ? "dark" : "light";
@@ -312,7 +314,9 @@ export default function Story({ children }: { children: React.ReactNode }) {
           let i = 0;
           while (i + 1 < edges.length && edges[i + 1] <= mid) i++;
           activate(i);
-          toneOf17();
+          toneOfTurn();
+          // phones: the first screen scrolls like a page, so its words pass under the bar too
+          if (phone && current === 0) topbar?.toggleAttribute("data-feather", window.scrollY > 24);
         };
         ScrollTrigger.create({
           trigger: root.current, start: "top top", end: "bottom bottom",

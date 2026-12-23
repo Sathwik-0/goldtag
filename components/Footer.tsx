@@ -51,7 +51,7 @@ export default function Footer() {
   return (
     <footer className="scene" data-scene="s20" data-tone={s.tone}>
       <figure className="fig">
-        <StillPicture name={s.stills[0]} alt={s.alt} sizes="(max-width: 899px) and (orientation: portrait) 100vw, 189vw" wideOnLandscape />
+        <StillPicture name={s.stills[0]} alt={s.alt} sizes="(max-width: 599px) and (orientation: portrait) 100vw, 189vw" wideOnLandscape cropTo={599} />
       </figure>
       <div className="copy copy--footer"><div className="copy__inner"><StoryFooter /></div></div>
     </footer>

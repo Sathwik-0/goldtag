@@ -28,6 +28,7 @@ export function HeroCopy() {
         <div className="hero__act">
           <p className="body-copy hero__sub">{hero.subline}</p>
           <a href="#audit" className="btn hero__btn">{hero.button}</a>
+          <p className="body-copy hero__free">{hero.free}</p>
         </div>
       </div>
       <div className="hero__rest">
