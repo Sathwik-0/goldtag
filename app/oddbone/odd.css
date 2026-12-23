@@ -1,5 +1,4 @@
 /* The Oddbone landing page. Its own small world: flat colours from the ads, one display face, one button. */
-html:has(.odd) { background: #f5b81f; }
 .odd {
   --green: #10352e; --yolk: #f5b81f; --milk: #fff4de; --orange: #ff9340; --red: #cf2a1c; --field: #1b5a40; --pink: #f5afbd; --plum: #3d0b1c;
   --gut: clamp(20px, 4.6vw, 76px);
@@ -285,7 +284,7 @@ html:has(.odd) { background: #f5b81f; }
 }
 @media print {
   .odd :is(.strip, .stick, .top, .hon, .weigh, .wk, .can, .ask, .end, .odfoot, .flight, .rec__words, .rec__slot, .chew, .odd-skip) { display: none !important; }
-  .odd, .rec, html:has(.odd) { background: #fff !important; }
+  .odd, .rec { background: #fff !important; }
   .rec__grid { display: block; padding: 0; }
   .rec__machine { max-width: 120mm; margin: 0; justify-self: start; }
   .paper, [data-print] .paper { transform: none !important; animation: none !important; filter: none; background: #fff; mask: none; -webkit-mask: none; }

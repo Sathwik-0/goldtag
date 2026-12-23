@@ -311,7 +311,7 @@ export default function Landing() {
           <p className="slip__tag">{odd.concept}</p>
           <h2 id="slip-h">{odd.dialog.head}</h2>
           <p>{odd.dialog.body}</p>
-          <Link className="go" href="/#audit">{odd.dialog.audit}</Link>
+          <Link className="go" href="/#audit" onClick={() => dialog.current?.close()}>{odd.dialog.audit}</Link>
           <button type="button" className="quiet" onClick={() => dialog.current?.close()}>{odd.dialog.back}</button>
         </div>
       </dialog>
