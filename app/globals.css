@@ -1519,10 +1519,11 @@ html:not(.live) .scene[data-scene="s07"] { display: none; }
 .audit-form__under { font-size: var(--text-step-0); }
 
 @media (max-width: 899px) {
-  /* the small print climbs over the painting as a soft mist, not a box with hard edges */
+  /* one soft sheet carries the button, the free line and the small print: it fades in once above them and
+     out once below them, so no edge ever cuts across the painting */
   .live .hero__rest {
-    padding: 130px var(--gutter) 150px;
-    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--cream) 92%, transparent) 104px, color-mix(in srgb, var(--cream) 92%, transparent) calc(100% - 124px), transparent);
+    padding: 130px var(--gutter) 190px;
+    background: linear-gradient(to bottom, transparent, var(--cream) 120px, var(--cream) calc(100% - 180px), color-mix(in srgb, var(--cream) 74%, transparent) calc(100% - 120px), color-mix(in srgb, var(--cream) 26%, transparent) calc(100% - 50px), transparent);
   }
   .live .hero__under { font-size: var(--text-step-0); }
   .live .hero__under::before { content: none; }
@@ -1912,7 +1913,10 @@ html:not(.live) .scene[data-scene="s07"] { display: none; }
   .live .hero__top { position: relative; }
   .live .copy--hero .hero__top .hero__h1 { font-size: min(8.4vw, 2.1rem); }
   .live .hero__btn { position: absolute; left: var(--gutter); right: var(--gutter); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 34px); margin: 0 !important; text-align: center; }
-  .live .copy--hero .hero__act > .hero__free { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 !important; max-width: none; padding: 64px var(--gutter) max(12px, env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--cream) 92%, transparent) 46%, var(--cream)); }
+  .live .copy--hero .hero__act > .hero__free { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 !important; max-width: none; padding: 64px var(--gutter) max(12px, env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--cream) 92%, transparent) 46%, var(--cream) 80%); }
+  /* it joins the sheet the button already stands on */
+  .live .hero__rest .hero__hair { margin: 0 0 1.1rem; }
+  .live .hero__rest { padding-top: 14px; background: linear-gradient(to bottom, var(--cream), var(--cream) calc(100% - 180px), color-mix(in srgb, var(--cream) 74%, transparent) calc(100% - 120px), color-mix(in srgb, var(--cream) 26%, transparent) calc(100% - 50px), transparent); }
   .live .copy--hero .hero__btn { z-index: 1; }
   .live .hero__scroll { display: none; }
   .foot { --col: 70vw; }
@@ -2222,3 +2226,9 @@ main + footer.scene[data-scene="s20"] > :is(.fig, .copy), .live main + footer.sc
 @media (max-width: 599px) { body:has(.nope):not(:has(.topbar[data-away])) .radio { --up: -8px; } }
 /* the smallest phones: the footer's five links stay on one line */
 @media (max-width: 349px) and (orientation: portrait) { .foot__links:not(.foot__quiet) a, .foot__top { font-size: 0.75rem; } }
+
+/* phones: the record steps aside while the first words pass under it, then comes back */
+@media (max-width: 899px) {
+  .radio { transition: opacity 260ms var(--ease-out), visibility 0s; }
+  html[data-words] .radio:not(:focus-within) { opacity: 0; visibility: hidden; transition: opacity 200ms var(--ease-out), visibility 0s 200ms; }
+}

@@ -110,6 +110,8 @@ export default function Story({ children }: { children: React.ReactNode }) {
         if (glOn || phone) startEngine(html.classList.contains("arrived"));
         if (!glOn) revealHero();
 
+        const under = root.current!.querySelector<HTMLElement>(".hero__under");
+        const heroWords = () => (under ? under.getBoundingClientRect().bottom + window.scrollY : 0);
         const activate = (i: number) => {
           if (i === current) return;
           current = i;
@@ -329,7 +331,12 @@ export default function Story({ children }: { children: React.ReactNode }) {
           activate(i);
           toneOfTurn();
           // phones: the first screen scrolls like a page, so its words pass under the bar too
-          if (phone && current === 0) topbar?.toggleAttribute("data-feather", window.scrollY > 24);
+          // on a phone the first words scroll away under the bar, so it stays solid until the last line has passed
+          if (phone && current <= 1) topbar?.toggleAttribute("data-feather", window.scrollY > 24 && window.scrollY < heroWords());
+          if (phone) {
+            const words = current <= 1 && window.scrollY > 24 ? under?.getBoundingClientRect() : null;
+            html.toggleAttribute("data-words", !!words && words.top < window.innerHeight - 20 && words.bottom > window.innerHeight - 190);
+          }
         };
         ScrollTrigger.create({
           trigger: root.current, start: "top top", end: "bottom bottom",
