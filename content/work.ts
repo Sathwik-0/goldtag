@@ -110,5 +110,5 @@ export const workPage = {
     underFull: "I’ll start with this one. Free. Within a week. No call." },
   places: "Twelve places. One o.",
   one: { all: "See all the work", next: "Next project" },
-  home: ["receipt", "cat-bed", "sb-globe"],
+  home: ["receipt", "cat-bed", "blank-review"],
 } as const;

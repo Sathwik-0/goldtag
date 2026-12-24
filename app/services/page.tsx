@@ -43,6 +43,7 @@ export default function Services() {
               <p className="label">{o.when}</p>
               <h2 id={`sv-${i}`} className="h-section">{o.name}</h2>
               <p className="script sv-offer__price">{o.price}</p>
+              {"start" in o && o.start && <p className="body-copy">{o.start}</p>}
               <dl>
                 <div><dt className="label">{p.rows.get}</dt><dd>{o.get}</dd></div>
                 <div><dt className="label">{p.rows.give}</dt><dd>{o.give}</dd></div>

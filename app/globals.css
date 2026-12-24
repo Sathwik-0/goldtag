@@ -702,8 +702,6 @@ svg[data-hang][data-held] { cursor: grabbing !important; }
 .live .scene[data-scene="s13"] .copy { padding-bottom: 85svh; }
 .live .scene[data-scene="s18"] { --flow-top: 90svh; }
 .live .copy--terms .copy__inner { width: min(36rem, 38vw); }
-/* laptop only: on phones scene 10 uses the full phone column like every other scene */
-@media (min-width: 900px) { .live .scene[data-scene="s10"] .copy__inner { width: min(26rem, 28vw); } }
 .live .copy--form .copy__inner { width: calc(64vw - var(--gutter)); }
 @media (min-width: 900px) {
   .audit { display: grid; grid-template-columns: 5fr 6fr; column-gap: clamp(32px, 4vw, 64px); align-items: start; }
@@ -713,7 +711,7 @@ svg[data-hang][data-held] { cursor: grabbing !important; }
 /* phone: the Herald stands in a band at the foot of the screen for the whole scene, hand and all;
    the form scrolls full width in the sky above him and never under his band */
 @media (max-width: 899px) {
-  .live .scene:is([data-scene="s18"], [data-scene="s19"]) { background: var(--night); }
+  .live .scene[data-scene="s18"] { background: var(--night); }
   .live .scene[data-scene="s18"] .fig {
     top: auto; bottom: 0; height: 50svh; z-index: 3; pointer-events: none; background: var(--night);
     -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
@@ -1244,25 +1242,6 @@ svg[data-hang][data-held] { cursor: grabbing !important; }
 .hl[data-tone="dark"] .hl__label, .chapters[data-tone="dark"] .chapters__list { background: color-mix(in srgb, var(--night) 72%, transparent); text-shadow: none; }
 .chapters[data-tone="dark"] .chapters__link { text-shadow: none; }
 
-/* captions: one line under a scene that has no other words, like the title strip under an engraving */
-.cap { display: flex; justify-content: center; }
-.cap__line {
-  margin: 0; max-width: 50ch; padding: 0.55em 1.1em 0.62em; text-align: center; text-wrap: balance;
-  font-family: var(--font-serif), Georgia, serif; font-size: var(--text-step-2); line-height: 1.25; letter-spacing: -0.005em;
-  color: var(--ink); background: color-mix(in srgb, var(--cream) 92%, transparent);
-  outline: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); outline-offset: -5px;
-}
-.cap__line span { display: block; margin-top: 0.3em; font-size: 0.72em; line-height: 1.35; }
-.scene[data-tone="dark"]:not([data-ground="cream"]) .cap__line { color: var(--cream); background: color-mix(in srgb, var(--night) 82%, transparent); outline-color: color-mix(in srgb, var(--gold-light) 55%, transparent); }
-.live .copy--cap { align-items: flex-end; padding-bottom: 10vh; }
-.live .scene .copy--cap .copy__inner { width: auto; }
-.live .scene .copy--cap .copy__inner::before { display: none; }
-@media (max-width: 899px) {
-  .live .copy--cap { padding-bottom: max(11.5svh, env(safe-area-inset-bottom)); }
-  .live .scene .copy--cap .copy__inner { width: 100%; padding: 0; }
-  .cap__line { font-size: var(--text-step-1); }
-}
-
 /* laptop: the form holds its place beside the Herald while the page scrolls past, so nobody has to chase it */
 @media (min-width: 900px) {
   .live .scene[data-scene="s18"] { --flow-top: 60svh; }
@@ -1281,8 +1260,6 @@ svg[data-hang][data-held] { cursor: grabbing !important; }
   }
   .foot__row { left: 0; right: 0; bottom: 0; top: auto; padding: 10px var(--gutter) max(12px, env(safe-area-inset-bottom)); text-shadow: none; background: color-mix(in srgb, var(--cream) 86%, transparent); border-top: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); }
 }
-/* read as a plain page, scene 7 (the flood of pixels) is the same sky as scene 8: show it once */
-html:not(.live) .scene[data-scene="s07"] { display: none; }
 
 /* laptop, scene 6: headline and line stay clear of the man's sleeve */
 @media (min-width: 900px) { .live .scene[data-scene="s06"] :is(.block__body, .h-section, .hair) { max-width: min(19em, 21vw); } }
@@ -1489,13 +1466,11 @@ html:not(.live) .scene[data-scene="s07"] { display: none; }
 
 /* ---- home: words that lay on birds, clouds or stars get a breath of their own sky behind them ---- */
 @media (min-width: 900px) {
-  .live :is(.copy--s10, .copy--fit, .copy--form) .copy__inner { position: relative; isolation: isolate; }
-  .live :is(.copy--s10, .copy--fit, .copy--form) .copy__inner::before {
+  .live :is(.copy--fit, .copy--form) .copy__inner { position: relative; isolation: isolate; }
+  .live :is(.copy--fit, .copy--form) .copy__inner::before {
     content: ""; position: absolute; z-index: -1; pointer-events: none; inset: -9% -12%; border-radius: 40%;
     background: radial-gradient(closest-side, var(--haze) 0%, var(--haze) 58%, transparent 100%);
   }
-  .live .copy--s10 { --haze: rgb(196 214 214 / 0.62); }
-  .live .copy--s10 .copy__inner::before { inset: 34% -14% 2% -14%; background: radial-gradient(closest-side, rgb(190 211 210 / 0.94) 0%, rgb(190 211 210 / 0.88) 62%, transparent 100%); }
   .live .copy--fit { --haze: rgb(199 216 216 / 0.8); }
   .live .copy--form { --haze: rgb(12 26 56 / 0.78); }
 }
@@ -1803,7 +1778,6 @@ html:not(.live) .scene[data-scene="s07"] { display: none; }
   .cs-rule p::before { content: none; }
   .ab-straight { align-items: flex-end; }
   .ab-straight__copy { padding-block: 0 11svh; }
-  .live :is(.copy--s08, .copy--s09) { align-items: flex-end; padding-bottom: 13vh; }
 
   .live .hero__under { margin-top: 0.9rem !important; max-width: 27em; }
   .live .hero__sub { text-shadow: 0 0 10px color-mix(in srgb, var(--cream) 85%, transparent); }
@@ -1870,8 +1844,8 @@ html:not(.live) .scene[data-scene="s07"] { display: none; }
   .live .scene[data-scene="s18"] { --flow-top: 12svh; --screens-m: 1.4 !important; scroll-margin-top: calc(var(--bar-h) + 20px - 12svh); }
   .live .scene[data-scene="s18"] .fig {
     position: absolute; top: auto; bottom: 0; height: 74svh; z-index: 0;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 70%, transparent);
-    mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 70%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 66%, transparent 96%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 66%, transparent 96%);
   }
   .live .scene[data-scene="s18"] .pic img { height: calc(74svh / 0.8); }
   .live .scene[data-scene="s18"] .copy { padding-bottom: 60svh; }
@@ -1936,9 +1910,9 @@ html:not(.live) .scene[data-scene="s07"] { display: none; }
   .live .copy:not(.copy--hero) { padding-inline: var(--gutter); }
   .live .scene:is([data-side="left"], [data-side="right"]) .copy:not(.copy--hero) { justify-content: flex-start; padding-top: calc(var(--bar-h) + 8px); }
   .live .scene:is([data-side="left"], [data-side="right"]) .copy:not(.copy--hero) .copy__inner { width: 54vw; margin-inline: 0 auto; padding-inline: 0; }
-  .live .scene .copy:not(.copy--hero):not(.copy--form):not(.copy--cap):not(.copy--questions) .copy__inner::before { inset: -400px -90px -400px calc(var(--gutter) * -1); background: linear-gradient(to right, color-mix(in srgb, var(--cream) 90%, transparent) calc(100% - 110px), transparent); }
+  .live .scene .copy:not(.copy--hero):not(.copy--form):not(.copy--questions):not(.copy--sample) .copy__inner::before { inset: -400px -90px -400px calc(var(--gutter) * -1); background: linear-gradient(to right, color-mix(in srgb, var(--cream) 90%, transparent) calc(100% - 110px), transparent); }
   .live .copy .h-section { font-size: 1.75rem; }
-  .live :is(.copy--fit, .copy--s10) .body-copy { font-size: 0.9375rem; line-height: 1.4; }
+  .live .copy--fit .body-copy { font-size: 0.9375rem; line-height: 1.4; }
   .live .copy--questions .qs__head { font-size: 1.5rem; margin-bottom: 0.6rem; }
   .live .copy--questions .qs__link { display: none; }
   .live .copy--questions .qs__count { margin-top: 0.4rem; }
@@ -1972,7 +1946,6 @@ html:not(.live) .scene[data-scene="s07"] { display: none; }
   html:not(.live) .scene[data-scene="s01"] .pic img { object-position: 50% 50%; }
   html:not(.live) .scene[data-scene="s01"] .copy { padding-block: 24px 40px; }
   html:not(.live) .chapters { display: none; }
-  html:not(.live) .scene[data-scene="s11"] .fig { display: none; }
 }
 .sv-offer__btn { margin-top: 1.8rem; }
 .topbar::after { background: color-mix(in srgb, var(--feather) 97%, transparent); }
@@ -2048,30 +2021,6 @@ summary { scroll-margin-block: calc(var(--bar-h) + 24px) 24px; }
 .big-text :is(.chapters, .hero__scroll) { display: none !important; }
 @media (max-width: 899px) { .big-text.live .hero__top { background: linear-gradient(to bottom, color-mix(in srgb, var(--cream) 88%, transparent) 86%, transparent); } }
 
-/* ---- scene 15, the doubt, answered (lib/story/answers.ts) ---- */
-.answers { display: none; }
-.live .answers { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; visibility: hidden; overflow: hidden; }
-.answers > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.answers path { fill: none; stroke-linecap: round; stroke-dasharray: 1; }
-.answers__thread { stroke: var(--gold-deep); stroke-width: 1.6; filter: drop-shadow(0 1px 0 color-mix(in srgb, var(--cream) 70%, transparent)); }
-.answers__cut :is(.r, .w) { stroke-width: 1.5; }
-.answers__cut .w { stroke-width: 3.4; }
-.answers__dark { stroke: #6a4710; fill: #6a4710; opacity: 0.78; }
-.answers__light { stroke: #fff1c4; fill: #fff1c4; opacity: 0.75; }
-.answers .p ellipse { stroke: none; }
-.answers__slip {
-  position: absolute; left: 0; top: 0; margin: 0; width: max-content; max-width: min(15em, 21vw); padding: 0.6em 1.15em 0.68em; text-align: center; text-wrap: balance;
-  font-family: var(--font-serif), Georgia, serif; font-size: var(--text-step-2); line-height: 1.22; letter-spacing: -0.005em; color: var(--ink);
-  background: color-mix(in srgb, var(--cream) 95%, transparent); outline-offset: -5px;
-  outline: 1px solid color-mix(in srgb, var(--gold-deep) calc(var(--done, 0) * 100%), color-mix(in srgb, var(--ink) 30%, transparent));
-  box-shadow: 0 10px 26px -14px color-mix(in srgb, var(--ink) 55%, transparent);
-}
-.answers__seal { position: absolute; right: -0.55em; top: -0.55em; width: 1.35em; height: 1.35em; overflow: visible; opacity: var(--done, 0); transform: scale(calc(0.7 + 0.3 * var(--done, 0))); }
-.answers__seal circle { fill: var(--gold); stroke: var(--gold-deep); stroke-width: 1; }
-.answers__seal path { stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; stroke-dashoffset: calc(1 - var(--done, 0)); }
-@media (max-aspect-ratio: 1/1) { .answers__slip { max-width: 72vw; } }
-@media (max-width: 899px) { .answers__slip { font-size: var(--text-step-1); max-width: 12.5em; } }
-@media (min-aspect-ratio: 1/1) and (max-height: 560px) { .answers__slip { font-size: 1rem; max-width: 25vw; } }
 
 /* the four steps stand in a column wherever a row would run them together */
 .terms { container-type: inline-size; }
@@ -2087,7 +2036,6 @@ summary { scroll-margin-block: calc(var(--bar-h) + 24px) 24px; }
   .live .scene[data-scene="s06"] .copy { align-items: flex-end; padding-bottom: 11vh; }
   .live .scene[data-scene="s06"] .copy__inner { width: min(34rem, 60vw); }
   .live .scene[data-scene="s06"] :is(.block__body, .h-section, .hair) { max-width: none; }
-  .live .scene[data-scene="s10"] .copy__inner { position: relative; width: min(26rem, 40vw); padding: 28px; background: color-mix(in srgb, var(--cream) 90%, transparent); outline: 1px solid color-mix(in srgb, var(--ink) 26%, transparent); outline-offset: -8px; }
 }
 
 /* ---------- home, scene 12: three pieces on the parchment ---------- */
@@ -2100,7 +2048,7 @@ summary { scroll-margin-block: calc(var(--bar-h) + 24px) 24px; }
 .shown__end { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 24px; margin-top: 1.8rem; }
 .shown > h2 { text-align: center; margin-bottom: 2.4svh; }
 .copy--s12 .copy__inner, .live .copy--s12 .copy__inner { width: auto; max-width: none; }
-html:not(.live) .scene[data-scene="s12"] .fig { display: none; }
+html:not(.live) .scene:is([data-scene="s12"], [data-scene="sample"]) .fig { display: none; }
 @media (max-width: 899px) {
   .live .copy--s12 { align-items: center; }
   .live .copy--s12 .copy__inner { width: 100%; padding: 0; }
@@ -2233,3 +2181,61 @@ main + footer.scene[data-scene="s20"] > :is(.fig, .copy), .live main + footer.sc
   .radio { transition: opacity 260ms var(--ease-out), visibility 0s; }
   html[data-words] .radio:not(:focus-within) { opacity: 0; visibility: hidden; transition: opacity 200ms var(--ease-out), visibility 0s 200ms; }
 }
+
+/* ---------- the sample audit (components/story/SampleAudit.tsx): quotes on paper slips, a gold thread to the ad ---------- */
+.live .scene[data-scene="sample"] { --flow-top: 11svh; }
+.live .scene[data-scene="sample"] .copy { padding-bottom: 48svh; }
+.live .copy--sample .copy__inner, .copy--sample .copy__inner { width: 100%; max-width: 78rem; margin-inline: auto; }
+.live .copy--sample .copy__inner::before { display: none; }
+.sa { --slip: color-mix(in srgb, var(--cream) 96%, transparent); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr); column-gap: clamp(40px, 6vw, 96px); align-items: start; }
+.sa > * { grid-column: 1; }
+.sa__head .body-copy { margin-top: 1rem; max-width: 32em; }
+.sa__note { margin: 1rem 0 0; color: var(--gold-ink); }
+.sa__doubts { list-style: none; margin: clamp(28px, 4svh, 44px) 0 0; padding: 0; display: grid; gap: 18px; }
+.sa__doubts li { position: relative; padding: 18px 24px 16px; background: var(--slip); outline: 1px solid color-mix(in srgb, var(--ink) 26%, transparent); outline-offset: -5px; box-shadow: 0 10px 26px -14px color-mix(in srgb, var(--ink) 55%, transparent); rotate: -0.5deg; }
+.sa__doubts li:nth-child(2) { rotate: 0.4deg; margin-left: 5%; margin-right: -2%; }
+.sa__doubts li:nth-child(3) { rotate: -0.25deg; margin-left: 1.5%; margin-right: 2%; }
+.sa__doubts li[data-answered] { outline-color: var(--gold-deep); }
+.sa__doubts h3 { margin: 0; font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: var(--text-step-0); }
+.sa__doubts blockquote { margin: 4px 0 6px; }
+.sa__doubts blockquote p { margin: 0; font-family: var(--font-serif), Georgia, serif; font-weight: 300; font-size: var(--text-step-2); line-height: 1.18; text-wrap: balance; }
+.sa__doubts a { display: inline-block; font-size: var(--text-step--1); padding-block: 4px; }
+.sa__seal { position: absolute; right: -13px; top: 50%; width: 28px; height: 28px; margin-top: -14px; overflow: visible; z-index: 1; }
+.sa__seal circle { fill: var(--gold); stroke: var(--gold-deep); }
+.sa__seal path { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.sa__doubts li[data-answered]::after { content: ""; position: absolute; left: 100%; top: 50%; width: calc(clamp(40px, 6vw, 96px) + 4px); height: 1.6px; background: var(--gold-deep); }
+.sa__read { margin: 22px 0 0; max-width: 34em; line-height: 1.5; }
+.sa__read span { display: block; font-size: var(--text-step--1); margin-top: 4px; }
+.sa__ad { grid-column: 2; grid-row: 1 / span 3; margin: 0; align-self: center; }
+.sa__ad img { display: block; width: 100%; height: auto; box-shadow: 0 1px 2px rgb(60 44 20 / 0.35), 0 24px 34px -14px rgb(60 44 20 / 0.5); }
+.sa__ad figcaption { margin-top: 14px; font-size: var(--text-step-0); line-height: 1.45; }
+.sa__ad figcaption .label { display: block; margin-bottom: 4px; color: var(--gold-ink); }
+.sa__pick { grid-column: 1 / -1; margin-top: clamp(36px, 6svh, 64px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto; column-gap: clamp(28px, 4vw, 64px); align-items: start; padding-top: 22px; border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
+.sa__pick h3 { margin: 0; font-family: var(--font-serif), Georgia, serif; font-weight: 300; font-size: var(--text-step-2); line-height: 1.15; }
+.sa__pick .chapter-audit { margin-top: 0; }
+@media (max-width: 899px) {
+  .live .scene[data-scene="sample"] { --flow-top: 14svh; }
+  .live .copy--sample { padding-inline: 20px; }
+  .live .copy--sample .copy__inner { padding: 0; }
+  .sa { display: block; }
+  .sa__doubts li:nth-child(n) { margin-inline: 0; }
+  .sa__doubts li { padding: 16px 20px 12px; }
+  .sa__doubts a { padding-block: 10px; }
+  /* the thread runs down the side from the answered slip to the ad below */
+  .sa__seal { right: -9px; }
+  .sa__doubts li[data-answered]::after { display: none; }
+  .sa__ad { margin: 28px 0 0; }
+  .sa__pick { display: block; margin-top: 28px; }
+  .sa__pick .body-copy { margin: 0.8rem 0 1.4rem; }
+}
+/* the chapter names stand on solid paper while the slips pass under them */
+.chapters:has([href="#s12"][aria-current]) .chapters__list { background: var(--cream); }
+/* the night sky under the form's first screen (app/page.tsx), and the form's own night under the footer's soft edge */
+.dusk { display: none; }
+.live .dusk { display: block; position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+@media (max-width: 899px) { .live .scene[data-scene="s20"] { background: var(--night); } }
+/* laptop: PAUSE stands beside the record, not under it */
+@media (min-width: 900px) { .live .hero__hold:not([hidden]) { right: calc(var(--gutter) + 74px); } }
+/* less motion: the page scrolls plainly, so the bar is solid and no words show through it */
+@media (prefers-reduced-motion: reduce) { html:not(.live) .topbar::after { opacity: 1; } }
+.audit__lead { margin: 0.9rem 0 0; font-family: var(--font-serif), Georgia, serif; font-size: var(--text-step-1); line-height: 1.3; color: var(--gold-light); }

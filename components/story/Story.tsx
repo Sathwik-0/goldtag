@@ -13,7 +13,7 @@ import ChapterNav from "./ChapterNav";
 import { hero } from "@/content/copy";
 import { scenes } from "@/lib/story/scenes";
 import { setupMotion, ease, dur, gap, move, push, handover } from "@/lib/motion";
-import { createEngine, arriveShare, type Engine } from "@/lib/story/engine";
+import { createEngine, arriveShare, DUSK, type Engine } from "@/lib/story/engine";
 import { startDiag, diag, note } from "@/lib/story/diag";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
@@ -61,7 +61,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
         const cleanups: (() => void)[] = [];
 
         // The painted canvas (lib/story/engine.ts). Laptops with WebGL2 ("gl", set before paint) get the arrival
-        // and the whole story on it; phones get scenes 2 to 17. Without it the still story shows, as in Phase 1.
+        // and the whole story on it; phones get everything between the hero and the form. Without it the still story shows, as in Phase 1.
         // a window opened narrow and then widened gets the canvas too
         if (!phone && gt?.gl) html.classList.add("gl");
         let glOn = !phone && html.classList.contains("gl");
@@ -146,7 +146,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
 
         sections.forEach((sec, i) => {
           const fig = figs[i];
-          const pics = fig.querySelectorAll<HTMLElement>(".pic");
+          const pics = fig.querySelectorAll<HTMLElement>(":scope > .pic");
           const copy = sec.querySelector<HTMLElement>(".copy");
           const flow = sec.hasAttribute("data-flow") || (phone && i === 0);
           // scene 20 is the footer: a plain block at the end of the page that scrolls in whole
@@ -159,8 +159,8 @@ export default function Story({ children }: { children: React.ReactNode }) {
             // phones, scene 18: the Herald's band is in place before the form's words climb out from behind it
             const arrive = phone && sec.dataset.scene === "s18"
               ? { trigger: sec, start: "top 92%", end: "top 48%", scrub: true }
-              : { trigger: sec, start: `top ${(phone && sec.dataset.scene === "s19" ? 0.9 : arriveShare(sec.dataset.scene!, phone)) * 100}%`, end: "top top", scrub: true };
-            if (kind === "rise" || kind === "sweep") {
+              : { trigger: sec, start: `top ${arriveShare(sec.dataset.scene!, phone) * 100}%`, end: "top top", scrub: true };
+            if (kind === "rise") {
               fig.dataset.wipe = kind;
               gsap.set(fig, { autoAlpha: 1 });
               gsap.fromTo(fig, { "--wipe": "0%" }, {
@@ -169,13 +169,6 @@ export default function Story({ children }: { children: React.ReactNode }) {
               });
             } else {
               gsap.fromTo(fig, { autoAlpha: 0 }, { autoAlpha: 1, ease: "none", scrollTrigger: arrive });
-            }
-            // phones: the Herald's band lies over everything in scene 18, so it has to leave as the tree arrives
-            if (phone && sec.dataset.scene === "s19") {
-              gsap.fromTo(figs[i - 1], { filter: "opacity(1)" }, { filter: "opacity(0)", ease: ease.scrub, immediateRender: false, scrollTrigger: arrive });
-            }
-            if (kind === "zoomOut") {
-              gsap.fromTo(pics, { scale: 1.12 }, { scale: 1, ease: ease.scrub, scrollTrigger: { ...arrive, end: "top -15%" } });
             }
             if (kind === "zoomThrough") {
               const prevSc = scenes.find((x) => x.id === sections[i - 1].dataset.scene);
@@ -189,6 +182,17 @@ export default function Story({ children }: { children: React.ReactNode }) {
           }
 
           // 2. scenes with two stills crossfade from first to last early in the scene
+          // the words leave just before the next picture starts to arrive: how much of the screen the next scene has reached
+          const next = sections[i + 1]?.dataset;
+          const out = next?.chapter === "footer" ? 98 : (next?.scene === "s18" ? DUSK + arriveShare("s17", phone) : arriveShare(next?.scene ?? "", phone)) * 100 + 8;
+          const dusk = fig.querySelector(".dusk");
+          if (dusk) {
+            const falls = (DUSK - 0.2) * 100;
+            gsap.fromTo(dusk, { autoAlpha: 0 }, {
+              autoAlpha: 1, ease: "none",
+              scrollTrigger: { trigger: sections[i + 1], start: `top ${falls}%`, end: "top 100%", scrub: true },
+            });
+          }
           let copyIn = 0;
           if (pics.length > 1) {
             gsap.fromTo(pics[1], { autoAlpha: 0 }, {
@@ -211,7 +215,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
           // the canvas paints this scene and has its own push; the constellation over scene 18 must not drift from it
           if (!glOn) gsap.fromTo(fig, { scale: from }, {
             scale: from + (amount - 1), ease: ease.scrub,
-            transformOrigin: fr ? `${((fr[0] + fr[2]) / 2) * 100}% ${((fr[1] + fr[3]) / 2) * 100}%` : "50% 50%",
+            transformOrigin: fr ? `${((fr[0] + fr[2]) / 2) * 100}% ${((fr[1] + fr[3]) / 2) * 100}%` : phone && sec.dataset.scene === "s18" ? "50% 100%" : "50% 50%",
             scrollTrigger: { trigger: sec, start: i === 0 ? "top top" : "top bottom", end: "bottom top", scrub: true },
           });
 
@@ -242,12 +246,20 @@ export default function Story({ children }: { children: React.ReactNode }) {
               if (inner) {
                 const r = inner.getBoundingClientRect(), H = window.innerHeight, barH = topbar?.offsetHeight ?? 64;
                 const from = Math.max(0, barH + 14 - r.top), to = Math.min(0, H - 18 - r.bottom);
-                if (from > 1 || to < -1) {
+                if (next?.scene !== "sample" && (from > 1 || to < -1)) {
                   gsap.fromTo(inner, { y: from }, {
                     y: to, ease: "none",
-                    scrollTrigger: { trigger: sec, start: `top -${(copyIn || 0) + 20}%`, end: "bottom 115%", scrub: true },
+                    scrollTrigger: { trigger: sec, start: `top -${(copyIn || 0) + 20}%`, end: `bottom ${out + 27}%`, scrub: true },
                   });
                 }
+              }
+              // the ads and the sample audit lie on one sheet of parchment: the ads travel up with the page as the audit follows
+              const sameSheet = next?.scene === "sample";
+              if (sameSheet && inner) {
+                gsap.fromTo(inner, { y: 0 }, {
+                  y: () => -window.innerHeight, ease: ease.scrub,
+                  scrollTrigger: { trigger: sec, start: "bottom bottom", end: "bottom top", scrub: true, invalidateOnRefresh: true },
+                });
               }
               stops.set(sec, () => sec.getBoundingClientRect().top + window.scrollY + ((copyIn || 0) / 100 + 0.12) * window.innerHeight);
               const enter = gsap.timeline({ paused: true, defaults: { ease: ease.out } })
@@ -279,7 +291,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
               };
               ScrollTrigger.create({
                 // starts as the picture finishes arriving; leaves just before the next picture starts (bottom 80%)
-                trigger: sec, start: copyIn ? `top -${copyIn}%` : "top 8%", end: sections[i + 1]?.dataset.chapter === "footer" ? "bottom 98%" : phone && sections[i + 1]?.dataset.scene === "s18" ? "bottom 94%" : "bottom 88%",
+                trigger: sec, start: copyIn ? `top -${copyIn}%` : "top 8%", end: sameSheet ? "bottom 6%" : `bottom ${out}%`,
                 onEnter: show, onEnterBack: show, onLeave: hide, onLeaveBack: hide,
               });
             }
@@ -310,14 +322,11 @@ export default function Story({ children }: { children: React.ReactNode }) {
           placeFrames();
           engine?.measure();
         };
-        // two scenes change light on the way: 17 opens in daylight and ends at night, 2 opens on the hero's blue sky
-        // and closes in on the dark bowl. Their words and bar change tone as the picture does.
-        const TURN: Record<string, number> = { s17: 0.32, s02: 0.56 };
+        // the light goes at the end of scene 16, on the way to the form: the bar and the numerals turn with the picture
         let night: boolean | null = null;
         const toneOfTurn = () => {
-          const at = TURN[sections[current]?.dataset.scene ?? ""];
-          if (at === undefined || edges[current + 1] === undefined) { night = null; return; }
-          const isNight = window.scrollY > edges[current] + (edges[current + 1] - edges[current]) * at;
+          if (sections[current]?.dataset.scene !== "s16" || edges[current + 1] === undefined) { night = null; return; }
+          const isNight = window.scrollY > edges[current + 1] - (DUSK - 0.46 * (DUSK - 0.8)) * window.innerHeight;
           if (isNight === night) return;
           night = isNight;
           const tone = isNight ? "dark" : "light";
@@ -333,9 +342,17 @@ export default function Story({ children }: { children: React.ReactNode }) {
           // phones: the first screen scrolls like a page, so its words pass under the bar too
           // on a phone the first words scroll away under the bar, so it stays solid until the last line has passed
           if (phone && current <= 1) topbar?.toggleAttribute("data-feather", window.scrollY > 24 && window.scrollY < heroWords());
+          // the ads travel up under the bar while the sample audit follows them
+          if (sections[current + 1]?.dataset.scene === "sample" && window.scrollY > edges[current + 1] - window.innerHeight + 24) topbar?.setAttribute("data-feather", "");
+          else if (!phone && sections[current]?.dataset.scene === "s12") topbar?.removeAttribute("data-feather");
           if (phone) {
             const words = current <= 1 && window.scrollY > 24 ? under?.getBoundingClientRect() : null;
-            html.toggleAttribute("data-words", !!words && words.top < window.innerHeight - 20 && words.bottom > window.innerHeight - 190);
+            // and the record never lies on a scene's words or its button either
+            const covered = [...(sections[current]?.querySelectorAll<HTMLElement>(":scope > .copy[data-on] :is(.block__body, .chapter-audit)") ?? [])].some((el) => {
+              const r = el.getBoundingClientRect();
+              return r.top < window.innerHeight - 12 && r.bottom > window.innerHeight - 80 && r.right > window.innerWidth - 88;
+            });
+            html.toggleAttribute("data-words", covered || (!!words && words.top < window.innerHeight - 20 && words.bottom > window.innerHeight - 190));
           }
         };
         ScrollTrigger.create({
@@ -364,7 +381,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
           let target: number | null = null;
           const free = () => { target = null; };
           const st = ScrollTrigger.create({
-            trigger: qSec, start: "top -20%", end: "bottom 98%",
+            trigger: qSec, start: "top -20%", end: `bottom ${(DUSK + arriveShare("s17", phone)) * 100 + 18}%`,
             onUpdate: (self) => {
               const idx = Math.min(n - 1, Math.floor(self.progress * n));
               // while the page travels to a picked question, the ones it passes do not count

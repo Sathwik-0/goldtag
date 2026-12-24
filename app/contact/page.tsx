@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import AuditForm from "@/components/AuditForm";
+import EmailLink from "@/components/EmailLink";
 import Footer from "@/components/Footer";
 import HairlineLayer from "@/components/HairlineLayer";
 import CanisMajor from "@/components/story/CanisMajor";
 import StillPicture from "@/components/story/StillPicture";
 import { auditForm, pages } from "@/content/copy";
+import { sampleAudit } from "@/content/sample-audit";
 import { profiles } from "@/content/nav";
 import { siteEmail } from "@/lib/env";
 
 // Contact, rebuilt 2026-12-23: the form is in the first screen, beside the Herald and his star (Sirius brightens
-// when it sends), then what happens next. His email address and GitHub stay on About only.
+// when it sends), then what happens next. GitHub stays on About only.
 const p = pages.contact;
 
 export const metadata: Metadata = {
@@ -34,7 +36,7 @@ export default function Contact() {
               <h1 className="h-hero">{auditForm.headline}</h1>
               <p className="body-copy">{auditForm.body}</p>
             </div>
-            <AuditForm email={email} />
+            <AuditForm email={email} example={sampleAudit?.contactLink} />
           </div>
         </header>
 
@@ -51,7 +53,8 @@ export default function Contact() {
           <div className="ct-next__else">
             <p className="label">{p.elsewhere}</p>
             <ul className="tags">
-              {profiles.filter((l) => l.label !== "Email" && l.label !== "GitHub").map((l) => <li key={l.href}><a href={l.href} rel="me" className="label">{l.label}</a></li>)}
+              {profiles.filter((l) => l.label !== "GitHub").map((l) => <li key={l.href}><a href={l.href} rel="me" className="label">{l.label}</a></li>)}
+              <EmailLink />
             </ul>
           </div>
         </section>
