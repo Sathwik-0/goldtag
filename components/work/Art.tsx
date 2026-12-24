@@ -23,19 +23,30 @@ export function PieceLink({ piece, sizes, className = "", eager, children }: { p
   );
 }
 
-/** The gold tag a project hangs from: an engraved numeral on an oval of brass. */
+/** The gold tag a project hangs from: an engraved numeral on an oval of brass, the site's line on its back.
+    TagTouch.tsx makes it swing, spin and catch the light. */
 export function Tag({ n }: { n: string }) {
   return (
-    <svg className="wk-tag" viewBox="0 0 60 96" aria-hidden="true">
+    <svg className="wk-tag" viewBox="0 0 60 96" aria-hidden="true" data-hang="30 5">
       <defs>
         <linearGradient id="wk-gold" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#f6dfa0" /><stop offset=".38" stopColor="#d3a548" /><stop offset=".62" stopColor="#b98a34" /><stop offset="1" stopColor="#8e6a27" />
         </linearGradient>
+        <radialGradient id={`wk-light-${n}`} data-light="" cx=".3" cy=".22" r=".6">
+          <stop offset="0" stopColor="#fff7da" stopOpacity=".85" /><stop offset=".35" stopColor="#ffe9ae" stopOpacity=".35" /><stop offset="1" stopColor="#ffe9ae" stopOpacity="0" />
+        </radialGradient>
       </defs>
+      <g data-swing="">
       <circle cx="30" cy="12" r="8" fill="none" stroke="#a87c2f" strokeWidth="3" />
-      <ellipse cx="30" cy="56" rx="27" ry="37" fill="url(#wk-gold)" />
-      <ellipse cx="30" cy="56" rx="23.5" ry="33.5" fill="none" stroke="#7a5718" strokeOpacity=".55" />
-      <text x="30" y="64" textAnchor="middle">{n}</text>
+      <g data-edge=""><ellipse cx="30" cy="56" rx="27" ry="37" fill="#7a5718" /></g>
+      <g data-body="">
+        <ellipse cx="30" cy="56" rx="27" ry="37" fill="url(#wk-gold)" />
+        <ellipse cx="30" cy="56" rx="27" ry="37" fill={`url(#wk-light-${n})`} />
+        <ellipse cx="30" cy="56" rx="23.5" ry="33.5" fill="none" stroke="#7a5718" strokeOpacity=".55" />
+        <text data-front="" x="30" y="64" textAnchor="middle">{n}</text>
+        <path data-back="" display="none" d="M15 59 C 23 48, 34 68, 45 54" fill="none" stroke="#5c3f10" strokeWidth="2.2" strokeLinecap="round" />
+      </g>
+      </g>
     </svg>
   );
 }

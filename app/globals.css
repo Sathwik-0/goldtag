@@ -254,6 +254,11 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 }
 .wordmark__dot { color: var(--gold); }
 
+/* every gold tag is loose on its ring (components/TagTouch.tsx) */
+svg[data-hang] { overflow: visible; }
+svg[data-hang]:not(:is(a, summary, button) *) { pointer-events: all; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+svg[data-hang][data-held] { cursor: grabbing !important; }
+
 /* ---------- skip link ---------- */
 .skip-link {
   position: fixed;
@@ -1657,7 +1662,6 @@ html:not(.live) .scene[data-scene="s07"] { display: none; }
 .cs-doubts__list details[open] .cs-doubts__tag svg + svg { opacity: 1; }
 .cs-doubts__list details > p { margin: 0; padding: 0 0 24px 52px; font-size: var(--text-step-1); line-height: 1.45; max-width: 30em; text-wrap: pretty; }
 @media (prefers-reduced-motion: no-preference) {
-  .cs-doubts__list details[open] .cs-doubts__tag { animation: tag-swing 900ms var(--ease-out); }
   .cs-doubts__list details[open] > p { animation: page-rise 320ms var(--ease-out) both; }
 }
 @keyframes tag-swing { 0% { transform: rotate(0); } 20% { transform: rotate(16deg); } 45% { transform: rotate(-10deg); } 70% { transform: rotate(5deg); } 100% { transform: rotate(0); } }

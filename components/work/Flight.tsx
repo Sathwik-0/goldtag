@@ -40,6 +40,7 @@ export default function Flight() {
   const words = useRef({ at: "", x: 0, y: 0 });
   useScrub(root, (p, el) => {
     const W = window.innerWidth, H = window.innerHeight, cam = p * (HUNG.length - 5) * GAP; // the last few still hang there when the page moves on
+    el.style.setProperty("--shade", (1 - smooth(clamp((p - 0.75) / 0.25))).toFixed(2)); // no shadow left behind on the next, lighter section
     const size = `${W}x${H}`;
     if (words.current.at !== size || p === 0) {
       const box = el.querySelector<HTMLElement>(".wk-open__words")!, links = [...box.querySelectorAll("li")].map((l) => l.getBoundingClientRect());

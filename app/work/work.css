@@ -25,7 +25,7 @@ html:has(.wk-lens[open]) { overflow: hidden; }
 .live .wk-open__screen { position: sticky; top: 0; min-height: 0; }
 .wk-open__air { position: absolute; inset: 0; }
 .wk-hung { position: absolute; left: 50%; top: 50%; height: 50svh; width: calc(50svh / var(--r)); opacity: var(--o); transform: translate(-50%, -50%) translate(calc(var(--x) * 100vw), calc(var(--y) * 100svh)) scale(var(--s)); }
-.wk-hung img { position: relative; width: 100%; height: 100%; object-fit: contain; box-shadow: 0 30px 60px rgb(0 0 0 / 0.5); }
+.wk-hung img { position: relative; width: 100%; height: 100%; object-fit: contain; box-shadow: 0 30px 60px rgb(0 0 0 / calc(0.5 * var(--shade, 1))); }
 .wk-hung[data-up]::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 2px; height: 160vh; background: linear-gradient(to top, var(--gold-light), color-mix(in srgb, var(--gold) 40%, transparent)); }
 .wk-hung { cursor: zoom-in; }
 @media (prefers-reduced-motion: no-preference) { .live .wk-open__air { animation: wk-arrive 1300ms var(--ease-out) both; } }
@@ -118,10 +118,12 @@ html:has(.wk-second[open]) { overflow: hidden; }
 .wk-second :focus-visible { outline-color: var(--gold-light); }
 
 /* jump rail: only while scrolling back up */
-.wk-jump { position: fixed; z-index: 30; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); display: flex; background: var(--dark); color: var(--cream); translate: -50% 160%; visibility: hidden; transition: translate 320ms var(--ease-out), visibility 0s 320ms; }
+.wk-jump { position: fixed; z-index: 30; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); display: flex; padding: 4px; border-radius: 999px; background: var(--dark); box-shadow: inset 0 0 0 1px var(--gold), 0 4px 0 var(--gold-deep), 0 14px 30px rgb(0 0 0 / 0.3); color: var(--cream); translate: -50% 160%; visibility: hidden; transition: translate 320ms var(--ease-out), visibility 0s 320ms; }
 .wk-jump[data-up], .wk-jump:focus-within { translate: -50% 0; visibility: visible; transition: translate 320ms var(--ease-out), visibility 0s; }
-.wk-jump a { display: flex; align-items: center; justify-content: center; gap: 0.7em; min-width: 46px; min-height: 46px; padding: 0 14px; color: inherit; text-decoration: none; white-space: nowrap; }
+.wk-jump a { display: flex; align-items: center; justify-content: center; gap: 0.7em; min-width: 46px; min-height: 46px; padding: 0 14px; border-radius: 999px; transition: background-color 200ms ease, scale 160ms var(--ease-out); color: inherit; text-decoration: none; white-space: nowrap; }
 .wk-jump em { display: none; font-style: normal; }
+.wk-jump a:active { scale: 0.92; }
+@media (hover: hover) and (pointer: fine) { .wk-jump a:not([aria-current]):hover { background: color-mix(in srgb, var(--gold) 30%, transparent); } }
 .wk-jump a[aria-current] { background: var(--gold); color: var(--ink); }
 .wk-jump a[aria-current] em { display: inline; }
 

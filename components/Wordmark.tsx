@@ -14,20 +14,31 @@ export function TagGlyph({ className, metal = "gold" }: { className?: string; me
   const id = useId().replace(/:/g, "");
   const [a, b, c] = METALS[metal];
   return (
-    <svg className={className} viewBox="0 0 100 130" aria-hidden="true" focusable="false">
+    <svg className={className} viewBox="0 0 100 130" aria-hidden="true" focusable="false" data-hang="50 12">
       <defs>
         <linearGradient id={`g${id}`} x1="0.2" y1="0" x2="0.8" y2="1">
           <stop offset="0" stopColor={a} />
           <stop offset="0.55" stopColor={b} />
           <stop offset="1" stopColor={c} />
         </linearGradient>
+        <radialGradient id={`l${id}`} data-light="" cx=".3" cy=".22" r=".6">
+          <stop offset="0" stopColor="#fff7da" stopOpacity={metal === "gold" ? 0.7 : 0.25} />
+          <stop offset="1" stopColor="#ffe9ae" stopOpacity="0" />
+        </radialGradient>
       </defs>
+      <g data-swing="">
       {/* ring */}
       <circle cx="50" cy="22" r="13" fill="none" stroke="var(--gold-deep)" strokeWidth="5" />
       {/* tag */}
+      <g data-edge=""><circle cx="50" cy="80" r="46" fill="var(--gold-deep)" /></g>
+      <g data-body="">
       <circle cx="50" cy="80" r="46" fill={`url(#g${id})`} />
+      <circle cx="50" cy="80" r="46" fill={`url(#l${id})`} />
       {/* one faint engraved line */}
-      <path d="M26 86 C 38 72, 50 98, 74 80" fill="none" stroke="var(--gold-deep)" strokeWidth="3" strokeLinecap="round" opacity="0.55" />
+      <path data-front="" d="M26 86 C 38 72, 50 98, 74 80" fill="none" stroke="var(--gold-deep)" strokeWidth="3" strokeLinecap="round" opacity="0.55" />
+      <circle data-back="" display="none" cx="50" cy="80" r="36" fill="none" stroke="var(--gold-deep)" strokeWidth="3" opacity="0.55" />
+      </g>
+      </g>
     </svg>
   );
 }
