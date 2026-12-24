@@ -37,6 +37,7 @@ async function send(req: Request) {
     name: get("name").slice(0, 120),
     email: get("email").slice(0, 200),
     website: get("website").slice(0, 300),
+    ...(get("doubt") && { doubt: get("doubt").slice(0, 200) }), // only when they wrote one on the Work page
   };
   if (!entry.name || !EMAIL.test(entry.email) || !entry.website) return json({ ok: false }, 422);
 
@@ -56,6 +57,7 @@ async function send(req: Request) {
     `Name: ${entry.name}`,
     `Email: ${entry.email}`,
     `Website: ${entry.website}`,
+    ...(entry.doubt ? [`Their buyers’ doubt: ${entry.doubt}`] : []),
   ].join("\n");
 
   try {

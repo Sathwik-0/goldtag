@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Pinyon_Script, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
+import ButtonTouch from "@/components/ButtonTouch";
 import SkipLink from "@/components/SkipLink";
+import TagTouch from "@/components/TagTouch";
 import TopBar from "@/components/TopBar";
 import { site } from "@/content/copy";
 
@@ -60,6 +62,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: LIVE }} />
       </head>
       <body>
+        <ButtonTouch />
+        <TagTouch />
         <SkipLink />
         <TopBar />
         {children}

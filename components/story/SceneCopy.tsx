@@ -1,7 +1,9 @@
 // The words of each home scene, as real HTML. Placement and motion come from the story CSS and engine.
 import Link from "next/link";
-import { hero, method, work, terms, fit, auditForm, type Block } from "@/content/copy";
+import { hero, method, work, terms, fit, auditForm, selectedWork, type Block } from "@/content/copy";
 import type { CopyId } from "@/lib/story/scenes";
+import { allPieces, workPage } from "@/content/work";
+import { Art } from "../work/Art";
 import AuditForm from "../AuditForm";
 import { StoryFooter } from "../Footer";
 import Questions from "./Questions";
@@ -38,6 +40,26 @@ export function HeroCopy() {
       <p className="label hero__scroll" aria-hidden="true">{hero.scroll}</p>
       {/* the painting moves by itself for as long as it is on screen, so there is a way to hold it (WCAG 2.2.2); shown by Story.tsx once it plays */}
       <button type="button" className="label hero__hold" data-hold="" hidden><span>{hero.hold}</span><span className="sr-only"> {hero.holdWhat}</span></button>
+    </div>
+  );
+}
+
+// Scene 12: three pieces of work on the parchment, each under the doubt it answers. Each opens large on /work.
+function Shown() {
+  return (
+    <div className="shown">
+      <h2 className="h-section">{selectedWork.headline}</h2>
+      <ul className="shown__row">
+        {workPage.home.map((id) => allPieces.find((x) => x.id === id)!).map((x) => (
+          <li key={x.id} style={{ "--ratio": x.ratio } as React.CSSProperties}>
+            <Link href={`/work#${x.id}`}>
+              <span className="shown__q">{x.q}</span>
+              <Art id={x.id} ratio={x.ratio} sizes="(max-width: 899px) 60vw, 28vw" alt={`${x.brand}, ${x.title}`} />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p className="shown__end"><Link href="/work" className="btn">{selectedWork.seeAll}</Link><span className="label">{selectedWork.cardLine}</span></p>
     </div>
   );
 }
@@ -100,6 +122,7 @@ export default function SceneCopy({ id, email, end, caption }: { id: CopyId; ema
     case "hero": return <HeroCopy />;
     case "s04": case "s05": case "s06": return <TextBlock b={method[id]} end={end} />;
     case "s08": case "s09": case "s10": return <TextBlock b={work[id]} end={end} />;
+    case "s12": return <Shown />;
     case "cap": return <div className="cap"><p className="cap__line">{caption}</p></div>;
     case "terms": return <Terms />;
     case "fit": return <Fit end={end} />;

@@ -25,7 +25,7 @@ type Opts = {
 
 const FILMS = ["s02", "s03", "s04", "s05", "s06", "s09", "s10", "s11", "s13", "s14", "s15", "s17", "s18", "s19"];
 const PHONE_FILMS = FILMS.filter((f) => f !== "s18" && f !== "s19");
-const ORDER = ["s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s10", "s11", "s13", "s14", "s15", "s16", "s17", "s18", "s19"];
+const ORDER = ["s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18", "s19"];
 type Pt = { x: number; y: number };
 const BOWL: Pt = { x: 0.578, y: 0.632 }; // the bowl in s01, image uv: scene 2's flash and breakup start here
 const TAG: Pt = { x: 0.930, y: 0.614 }; // the tag in s06's last frame: scene 7's flood pours from here
@@ -47,7 +47,7 @@ const ENDS: Record<string, [string, string]> = {
   s13: ["s13_first", "s13_last"], s14: ["s14_first", "s14_last"], s15: ["s15", "s15_last"], s17: ["s16", "s17_last"],
   s18: ["s18", "s18"], s19: ["s19_last", "s19_last"],
 };
-const HELD: Record<string, string> = { s01: "s01", s07: "s08", s08: "s08", s16: "s16" }; // scenes that are one painting
+const HELD: Record<string, string> = { s01: "s01", s07: "s08", s08: "s08", s12: "s11_last", s16: "s16" }; // scenes that are one painting
 // phone crop centres at a film's first and last frame (scripts/cut_frames.py), for points given in whole image uv
 const CROP: Record<string, number> = { s01: 0.53, s02_last: 0.70, s06: 0.82, s08: 0.25, s09: 0.45 };
 // words that sit over busy paint get bare paper behind them (laptops): where it has gone, how strong, which side
@@ -142,6 +142,7 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
   // the slow push in on scenes that are one painting; films carry their own movement
   const heldZoom = (id: string, y: number) => {
     if (id === "s01") return 1 + (phone ? 0.03 : 0.15) * span(y, T.s01, T.s02);
+    if (id === "s12") return 1; // the parchment scene 11 ended on, lying still under the work
     if (id === "s16") return 1 + 0.06 * span(y, T.s16 - AR("s16") * H, T.s17 - AR("s17") * H);
     return 1 + 0.10 * span(y, T.s07 - AR("s07") * H, T.s09); // the open sky of scenes 7 and 8 is one painting
   };

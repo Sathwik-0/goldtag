@@ -6,7 +6,7 @@ import type { NextConfig } from "next";
 // a short hash of every painting, frame and loop in public/, put on their URLs (lib/story/asset.ts)
 function assetVersion() {
   const h = createHash("sha1");
-  for (const dir of ["films", "stills", "hero", "oddbone"]) {
+  for (const dir of ["films", "stills", "hero", "oddbone", "work"]) {
     const root = join(process.cwd(), "public", dir);
     for (const f of (readdirSync(root, { recursive: true, withFileTypes: true })).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name)).sort()) {
       h.update(f.slice(root.length)).update(readFileSync(f));
@@ -70,6 +70,7 @@ const nextConfig: NextConfig = {
       { source: "/stills/:path*", headers: immutable },
       { source: "/hero/:path*", headers: immutable },
       { source: "/oddbone/:file(.+\\.webp)", headers: immutable },
+      { source: "/work/:file(.+\\.(?:webp|mp4))", headers: immutable },
     ];
   },
 };
