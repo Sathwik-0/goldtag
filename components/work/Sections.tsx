@@ -1,15 +1,16 @@
 // The five projects of the work page, each in a world of its own. Used whole on /work and one at a time on /work/<project>.
 import Link from "next/link";
-import { topBar } from "@/content/copy";
 import { projects, workPage as w, type Project, type ProjectId } from "@/content/work";
-import { asset } from "@/lib/story/asset";
 import { Art, PieceLink, Tag } from "./Art";
 import Doubts from "./Doubts";
+import Land from "./Land";
 import Loop from "./Loop";
 import Paste from "./Paste";
 import Ring from "./Ring";
+import Second from "./Second";
 import Snow from "./Snow";
 import Walk from "./Walk";
+import Yours from "./Yours";
 
 function Oddbone({ x }: { x: Project }) {
   return (
@@ -29,6 +30,7 @@ function Oddbone({ x }: { x: Project }) {
         <header>
           <p className="wk-say">{w.compare.q}</p>
           <h3 id="h-vs" className="h-section">{w.compare.title}</h3>
+          <Second />
         </header>
         {[["weak", w.compare.weak], ["strong", w.compare.strong] as const].map(([id, s]) => {
           const side = s as typeof w.compare.weak;
@@ -51,17 +53,7 @@ function Oddbone({ x }: { x: Project }) {
           {x.pieces.filter((p) => p.video).map((p) => <li key={p.id}><h4>{p.q}</h4><Loop id={p.video!} name={p.title} ratio={p.ratio} /></li>)}
         </ul>
       </section>
-      <section className="wk-land" aria-labelledby="h-land">
-        <div>
-          <h3 id="h-land" className="h-section">{w.landing.title}</h3>
-          <p className="body-copy">{w.landing.body}</p>
-          <Link href="/oddbone" className="btn">{w.landing.button}</Link>
-        </div>
-        <Link href="/oddbone" className="wk-land__pic" tabIndex={-1} aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={asset("/work/landing.webp")} alt="" width={1440} height={900} loading="lazy" decoding="async" />
-        </Link>
-      </section>
+      <Land pieces={x.pieces} />
     </div>
   );
 }
@@ -125,13 +117,8 @@ export function ProjectSection({ id }: { id: ProjectId }) {
 /** The last frame on the wall is empty: it is for the visitor. */
 export function Blank({ next }: { next?: Project }) {
   return (
-    <section className="wk-blank" data-bar="dark" aria-labelledby="h-blank">
-      <div className="wk-blank__print">
-        <p className="label">{w.blank.line}</p>
-        <h2 id="h-blank" className="h-hero">{w.blank.title}</h2>
-        <Link href="/contact" className="btn">{topBar.auditLong}</Link>
-        <p>{w.blank.under}</p>
-      </div>
+    <section className="wk-blank" data-bar="dark" aria-label={w.blank.line}>
+      <Yours />
       {next && (
         <p className="wk-blank__more">
           <Link className="link" href="/work">{w.one.all}</Link>

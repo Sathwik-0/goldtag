@@ -2,7 +2,7 @@
 // The opening: the work hangs on gold threads in the dark around one sentence, and scrolling flies you through it.
 // Each piece has a place on a ring and a depth; its size and distance from the centre both come from that depth.
 // Without scripts or with reduced motion the pieces simply hang there (positions from CSS variables).
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { workPage, projects } from "@/content/work";
 import { src } from "./Art";
 import { clamp, smooth, useScrub } from "./useScrub";
@@ -24,7 +24,7 @@ function place(i: number, cam: number, W: number, H: number) {
   const rise = tall ? Math.sign(Math.sin(a)) * Math.max(0.86, Math.abs(Math.sin(a))) : Math.sin(a);
   const h = (tall ? 0.33 : 0.5) * H, w = h / HUNG[i][2];
   return {
-    x: (Math.cos(a) * (tall ? 0.5 : 0.64) * W) / d, y: (rise * (tall ? 0.53 : 0.8) * H) / d, w, h, s: 1 / d,
+    x: (Math.cos(a) * (tall ? 0.5 : H < 480 ? 0.78 : 0.64) * W) / d, y: (rise * (tall ? 0.53 : 0.8) * H) / d, w, h, s: 1 / d,
     o: smooth(clamp((FAR - d) / 0.75)) * clamp((d - NEAR) / 0.16),
   };
 }
@@ -40,9 +40,25 @@ export default function Flight() {
         visibility: "visible", width: `${at.w.toFixed(0)}px`, height: `${at.h.toFixed(0)}px`, opacity: at.o.toFixed(3), zIndex: String(100 - i),
         transform: `translate(-50%,-50%) translate(${at.x.toFixed(1)}px,${at.y.toFixed(1)}px) scale(${at.s.toFixed(4)})`,
       });
-      c.toggleAttribute("data-up", at.y < -0.1 * H);
+      c.dataset.s = at.s.toFixed(3);
+      c.toggleAttribute("data-up", at.y < -0.1 * H || Math.abs(at.x) > 0.34 * W); // no thread runs down behind the words
     });
   });
+  // the room answers the mouse a little: near pieces move more than far ones
+  useEffect(() => {
+    const el = root.current;
+    if (!el || !document.documentElement.classList.contains("live") || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const cards = [...el.querySelectorAll<HTMLElement>(".wk-hung")];
+    let raf = 0, tx = 0, ty = 0, x = 0, y = 0;
+    const tick = () => {
+      x += (tx - x) * 0.07; y += (ty - y) * 0.07;
+      for (const c of cards) { const k = Number(c.dataset.s) || 0; c.style.translate = `${(x * 34 * k * k).toFixed(1)}px ${(y * 22 * k * k).toFixed(1)}px`; }
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.002 ? requestAnimationFrame(tick) : 0;
+    };
+    const move = (e: PointerEvent) => { tx = 1 - (2 * e.clientX) / window.innerWidth; ty = 1 - (2 * e.clientY) / window.innerHeight; if (!raf) raf = requestAnimationFrame(tick); };
+    el.addEventListener("pointermove", move);
+    return () => { cancelAnimationFrame(raf); el.removeEventListener("pointermove", move); };
+  }, []);
   return (
     <header className="wk-open" ref={root} data-bar="dark">
       <div className="wk-open__screen">
@@ -50,7 +66,7 @@ export default function Flight() {
           {HUNG.map(([id, a, r], i) => {
             const d = FIRST + i * GAP, rad = (a * Math.PI) / 180;
             return (
-              <span key={id} className="wk-hung" data-up={Math.sin(rad) < -0.25 ? "" : undefined}
+              <span key={id} className="wk-hung" data-piece={id} data-s={(1 / d).toFixed(3)} data-up={Math.sin(rad) < -0.25 ? "" : undefined}
                 style={{ "--x": (Math.cos(rad) * 0.64 / d).toFixed(3), "--y": (Math.sin(rad) * 0.8 / d).toFixed(3), "--s": (1 / d).toFixed(3), "--r": r, "--o": smooth(clamp((FAR - d) / 0.75)).toFixed(2) } as React.CSSProperties}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={src(id, true)} alt="" width={720} height={Math.round(720 * r)} decoding="async" loading={i < 7 ? "eager" : "lazy"} />

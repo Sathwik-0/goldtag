@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import Flight from "@/components/work/Flight";
+import Jump from "@/components/work/Jump";
 import Lens from "@/components/work/Lens";
 import { Blank, ProjectSection } from "@/components/work/Sections";
 import { projects, workPage } from "@/content/work";
@@ -21,6 +22,7 @@ export default function Work() {
           <Flight />
           {projects.map((x) => <ProjectSection key={x.id} id={x.id} />)}
           <Blank />
+          <Jump />
         </Lens>
       </main>
       <Footer />

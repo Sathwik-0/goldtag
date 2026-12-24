@@ -2,7 +2,9 @@
 // The large view. Any link with data-piece inside opens here: the piece as big as the screen allows, the doubt, what
 // the ad does and why. Arrow keys, swipe and buttons move through the same project; Escape closes; the address keeps
 // the piece (/work#receipt), so one piece can be sent as a link. Native <dialog>: focus and Escape come with it.
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { allPieces, projects, workPage } from "@/content/work";
 import { src } from "./Art";
 import Loop from "./Loop";
@@ -21,7 +23,7 @@ export default function Lens({ children }: { children: React.ReactNode }) {
     if (!box.current?.open) box.current?.showModal();
     box.current?.scrollTo(0, 0);
   };
-  const step = (by: number) => { if (set) open(set.pieces[(i + by + set.pieces.length) % set.pieces.length].id); };
+  const step = (by: number) => { box.current?.removeAttribute("data-grown"); if (set) open(set.pieces[(i + by + set.pieces.length) % set.pieces.length].id); };
 
   useEffect(() => {
     const fromAddress = () => {
@@ -39,14 +41,31 @@ export default function Lens({ children }: { children: React.ReactNode }) {
     const a = (e.target as HTMLElement).closest<HTMLElement>("[data-piece]");
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     e.preventDefault();
-    open(a.dataset.piece!);
+    const next = a.dataset.piece!, img = a.querySelector("img");
+    if (!img || !document.startViewTransition || !document.documentElement.classList.contains("live")) { open(next); return; }
+    // the piece itself grows into the large view
+    img.style.viewTransitionName = "piece";
+    let big: HTMLElement | null = null;
+    const vt = document.startViewTransition(() => {
+      img.style.viewTransitionName = "";
+      box.current?.setAttribute("data-grown", "");
+      flushSync(() => open(next));
+      big = box.current?.querySelector<HTMLElement>(".wk-lens__art img, .wk-lens__art video") ?? null;
+      if (big) big.style.viewTransitionName = "piece";
+    });
+    vt.finished.catch(() => {}).then(() => { if (big) big.style.viewTransitionName = ""; });
   };
+  // the pieces on either side are fetched ahead, so turning the page is instant
+  useEffect(() => {
+    if (!set) return;
+    for (const by of [1, set.pieces.length - 1]) new Image().src = src(set.pieces[(i + by) % set.pieces.length].id);
+  }, [set, i]);
   const touch = useRef<{ x: number; y: number } | null>(null);
   return (
     <div onClick={onClick}>
       {children}
       <dialog ref={box} className="wk-lens" aria-label={t.label}
-        onClose={() => { setId(null); window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search); }}
+        onClose={() => { box.current?.removeAttribute("data-grown"); setId(null); window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search); }}
         onKeyDown={(e) => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); }}
         onTouchStart={(e) => { touch.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }}
         onTouchEnd={(e) => {
@@ -72,6 +91,7 @@ export default function Lens({ children }: { children: React.ReactNode }) {
               <p>{piece.how}</p>
               <h3 className="label">{t.why}</h3>
               <p>{piece.why}</p>
+              {set.id === "oddbone" && <p><Link className="link" href={`/oddbone/${piece.id}`}>{t.page}</Link></p>}
             </div>
             <div className="wk-lens__bar label">
               <button type="button" onClick={() => step(-1)}>{t.prev}</button>

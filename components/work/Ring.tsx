@@ -2,7 +2,7 @@
 // Diet Coke: a sheet of brushed metal with a ring pull in it. Scrolling flies you through the hole of the ring to all
 // twelve pieces behind it. The picture is one SVG whose view closes in on the hole, so its edge stays sharp.
 import { useRef } from "react";
-import type { Project } from "@/content/work";
+import { workPage, type Project } from "@/content/work";
 import { PieceLink, Tag } from "./Art";
 import { clamp, smooth, useScrub } from "./useScrub";
 
@@ -24,9 +24,9 @@ export default function Ring({ project }: { project: Project }) {
   return (
     <section ref={root} id={project.id} className="wk-ring" aria-labelledby={`h-${project.id}`}>
       <div className="wk-ring__screen">
-        <ul className="wk-ring__wall">
+        <div className="wk-ring__wall"><p>{workPage.places}</p><ul>
           {project.pieces.map((x) => <li key={x.id}><PieceLink piece={x} sizes="(max-aspect-ratio: 1/1) 33vw, 17vw" /></li>)}
-        </ul>
+        </ul></div>
         <div className="wk-ring__front">
           <svg className="wk-ring__sheet" viewBox="-336 -231 672 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <defs>

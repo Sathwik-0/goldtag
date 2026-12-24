@@ -165,6 +165,7 @@ export const auditForm = {
     name: "Name",
     email: "Work email",
     website: "Brand website",
+    doubt: "What stops your buyers",
     emailLike: "name@brand.com", // the browser shows it when the address is not complete
   },
   sending: "SENDING",

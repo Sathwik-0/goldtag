@@ -11,7 +11,14 @@ export default function Walk({ project }: { project: Project }) {
   const root = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const room = () => Math.max(0, (track.current?.scrollWidth ?? 0) - window.innerWidth);
-  useScrub(root, (p) => { if (track.current) track.current.style.transform = `translate3d(${(-clamp((p-0.04) / 0.92) * room()).toFixed(1)}px,0,0)`; }, WIDE);
+  useScrub(root, (p) => {
+    const el = track.current;
+    if (!el) return;
+    const x = clamp((p-0.04) / 0.92) * room();
+    el.style.transform = `translate3d(${(x * -1).toFixed(1)}px,0,0)`;
+    // each lamp comes on as you reach its print
+    el.querySelectorAll<HTMLElement>("li").forEach((li) => li.toggleAttribute("data-lit", li.offsetLeft + li.offsetWidth * 0.62 < x + window.innerWidth));
+  }, WIDE);
   // Tab reaches prints further along the wall: walk there
   const onFocus = (e: React.FocusEvent) => {
     const el = root.current, li = (e.target as HTMLElement).closest<HTMLElement>("li");
