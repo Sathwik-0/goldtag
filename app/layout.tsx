@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Pinyon_Script, Source_Serif_4 } from "next/font/google";
+import { Caveat_Brush, Geist, Geist_Mono, Pinyon_Script, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import ButtonTouch from "@/components/ButtonTouch";
+import Radio from "@/components/Radio";
 import SkipLink from "@/components/SkipLink";
 import TagTouch from "@/components/TagTouch";
 import TopBar from "@/components/TopBar";
+import Wall from "@/components/wall/Wall";
 import { site } from "@/content/copy";
 
 const serif = Source_Serif_4({
@@ -22,6 +24,9 @@ const script = Pinyon_Script({
   subsets: ["latin"],
   weight: "400",
 });
+
+// the pen on the pet wall; fetched only when the wall is opened
+const hand = Caveat_Brush({ variable: "--font-hand", subsets: ["latin"], weight: "400", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -56,7 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       suppressHydrationWarning
       lang="en"
-      className={`${serif.variable} ${sans.variable} ${mono.variable} ${script.variable} antialiased`}
+      className={`${serif.variable} ${sans.variable} ${mono.variable} ${script.variable} ${hand.variable} antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: LIVE }} />
@@ -67,6 +72,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SkipLink />
         <TopBar />
         {children}
+        <Radio />
+        <Wall />
       </body>
     </html>
   );

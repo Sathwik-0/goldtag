@@ -7,6 +7,7 @@ import { liveMain, liveQuiet } from "@/content/nav";
 import { siteEmail } from "@/lib/env";
 import Wordmark from "./Wordmark";
 import Todo from "./Todo";
+import WallLink from "./wall/WallLink";
 import StillPicture from "./story/StillPicture";
 import { scenes } from "@/lib/story/scenes";
 
@@ -25,9 +26,9 @@ export function StoryFooter() {
         </p>
       </div>
       <nav className="foot__row label" aria-label="Footer">
-        <span className="foot__place">{site.place}</span>
+        <span className="foot__top"><span className="foot__place">{site.place}</span><WallLink /></span>
         <ul className="foot__links">
-          {liveMain.map((n) => (
+          {liveMain.filter((n) => n.foot !== false).map((n) => (
             <li key={n.href}><Link href={n.href}>{n.label}</Link></li>
           ))}
         </ul>

@@ -8,6 +8,7 @@ import { liveMain, liveQuiet } from "@/content/nav";
 import { footer, topBar } from "@/content/copy";
 import StillPicture from "./story/StillPicture";
 import Wordmark from "./Wordmark";
+import WallLink from "./wall/WallLink";
 
 export default function Menu({ ref, path }: { ref: Ref<HTMLDialogElement>; path: string }) {
   const [over, setOver] = useState<string | null>(null);
@@ -54,6 +55,7 @@ export default function Menu({ ref, path }: { ref: Ref<HTMLDialogElement>; path:
             ))}
           </ul>
         )}
+        <WallLink onClick={close} />
       </nav>
       <a href={path === "/" ? "#audit" : path === "/contact" ? "#form" : "/contact"} className="btn btn--solid menu__audit" onClick={close}>
         {topBar.auditLong}
