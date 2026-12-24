@@ -101,7 +101,7 @@ export const workPage = {
   },
   doubts: { label: "What they’re thinking", open: "Open the ad" },
   moving: { title: "Three of them move.", line: "The same ads as eight second videos. They play without sound, because that’s how most feeds start.", play: "Play", pause: "Pause" },
-  landing: { title: "Then the page picks up the same doubt.", body: "Pick an ad. The page opens on its doubt and answers that first. Nine ads, nine openings, one page.", pick: "Pick an ad", button: "Open this page" },
+  landing: { title: "Then the site picks up the same doubt.", body: "Pick an ad. It opens a site made to match, and that site answers its doubt first. Nine ads, nine sites, one made up brand.", pick: "Pick an ad", button: "Open this site" },
   shake: { title: "Go on. Shake it.", line: "The whole post, in thirteen seconds." },
   lens: { how: "What the ad does", why: "Why I made it this way", prev: "Previous", next: "Next", close: "Close", page: "See the page it opens", of: "of", label: "One piece, large" },
   blank: { title: "What doubt is stopping your buyers?", line: "This one’s blank. It’s for your brand.", under: "Free. Within a week. No call.",

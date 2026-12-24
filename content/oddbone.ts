@@ -14,20 +14,21 @@ export const formula = [
   ["Chondroitin", 100],
 ] as const;
 
-// One opening for each ad. The headline picks up what the ad promised, in the ad's own colour, and the
-// section that answers that ad's doubt moves up to second place. `/oddbone` alone opens like FOUND.
+// One site for each ad: its own opening (components/odd/Tops.tsx), colours and lettering (app/oddbone/tops.css).
+// The headline picks up what the ad promised and the doubt it raised is answered first. `/oddbone` alone is FOUND.
 export type Part = "hon" | "weigh" | "rec" | "wk" | "rev" | "can";
-export type Opening = { name: string; doubt: string; head: readonly string[]; body: string; bg: string; ink: string; head2?: string; dark?: boolean; first?: Part };
+// `after` is the order of the sections under it; a section the opening already answers is left out.
+export type Opening = { name: string; doubt: string; head: readonly string[]; body: string; bg: string; ink: string; dark?: boolean; after: readonly Part[] };
 export const openings = {
-  found: { name: "Found", doubt: "Will he eat it?", bg: "#f5b81f", ink: "#10352e", head: ["He eats it,", "or you", "don’t pay."], body: "A daily chew that helps support his hips and joints. A few come first. If he walks away, that’s the end of it." },
-  receipt: { name: "The receipt", doubt: "What’s in it?", bg: "#cf2a1c", ink: "#fff4de", dark: true, first: "rec", head: ["Nothing", "left off", "the list."], body: "Four actives, 1,000 mg in every chew, no secret blends. A few come first. If he walks away, you don’t pay." },
-  "week-eight": { name: "Week eight", doubt: "How will I know?", bg: "#1b5a40", ink: "#ffeebb", head2: "#f8d765", dark: true, first: "wk", head: ["Film him", "before he", "starts."], body: "Film him getting up today. Week 1 starts when his chews land. Film him again in week 8, then decide for yourself." },
-  cancel: { name: "Cancel", doubt: "Can I stop?", bg: "#f5afbd", ink: "#3d0b1c", first: "can", head: ["As easy", "to stop as", "to start."], body: "One tap stops it. A few come first, and if he walks away there’s nothing to stop." },
-  "blank-review": { name: "Blank review", doubt: "Can I trust the reviews?", bg: "#2158e8", ink: "#ffffff", dark: true, first: "rev", head: ["No stars", "yet. Ask", "your dog."], body: "We won’t give ourselves any. A few chews come first. If he walks away, you don’t pay." },
-  breakfast: { name: "Breakfast", doubt: "Will I remember?", bg: "#ffcf8a", ink: "#3d0b1c", first: "weigh", head: ["He’ll", "remind", "you."], body: "Put it in his bowl. He won’t let you forget breakfast. It helps support his hips and joints. A few come first, and if he walks away, you don’t pay." },
-  "eaten-worse": { name: "Eaten worse", doubt: "Is it worth the money?", bg: "#b99ff2", ink: "#2b1145", first: "weigh", head: ["This one’s", "meant to", "be eaten."], body: "90¢ a chew. Under 25 lb that’s one a day, and bigger dogs get two or three. A few come first. If he walks away, you don’t pay." },
-  stairs: { name: "The stairs", doubt: "Should I ask my vet?", bg: "#4a1a10", ink: "#ffeec4", dark: true, first: "rec", head: ["Ask your", "vet first.", "Then us."], body: "If stairs got harder, see your vet before you try anything. This is a daily chew that helps support his hips and joints. Everything in it is below, so you can show them." },
-  "how-many-chews": { name: "How many", doubt: "How much does he need?", bg: "#ff9340", ink: "#10352e", first: "weigh", head: ["One, two", "or three", "a day."], body: "It depends how heavy he is. Find his weight below and you’ll see his number and his price. A few come first." },
+  found: { name: "Found", doubt: "Will he eat it?", bg: "#f5b81f", ink: "#10352e", after: ["hon", "weigh", "rec", "wk", "rev", "can"], head: ["He eats it,", "or you", "don’t pay."], body: "A daily chew that helps support his hips and joints. A few come first. If he walks away, that’s the end of it." },
+  receipt: { name: "The receipt", doubt: "What’s in it?", bg: "#cf2a1c", ink: "#fff4de", dark: true, after: ["rec", "hon", "weigh", "wk", "can"], head: ["Nothing", "left off", "the list."], body: "Four actives, 1,000 mg in every chew, no secret blends. A few come first. If he walks away, you don’t pay." },
+  "week-eight": { name: "Week eight", doubt: "How will I know?", bg: "#1b5a40", ink: "#ffeebb", dark: true, after: ["hon", "rec", "weigh", "can"], head: ["Film him", "before he", "starts."], body: "Film him getting up today. Week 1 starts when his chews land. Film him again in week 8, then decide for yourself." },
+  cancel: { name: "Cancel", doubt: "Can I stop?", bg: "#f5afbd", ink: "#3d0b1c", after: ["weigh", "rec", "hon", "wk"], head: ["As easy", "to stop as", "to start."], body: "One tap stops it. A few come first, and if he walks away there’s nothing to stop." },
+  "blank-review": { name: "Blank review", doubt: "Can I trust the reviews?", bg: "#2158e8", ink: "#ffffff", dark: true, after: ["hon", "rec", "weigh", "wk", "can"], head: ["No stars", "yet. Ask", "your dog."], body: "We won’t give ourselves any. A few chews come first. If he walks away, you don’t pay." },
+  breakfast: { name: "Breakfast", doubt: "Will I remember?", bg: "#ffcf8a", ink: "#3d0b1c", after: ["weigh", "rec", "hon", "can"], head: ["He’ll", "remind", "you."], body: "Put it in his bowl. He won’t let you forget breakfast. It helps support his hips and joints. A few come first, and if he walks away, you don’t pay." },
+  "eaten-worse": { name: "Eaten worse", doubt: "Is it worth the money?", bg: "#b99ff2", ink: "#2b1145", after: ["weigh", "can", "rec", "hon"], head: ["This one’s", "meant to", "be eaten."], body: "90¢ a chew. Under 25 lb that’s one a day, and bigger dogs get two or three. A few come first. If he walks away, you don’t pay." },
+  stairs: { name: "The stairs", doubt: "Should I ask my vet?", bg: "#4a1a10", ink: "#ffeec4", dark: true, after: ["rec", "wk", "hon", "weigh"], head: ["Ask your", "vet first.", "Then us."], body: "If stairs got harder, see your vet before you try anything. This is a daily chew that helps support his hips and joints. Everything in it is below, so you can show them." },
+  "how-many-chews": { name: "How many", doubt: "How much does he need?", bg: "#ff9340", ink: "#10352e", after: ["weigh", "hon", "rec", "can"], head: ["One, two", "or three", "a day."], body: "It depends how heavy he is. Pick the dog nearest his size and you’ll see his number and his price. A few come first." },
 } as const satisfies Record<string, Opening>;
 export type AdId = keyof typeof openings;
 export const adIds = Object.keys(openings) as AdId[];
@@ -42,9 +43,19 @@ export const odd = {
   skip: "Skip to the button",
   tapped: {
     label: "You tapped",
-    head: "Nine ads. Nine openings.",
-    body: "Every ad picks up one doubt. Tap it, and the page opens on that doubt and answers it first.",
+    head: "Nine ads. Nine sites.",
+    body: "Every ad picks up one doubt. Tap it, and it opens a site made to match, which answers that doubt first.",
     close: "Close",
+  },
+  tops: {
+    found: { small: "One daily hip and joint chew.", photo: "A black and white photo of the chew, lying under a sofa beside a tennis ball." },
+    receipt: { rows: [["Actives in every chew", "1,000 mg"], ["Secret blends", "None"]], pay: [["Three days of chews", "$0.00"], ["Postage", "$0.00"], ["Card needed today", "No"]], total: "To pay today", zero: "$0.00" },
+    cancel: { bar: "Your chews", start: "Start", stop: "Stop" },
+    review: { none: "0", noneOf: "reviews so far", bars: ["5 stars", "4 stars", "3 stars", "2 stars", "1 star"], sort: "Sort by", low: "Lowest first" },
+    breakfast: { time: "8:02", from: "Your dog", notes: [["8:00", "Breakfast?"], ["8:01", "Breakfast."], ["8:02", "BREAKFAST."]], now: "now" },
+    worse: { slipper: "Your slipper", slipperNote: "Not meant to be eaten", slipperPrice: "$48", eaten: "Already eaten", chew: "One Oddbone chew", chewNote: "Meant to be eaten", sample: "Sample prices", slipperAlt: "A green slipper with its toe chewed off and the stuffing out.", chewAlt: "An Oddbone chew, whole." },
+    stairs: { alt: "An old dog sits at the bottom of a tall staircase, looking up." },
+    many: { pick: "Pick your dog", sizes: ["Under 25 lb", "25 to 60 lb", "Over 60 lb"], day: "a day", guide: "Sample guide. Check with your vet." },
   },
   hero: {
     jar: "An Oddbone jar with the whole formula on the front: glucosamine HCl 500 mg, MSM 250 mg, green lipped mussel 150 mg, chondroitin 100 mg, secret blends none.",
@@ -91,6 +102,7 @@ export const odd = {
     board: ["Is he getting up", "easier?"],
     week: "week",
     first: "film him first",
+   
     last: "film him again. you tell us.",
     rule: "same floor, same time of day, no treats in your hand",
     start: "His first chew is on",
