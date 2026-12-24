@@ -1802,8 +1802,16 @@ svg[data-hang][data-held] { cursor: grabbing !important; }
   .sv-offer:nth-of-type(2), .sv-offer:nth-of-type(3) { grid-column: auto; display: block; padding-bottom: clamp(72px, 14svh, 160px); }
   .sv-offer:nth-of-type(2) { padding-right: clamp(20px, 3vw, 52px); }
   .sv-offer:nth-of-type(3) { padding-left: clamp(20px, 3vw, 52px); }
-  .sv-offer:nth-of-type(n + 2) .sv-offer__plate { height: auto; aspect-ratio: 4 / 3; margin-bottom: 1.9rem; }
+  .sv-offer:nth-of-type(2) .sv-offer__plate, .sv-offer:nth-of-type(3) .sv-offer__plate { height: auto; aspect-ratio: 4 / 3; margin-bottom: 1.9rem; }
+  .sv-offer:nth-of-type(4) { grid-template-columns: 5fr 8fr; }
+  .sv-offer:nth-of-type(4) .sv-offer__plate { height: min(76svh, 48vw); }
 }
+/* the ad and the page it opens, side by side and whole */
+.sv-pair { display: flex; justify-content: center; align-items: center; gap: clamp(14px, 2.4vw, 40px); padding: clamp(22px, 2.6vw, 44px); background: #efc04a; }
+.sv-offer .sv-pair img { position: static; width: auto; height: auto; min-width: 0; max-width: 46%; max-height: 100%; object-fit: contain; transform: none; box-shadow: 0 14px 34px rgb(60 36 0 / 0.32); }
+.sv-pair img + img { border-radius: 12px; }
+.sv-offer__example { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1.1rem; margin-top: 1.4rem; }
+.sv-offer__example span { font-size: var(--text-step--1, 0.875rem); }
 .sv-say { position: relative; overflow: hidden; }
 .sv-say > :not(.pic) { position: relative; }
 @media (min-width: 900px) { .sv-say { min-height: 86svh; display: flex; flex-direction: column; justify-content: center; } .sv-fit > div { padding-block: clamp(56px, 9svh, 96px); } }

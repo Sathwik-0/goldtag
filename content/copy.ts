@@ -3,13 +3,13 @@
 // `todo` marks a block Sathwik has not written yet: visible as [TODO] in development, hidden in production.
 // `draft` marks wording that is shown for review at Stop B and is not final.
 
-import { pilotAnswer, pilotGet, pilotLine, pilotPrice } from "./offer";
+import { pageAnswer, pagePrice, pilotAnswer, pilotGet, pilotLine, pilotPrice } from "./offer";
 
 export const site = {
   name: "Goldtag",
   wordmark: "goldtag.",
-  homeTitle: "Goldtag | Ads for pet wellness brands that answer buyers’ doubts", // approved 2026-12-22
-  description: "I read what pet owners ask and worry about before they buy, then make the ad that answers it. Start with a free audit.", // search and link previews, 2026-12-23
+  homeTitle: "Goldtag | Ads and pages for pet wellness brands that answer buyers’ doubts", // approved 2026-12-22
+  description: "I read what pet owners ask and worry about before they buy, then make the ads and pages that answer it. Start with a free audit.", // search and link previews, 2026-12-23
   longLine: "Understand what makes people choose. Create work that gives them a reason.",
   skipLink: "Skip to the free audit",
   skipToMain: "Skip to the page",
@@ -26,7 +26,7 @@ export const topBar = {
 export const hero = {
   headline: "They almost bought. I find out why they didn’t.",
   subline:
-    "I read what your customers ask and worry about before they buy, then make the ad that answers it. For pet wellness brands.",
+    "I read what your customers ask and worry about before they buy, then make the ads and pages that answer it. For pet wellness brands.",
   button: "Find what stops my buyers",
   free: "Free. Within a week. No call.", // 2026-12-23: right under the button, on the first screen
   underButton:
@@ -114,6 +114,10 @@ export const questions = {
     {
       q: "What do I get?",
       a: "A short read of your buyers: their reasons, their doubts and the words they use. Then finished ads made from it, ready to run.",
+    },
+    {
+      q: "Do you make pages too?",
+      a: pageAnswer,
     },
     {
       q: "How do we know it worked?",
@@ -274,6 +278,13 @@ export const pages = {
         get: pilotGet,
         give: "A short call. You run the ads, or give me access and I run them. The ad budget always stays yours.",
         then: "We compare the ads with what you run today. If they don’t beat it, you stop there and keep every one.",
+      },
+      {
+        // 2026-12-24: the video sells pages, so the site does too. The example is the Found ad and its page, both on /work
+        when: "If the ad needs a page", name: "The page", price: pagePrice, example: { href: "/oddbone/found", label: "Open this page", note: "Concept. Made up brand." },
+        get: "One page that picks up the same doubt as the ad and answers it first. I write it, design it and build it.",
+        give: "A short call, your product photos and the facts I can use.",
+        then: "Your ad and your page tell the same story.",
       },
       {
         when: "Only if the pilot earns it", name: "Monthly", price: "Agreed after the pilot",
