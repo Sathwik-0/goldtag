@@ -2223,4 +2223,4 @@ main + footer.scene[data-scene="s20"] > :is(.fig, .copy), .live main + footer.sc
 /* sideways phones: only the record, no word beside it */
 @media (max-height: 479px) { .radio { --d: 48px; } .radio__word { display: none; } }
 @media (scripting: none) { .radio { display: none; } }
-@media (max-width: 599px) { body:has(.nope) .radio { --up: -8px; } }
+@media (max-width: 599px) { body:has(.nope):not(:has(.topbar[data-away])) .radio { --up: -8px; } }
