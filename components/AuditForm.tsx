@@ -4,9 +4,10 @@
 // When it sends, Sirius brightens and the fields make way for the thanks line, set large, with one place to go next.
 // Each field is a pane of clear glass over the painting (globals.css, "glass fields"): the label
 // with a small line icon sits inside the pane, the pane tilts a little, the words stay level.
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { auditForm } from "@/content/copy";
+import { DOUBT_KEY } from "@/lib/doubt";
 import Todo from "./Todo";
 import Turnstile from "./Turnstile";
 
@@ -17,6 +18,7 @@ const icons = {
   name: <path d="M8 8.2a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2ZM3 13.6c.6-2.6 2.6-4 5-4s4.4 1.4 5 4" />,
   email: <path d="M2.5 4.2h11v7.6h-11zM2.8 4.6 8 8.8l5.2-4.2" />,
   website: <path d="M8 13.5A5.5 5.5 0 1 0 8 2.5a5.5 5.5 0 0 0 0 11ZM2.5 8h11M8 2.5c1.6 1.6 2.2 3.4 2.2 5.5S9.6 11.9 8 13.5C6.4 11.9 5.8 10.1 5.8 8S6.4 4.1 8 2.5" />,
+  doubt: <path d="M5.6 6.1A2.4 2.4 0 1 1 8.9 8.4c-.6.3-.9.7-.9 1.4M8 12.4v.4" />,
 } as const;
 const Icon = ({ name }: { name: keyof typeof icons }) => (
   <svg className="audit-form__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">{icons[name]}</svg>
@@ -24,12 +26,17 @@ const Icon = ({ name }: { name: keyof typeof icons }) => (
 
 const TURNSTILE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
+// a doubt written on the Work page's blank poster, waiting in this tab
+const still = () => () => {};
+const written = () => { try { return sessionStorage.getItem(DOUBT_KEY) ?? ""; } catch { return ""; } };
+
 export default function AuditForm({ email, tone = "dark" }: { email?: string; tone?: "light" | "dark" }) {
   const [status, setStatus] = useState<Status>("idle");
   const [stub, setStub] = useState(false);
   const [tries, setTries] = useState(0);
   const id = useId();
   const f = auditForm.fields;
+  const doubt = useSyncExternalStore(still, written, () => "");
   const said = useRef<HTMLParagraphElement>(null);
   const sent = status === "sent";
   // the button that had the focus is gone: put it on the thanks line, so the keyboard and screen readers stay here
@@ -52,6 +59,7 @@ export default function AuditForm({ email, tone = "dark" }: { email?: string; to
       if (!res.ok || !data.ok) throw new Error("send failed");
       setStub(Boolean(data.stub));
       setStatus("sent");
+      try { sessionStorage.removeItem(DOUBT_KEY); } catch { /* nothing kept */ }
       document.getElementById("sirius")?.closest("svg")?.classList.add("is-bright");
     } catch {
       setStatus("error");
@@ -82,6 +90,12 @@ export default function AuditForm({ email, tone = "dark" }: { email?: string; to
         <label htmlFor={`${id}-website`}><Icon name="website" />{f.website}</label>
         <input id={`${id}-website`} name="website" type="text" inputMode="url" autoComplete="url" pattern=".*\S.*" required maxLength={300} />
       </div>
+      {doubt && (
+        <div className="audit-form__field" style={{ "--tilt": "0.6deg" } as React.CSSProperties}>
+          <label htmlFor={`${id}-doubt`}><Icon name="doubt" />{f.doubt}</label>
+          <input key={doubt} id={`${id}-doubt`} name="doubt" type="text" defaultValue={doubt} maxLength={200} />
+        </div>
+      )}
       {/* Honeypot: hidden from people, filled in by bots. */}
       <div className="hp" aria-hidden="true">
         <label htmlFor={`${id}-company`}>Company</label>

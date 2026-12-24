@@ -20,6 +20,16 @@ export default function NopeArt({ alt }: { alt: string }) {
     addEventListener("pointermove", move, { passive: true });
     return () => { removeEventListener("pointermove", move); cancelAnimationFrame(raf); };
   }, []);
+  // tap the tag on the collar and the light runs over it again
+  useEffect(() => {
+    const tap = (e: PointerEvent) => {
+      const g = box.current?.querySelector<HTMLElement>(".nope__glint"), r = g?.getBoundingClientRect();
+      if (!g || !r || (e.target as Element).closest("a, button") || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+      g.getAnimations({ subtree: true }).forEach((a) => { a.currentTime = 900; a.play(); });
+    };
+    addEventListener("pointerdown", tap, { passive: true });
+    return () => removeEventListener("pointerdown", tap);
+  }, []);
   return (
     <div ref={box} className="nope__art">
       <StillPicture name="nope" alt={alt} priority />
