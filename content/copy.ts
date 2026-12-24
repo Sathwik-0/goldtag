@@ -53,6 +53,9 @@ export const captions = {
   s19: "Small things, well placed, begin to grow.",
 } as const;
 
+// scene 15: the questions of scene 8, on slips around the golden tag
+export const doubtSlips = ["Is it safe for my dog?", "Will my cat eat it?", "Does it have what the label says?"] as const;
+
 export type Block = { label?: string; headline: string; body: string };
 
 export const method: Record<"s04" | "s05" | "s06", Block> = {

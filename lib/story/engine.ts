@@ -7,6 +7,7 @@ import { FrameLoader } from "./loader";
 import { asset } from "./asset";
 import { diag, note } from "./diag";
 import { createStarfall } from "./starfall";
+import { createAnswers, tagAt } from "./answers";
 
 type Opts = {
   canvas: HTMLCanvasElement;
@@ -113,7 +114,18 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
   const arrive = (id: string, y: number) => clamp((y - (T[id] - AR(id) * H)) / (AR(id) * H));
   // how far the scene's own film has run: from its top at the top of the screen until the next scene starts arriving
   // laptops: scene 6 steps back toward the right as it plays, so the man clears the words (its cream ground carries on)
-  const s06Room = (p: number): Partial<Layer> => (phone ? {} : { zoom: 1 - 0.17 * smooth(clamp((p - 0.1) / 0.5)), ox: 1, oy: 1 });
+  // wide but upright windows (a phone asking for the desktop site, a tablet stood up): he steps up and back, words below
+  const shape = () => canvas.clientWidth / Math.max(1, canvas.clientHeight);
+  const upright = () => !phone && shape() < 1;
+  const s06Room = (p: number): Partial<Layer> => {
+    if (phone) return {};
+    const k = smooth(clamp((p - 0.1) / 0.5));
+    const z = 1 - 0.47 * k;
+    return upright() ? { zoom: z, oy: 0.3, sx: 0.22 * z * k } : { zoom: 1 - 0.17 * k, ox: 1, oy: 1 };
+  };
+  // screens narrower than the halo: step back until the whole ring fits between the sides
+  // (phones only as far as their narrow film reaches)
+  const s15Fit = (): Partial<Layer> => ({ zoom: Math.min(1, Math.max(phone ? shape() / 0.5625 : 0, (0.5 * shape()) / (RING + 0.02))) });
   // laptops: on screens squarer than the painting its sides are cut; scene 13 keeps its left edge in view, then steps
   // back as it becomes the plan, so the whole framed plan shows beside the words
   const s13Fit = (l: Layer, p: number): Layer => {
@@ -122,6 +134,8 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     const w = smooth(clamp((p - 0.62) / 0.3));
     return { ...l, sx: (-(1 - sa / ia) / 2) * (1 - w), zoom: 1 - (1 - sa / ia) * w };
   };
+  const fitted = (id: string, l: Layer, p: number): Layer =>
+    id === "s06" ? { ...l, ...s06Room(p) } : id === "s13" ? s13Fit(l, p) : id === "s15" ? { ...l, ...s15Fit(), melt: 0.03 + 0.13 * (1 - smooth(clamp(p / 0.5))) } : l;
   const film = (id: string, y: number) =>
     clamp((y - T[id]) / Math.max(1, SPAN[id] ? Math.min(SPAN[id] * H, Hs[id] - 0.8 * H) : Hs[id] - 0.8 * H));
   const span = (y: number, from: number, to: number) => clamp((y - from) / Math.max(1, to - from));
@@ -139,7 +153,7 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     diag.drew(id, Boolean(f));
     const l = f ? { key: f.key, src: f.bmp, w: f.bmp.width, h: f.bmp.height } : still(ENDS[id][p < 0.5 ? 0 : 1]);
     if (!l) return null;
-    return id === "s06" ? { ...l, ...s06Room(p) } : id === "s13" ? s13Fit(l, p) : l;
+    return fitted(id, l, p);
   };
   // two neighbouring frames and how far the reader is between them, so a film moves on every screen refresh instead of
   // stepping. At rest it settles on the nearer frame, so nobody is left looking at a double exposure.
@@ -153,7 +167,7 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     if (!a || !b || !flow) return null;
     const layer = (x: { key: string; bmp: ImageBitmap }): Layer => {
       const l: Layer = { key: x.key, src: x.bmp, w: x.bmp.width, h: x.bmp.height };
-      return id === "s06" ? { ...l, ...s06Room(p) } : id === "s13" ? s13Fit(l, p) : l;
+      return fitted(id, l, p);
     };
     return { a: layer(a), b: layer(b), t, mode: MODE.film, flow };
   };
@@ -240,14 +254,14 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     if (id === "s16") {
       // push through the halo: the ring grows past the edges of the screen with the canopy inside it
       const z = 1 + 2.4 * t * t;
-      a.zoom = z;
+      a.zoom = (a.zoom ?? 1) * z;
       const c = toScreen({ x: 0.5, y: 0.5 }, a);
       const tall = Math.max(1, (canvas.clientWidth / Math.max(1, H)) / (a.w / a.h));
       b.zoom = (b.zoom ?? 1) * (1.18 - 0.18 * easeOut(t));
-      return { a, b, mode: MODE.portal, t, portal: { ...c, r: RING * tall * z } };
+      return { a, b, mode: MODE.portal, t, portal: { ...c, r: RING * tall * a.zoom }, drift: t };
     }
     if (id === "s17") b.zoom = (a.zoom ?? 1); // the film opens on the same canopy: carry its size over
-    return { a, b, mode: MODE.crossfade, t: smooth(t), ...(id === "s18" ? { drift: 1 - t } : {}) };
+    return { a, b, mode: MODE.crossfade, t: smooth(t), ...(id === "s18" || id === "s15" ? { drift: 1 - t } : {}) };
   };
 
   // one scene on its own
@@ -262,7 +276,7 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     }
     if (HELD[id]) { const a = opens(id, y); return a && { a, mode: MODE.none, t: 0 }; }
     const p = film(id, y);
-    const drift = id === "s18" ? 0 : 1; // the constellation is drawn over scene 18, so its painting stands still
+    const drift = id === "s18" || id === "s15" ? 0 : 1; // the constellation and the engraving are drawn over these two, so they stand still
     const [share, name] = SETTLE[id] ?? [1, ""];
     const a = frame(id, p / share);
     if (!a) return null;
@@ -293,8 +307,8 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
       const t = span(y, T.s07 - AR("s07") * H, T.s08);
       const a = ends("s06", y), b = opens("s08", y);
       if (!a || !b) return null;
-      const tag = inCrop(TAG, "s06"), za = a.zoom ?? 1;
-      const from = toScreen(phone ? tag : { x: 1 + (tag.x - 1) * za, y: 1 + (tag.y - 1) * za }, a);
+      const tag = inCrop(TAG, "s06"), za = a.zoom ?? 1, ox = a.ox ?? 0.5, oy = a.oy ?? 0.5;
+      const from = toScreen(phone ? tag : { x: ox + (tag.x - ox) * za - (a.sx ?? 0), y: oy + (tag.y - oy) * za }, a);
       shot = { a, b, mode: MODE.flood, t: smooth(t), flood: from, flash: { ...from, amt: Math.max(0, 1 - t / 0.18) * 0.8 } };
     } else shot = i > 0 && y < T[id] ? handOver(prev, id, arrive(id, y), y, now) : alone(id, y, now);
 
@@ -340,6 +354,16 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
   };
   if (!phone && !reduce.matches) window.addEventListener("pointermove", onPointer, { passive: true });
   const stars = createStarfall(canvas);
+  const answers = createAnswers(canvas);
+  const answer = (y: number) => {
+    const t = arrive("s16", y), show = smooth(clamp((arrive("s15", y) - 0.55) / 0.45)) * (1 - clamp(t / 0.28));
+    if (show <= 0) return answers.clear();
+    const p = film("s15", y), g = tagAt(p), z = (s15Fit().zoom ?? 1) * (1 + 2.4 * t * t);
+    const img = phone ? { w: 9, h: 16 } : { w: 16, h: 9 }, W = canvas.clientWidth, h = canvas.clientHeight;
+    const c = toScreen({ x: 0.5 + ((phone ? (g.x - 0.5) / 0.3164 : g.x - 0.5)) * z, y: 0.5 + (g.y - 0.5) * z }, img);
+    const tall = Math.max(1, W / Math.max(1, h) / (img.w / img.h));
+    answers.draw(show, p, { x: c.x * W, y: c.y * h, ry: g.ry * z * tall * h });
+  };
 
   // ---- the loop: runs while the canvas has something to show, sleeps otherwise
   let raf = 0;
@@ -425,6 +449,7 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     const over = !phone && real >= (T.s20 ?? Infinity); // the footer covers the screen
     const s = over ? null : paint(y, now);
     if (!s) {
+      answers.clear();
       // nothing to show here (or before the first picture is ready): let the still story through
       const night = phone && y > T.s19 - AR("s19") * H && y < (T.s20 ?? 0);
       if (night) fall(y, now);
@@ -442,6 +467,7 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     }
     comp.resize(canvas);
     comp.draw({ ...s, time: now / 1000 });
+    answer(y);
     // phones: how much of the canvas shows follows the page, not the glide
     setShow(!phone ? s.show ?? 1 : real < T.s02 ? smooth(arrive("s02", real)) : 1 - smooth(arrive("s18", real)));
     fall(y, now);
@@ -506,6 +532,7 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
       window.removeEventListener("resize", onScroll);
       window.removeEventListener("pointermove", onPointer);
       stars.destroy();
+      answers.destroy();
       window.removeEventListener("scroll", firstScroll);
       window.removeEventListener("load", later);
       window.clearTimeout(breath);

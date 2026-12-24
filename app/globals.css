@@ -1991,3 +1991,45 @@ summary { scroll-margin-block: calc(var(--bar-h) + 24px) 24px; }
 }
 .big-text :is(.chapters, .hero__scroll) { display: none !important; }
 @media (max-width: 899px) { .big-text.live .hero__top { background: linear-gradient(to bottom, color-mix(in srgb, var(--cream) 88%, transparent) 86%, transparent); } }
+
+/* ---- scene 15, the doubt, answered (lib/story/answers.ts) ---- */
+.answers { display: none; }
+.live .answers { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; visibility: hidden; overflow: hidden; }
+.answers > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.answers path { fill: none; stroke-linecap: round; stroke-dasharray: 1; }
+.answers__thread { stroke: var(--gold-deep); stroke-width: 1.6; filter: drop-shadow(0 1px 0 color-mix(in srgb, var(--cream) 70%, transparent)); }
+.answers__cut :is(.r, .w) { stroke-width: 1.5; }
+.answers__cut .w { stroke-width: 3.4; }
+.answers__dark { stroke: #6a4710; fill: #6a4710; opacity: 0.78; }
+.answers__light { stroke: #fff1c4; fill: #fff1c4; opacity: 0.75; }
+.answers .p ellipse { stroke: none; }
+.answers__slip {
+  position: absolute; left: 0; top: 0; margin: 0; width: max-content; max-width: min(15em, 21vw); padding: 0.6em 1.15em 0.68em; text-align: center; text-wrap: balance;
+  font-family: var(--font-serif), Georgia, serif; font-size: var(--text-step-2); line-height: 1.22; letter-spacing: -0.005em; color: var(--ink);
+  background: color-mix(in srgb, var(--cream) 95%, transparent); outline-offset: -5px;
+  outline: 1px solid color-mix(in srgb, var(--gold-deep) calc(var(--done, 0) * 100%), color-mix(in srgb, var(--ink) 30%, transparent));
+  box-shadow: 0 10px 26px -14px color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.answers__seal { position: absolute; right: -0.55em; top: -0.55em; width: 1.35em; height: 1.35em; overflow: visible; opacity: var(--done, 0); transform: scale(calc(0.7 + 0.3 * var(--done, 0))); }
+.answers__seal circle { fill: var(--gold); stroke: var(--gold-deep); stroke-width: 1; }
+.answers__seal path { stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; stroke-dashoffset: calc(1 - var(--done, 0)); }
+@media (max-aspect-ratio: 1/1) { .answers__slip { max-width: 72vw; } }
+@media (max-width: 899px) { .answers__slip { font-size: var(--text-step-1); max-width: 12.5em; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 560px) { .answers__slip { font-size: 1rem; max-width: 25vw; } }
+
+/* the four steps stand in a column wherever a row would run them together */
+.terms { container-type: inline-size; }
+@container (max-width: 470px) {
+  .terms__path { grid-template-columns: 1fr; gap: 0; }
+  .terms__path::before { left: 4px; right: auto; top: 8px; bottom: 12px; width: 1px; height: auto; }
+  .terms__path li { padding: 0 0 14px 24px; max-width: none; }
+  .terms__path li::after { top: 3px; }
+}
+
+/* wide but upright windows (a phone asking for the desktop site, a tablet stood up) */
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) {
+  .live .scene[data-scene="s06"] .copy { align-items: flex-end; padding-bottom: 11vh; }
+  .live .scene[data-scene="s06"] .copy__inner { width: min(34rem, 60vw); }
+  .live .scene[data-scene="s06"] :is(.block__body, .h-section, .hair) { max-width: none; }
+  .live .scene[data-scene="s10"] .copy__inner { position: relative; width: min(26rem, 40vw); padding: 28px; background: color-mix(in srgb, var(--cream) 90%, transparent); outline: 1px solid color-mix(in srgb, var(--ink) 26%, transparent); outline-offset: -8px; }
+}
