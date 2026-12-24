@@ -1844,8 +1844,8 @@ svg[data-hang][data-held] { cursor: grabbing !important; }
   .live .scene[data-scene="s18"] { --flow-top: 12svh; --screens-m: 1.4 !important; scroll-margin-top: calc(var(--bar-h) + 20px - 12svh); }
   .live .scene[data-scene="s18"] .fig {
     position: absolute; top: auto; bottom: 0; height: 74svh; z-index: 0;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 70%, transparent);
-    mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 70%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 66%, transparent 96%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 66%, transparent 96%);
   }
   .live .scene[data-scene="s18"] .pic img { height: calc(74svh / 0.8); }
   .live .scene[data-scene="s18"] .copy { padding-bottom: 60svh; }
@@ -2184,7 +2184,7 @@ main + footer.scene[data-scene="s20"] > :is(.fig, .copy), .live main + footer.sc
 
 /* ---------- the sample audit (components/story/SampleAudit.tsx): quotes on paper slips, a gold thread to the ad ---------- */
 .live .scene[data-scene="sample"] { --flow-top: 11svh; }
-.live .scene[data-scene="sample"] .copy { padding-bottom: 60svh; }
+.live .scene[data-scene="sample"] .copy { padding-bottom: 48svh; }
 .live .copy--sample .copy__inner, .copy--sample .copy__inner { width: 100%; max-width: 78rem; margin-inline: auto; }
 .live .copy--sample .copy__inner::before { display: none; }
 .sa { --slip: color-mix(in srgb, var(--cream) 96%, transparent); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr); column-gap: clamp(40px, 6vw, 96px); align-items: start; }
@@ -2228,4 +2228,12 @@ main + footer.scene[data-scene="s20"] > :is(.fig, .copy), .live main + footer.sc
   .sa__pick { display: block; margin-top: 28px; }
   .sa__pick .body-copy { margin: 0.8rem 0 1.4rem; }
 }
+/* the chapter names stand on solid paper while the slips pass under them */
+.chapters:has([href="#s12"][aria-current]) .chapters__list { background: var(--cream); }
+/* the night sky under the form's first screen (app/page.tsx), and the form's own night under the footer's soft edge */
+.dusk { display: none; }
+.live .dusk { display: block; position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+@media (max-width: 899px) { .live .scene[data-scene="s20"] { background: var(--night); } }
+/* laptop: PAUSE stands beside the record, not under it */
+@media (min-width: 900px) { .live .hero__hold:not([hidden]) { right: calc(var(--gutter) + 74px); } }
 .audit__lead { margin: 0.9rem 0 0; font-family: var(--font-serif), Georgia, serif; font-size: var(--text-step-1); line-height: 1.3; color: var(--gold-light); }

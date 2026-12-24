@@ -146,7 +146,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
 
         sections.forEach((sec, i) => {
           const fig = figs[i];
-          const pics = fig.querySelectorAll<HTMLElement>(".pic");
+          const pics = fig.querySelectorAll<HTMLElement>(":scope > .pic");
           const copy = sec.querySelector<HTMLElement>(".copy");
           const flow = sec.hasAttribute("data-flow") || (phone && i === 0);
           // scene 20 is the footer: a plain block at the end of the page that scrolls in whole
@@ -185,6 +185,13 @@ export default function Story({ children }: { children: React.ReactNode }) {
           // the words leave just before the next picture starts to arrive: how much of the screen the next scene has reached
           const next = sections[i + 1]?.dataset;
           const out = next?.chapter === "footer" ? 98 : (next?.scene === "s18" ? DUSK + arriveShare("s17", phone) : arriveShare(next?.scene ?? "", phone)) * 100 + 8;
+          const dusk = fig.querySelector(".dusk");
+          if (dusk) {
+            gsap.fromTo(dusk, { autoAlpha: 0 }, {
+              autoAlpha: 1, ease: "none",
+              scrollTrigger: { trigger: sections[i + 1], start: `top ${DUSK * 100 - 20}%`, end: "top 100%", scrub: true },
+            });
+          }
           let copyIn = 0;
           if (pics.length > 1) {
             gsap.fromTo(pics[1], { autoAlpha: 0 }, {
@@ -207,7 +214,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
           // the canvas paints this scene and has its own push; the constellation over scene 18 must not drift from it
           if (!glOn) gsap.fromTo(fig, { scale: from }, {
             scale: from + (amount - 1), ease: ease.scrub,
-            transformOrigin: fr ? `${((fr[0] + fr[2]) / 2) * 100}% ${((fr[1] + fr[3]) / 2) * 100}%` : "50% 50%",
+            transformOrigin: fr ? `${((fr[0] + fr[2]) / 2) * 100}% ${((fr[1] + fr[3]) / 2) * 100}%` : phone && sec.dataset.scene === "s18" ? "50% 100%" : "50% 50%",
             scrollTrigger: { trigger: sec, start: i === 0 ? "top top" : "top bottom", end: "bottom top", scrub: true },
           });
 
@@ -334,9 +341,17 @@ export default function Story({ children }: { children: React.ReactNode }) {
           // phones: the first screen scrolls like a page, so its words pass under the bar too
           // on a phone the first words scroll away under the bar, so it stays solid until the last line has passed
           if (phone && current <= 1) topbar?.toggleAttribute("data-feather", window.scrollY > 24 && window.scrollY < heroWords());
+          // the ads travel up under the bar while the sample audit follows them
+          if (sections[current + 1]?.dataset.scene === "sample" && window.scrollY > edges[current + 1] - window.innerHeight + 24) topbar?.setAttribute("data-feather", "");
+          else if (!phone && sections[current]?.dataset.scene === "s12") topbar?.removeAttribute("data-feather");
           if (phone) {
             const words = current <= 1 && window.scrollY > 24 ? under?.getBoundingClientRect() : null;
-            html.toggleAttribute("data-words", !!words && words.top < window.innerHeight - 20 && words.bottom > window.innerHeight - 190);
+            // and the record never lies on a scene's words or its button either
+            const covered = [...(sections[current]?.querySelectorAll<HTMLElement>(":scope > .copy[data-on] :is(.block__body, .chapter-audit)") ?? [])].some((el) => {
+              const r = el.getBoundingClientRect();
+              return r.top < window.innerHeight - 12 && r.bottom > window.innerHeight - 80 && r.right > window.innerWidth - 88;
+            });
+            html.toggleAttribute("data-words", covered || (!!words && words.top < window.innerHeight - 20 && words.bottom > window.innerHeight - 190));
           }
         };
         ScrollTrigger.create({

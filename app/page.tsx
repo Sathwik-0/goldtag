@@ -53,6 +53,8 @@ export default function Home() {
               {s.id === "s20" && (
                 <video className="foot-loop" muted playsInline loop preload="none" aria-hidden="true" data-src={asset("/hero/footer-loop.mp4")} />
               )}
+              {/* behind the form as it arrives: the night sky the dusk ends on, so the day never shows again under it */}
+              {s.id === "s16" && <div className="dusk" aria-hidden="true"><StillPicture name="s17_last" alt="" /></div>}
               {s.id === "s18" && <CanisMajor />}
             </figure>
             {s.copy && (
