@@ -15,7 +15,8 @@ const HUNG: [string, number, number][] = [
 ];
 const NEAR = 0.62, FAR = 2.5, GAP = 0.27, FIRST = 1.12;
 
-function place(i: number, cam: number, W: number, H: number) {
+// `clear` is half the size of the words: a hanging piece never crosses them or their buttons
+function place(i: number, cam: number, W: number, H: number, clear: { x: number; y: number }) {
   const d = FIRST + i * GAP - cam;
   if (d < NEAR || d > FAR) return null;
   const tall = W < H;
@@ -24,18 +25,28 @@ function place(i: number, cam: number, W: number, H: number) {
   // upright screens: above and below the words, never beside them
   const rise = tall ? Math.sign(Math.sin(a)) * Math.max(0.86, Math.abs(Math.sin(a))) : Math.sin(a);
   const h = (tall ? 0.33 : 0.5) * H, w = h / HUNG[i][2];
+  let x = (Math.cos(a) * (tall ? 0.5 : H < 480 ? 0.78 : 0.64) * W) / d, y = (rise * (tall ? 0.53 : 0.8) * H) / d;
+  if (tall) y = Math.sign(y) * Math.max(Math.abs(y), clear.y + h / d / 2);
+  else if (Math.abs(rise) < 0.6) x = Math.sign(x) * Math.max(Math.abs(x), Math.min(clear.x + w / d / 2, W / 2 - w / d / 2));
+  else if (y > 0) y = Math.max(y, clear.y + h / d / 2);
   return {
-    x: (Math.cos(a) * (tall ? 0.5 : H < 480 ? 0.78 : 0.64) * W) / d, y: (rise * (tall ? 0.53 : 0.8) * H) / d, w, h, s: 1 / d,
+    x, y, w, h, s: 1 / d,
     o: smooth(clamp((FAR - d) / 0.75)) * clamp((d - NEAR) / 0.16),
   };
 }
 
 export default function Flight() {
   const root = useRef<HTMLElement>(null);
+  const words = useRef({ at: "", x: 0, y: 0 });
   useScrub(root, (p, el) => {
     const W = window.innerWidth, H = window.innerHeight, cam = p * (HUNG.length - 5) * GAP; // the last few still hang there when the page moves on
+    const size = `${W}x${H}`;
+    if (words.current.at !== size || p === 0) {
+      const box = el.querySelector<HTMLElement>(".wk-open__words")!, links = [...box.querySelectorAll("li")].map((l) => l.getBoundingClientRect());
+      words.current = { at: size, x: (Math.max(...links.map((r) => r.right)) - Math.min(...links.map((r) => r.left))) / 2 + 18, y: box.offsetHeight / 2 + 16 };
+    }
     el.querySelectorAll<HTMLElement>(".wk-hung").forEach((c, i) => {
-      const at = place(i, cam, W, H);
+      const at = place(i, cam, W, H, words.current);
       if (!at) { c.style.visibility = "hidden"; return; }
       Object.assign(c.style, {
         visibility: "visible", width: `${at.w.toFixed(0)}px`, height: `${at.h.toFixed(0)}px`, opacity: at.o.toFixed(3), zIndex: String(100 - i),
@@ -79,8 +90,8 @@ export default function Flight() {
           <h1 className="h-hero">{workPage.headline}</h1>
           <p className="body-copy">{workPage.line}</p>
           <nav aria-label={workPage.index}>
-            <ul className="wk-open__index label">
-              {projects.map((x) => <li key={x.id}><a href={`#${x.id}`}>{x.name}</a></li>)}
+            <ul className="wk-open__index">
+              {projects.map((x) => <li key={x.id}><a href={`#${x.id}`} className="btn btn--chip">{x.name}</a></li>)}
             </ul>
           </nav>
         </div>

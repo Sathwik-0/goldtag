@@ -1,4 +1,5 @@
 "use client";
+// The section stands on the ad's own ink colour, so the page in its paper colour always stands out from it.
 // Pick an ad and the landing page beside it opens on the same doubt: real captures of the nine openings of /oddbone.
 import Link from "next/link";
 import { useState } from "react";
@@ -12,9 +13,9 @@ export default function Land({ pieces, to }: { pieces: Piece[]; to: string }) {
   const [on, setOn] = useState<AdId>("found");
   const c = openings[on];
   return (
-    <div className="wk-landing" style={{ "--bg": c.bg, "--to": to } as React.CSSProperties}>
+    <div className="wk-landing" style={{ "--bg": c.ink, "--to": to } as React.CSSProperties}>
     <div className="wk-melt wk-melt--rise" aria-hidden="true" />
-    <section className="wk-land" aria-labelledby="h-land" data-bar={"dark" in c ? "dark" : undefined} style={{ "--bg": c.bg, "--fg": c.ink, "--to": to } as React.CSSProperties}>
+    <section className="wk-land" aria-labelledby="h-land" data-bar={!("dark" in c) ? "dark" : undefined} style={{ "--bg": c.ink, "--fg": c.bg, "--page": c.bg, "--to": to } as React.CSSProperties}>
       <div className="wk-land__words">
         <h3 id="h-land" className="h-section">{w.title}</h3>
         <p className="body-copy">{w.body}</p>

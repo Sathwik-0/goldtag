@@ -38,8 +38,8 @@ function Oddbone({ x, to }: { x: Project; to: string }) {
       </section>
       <section className="wk-vs" aria-labelledby="h-vs">
         <header>
-          <p className="wk-say">{w.compare.q}</p>
-          <h3 id="h-vs" className="h-section">{w.compare.title}</h3>
+          <p className="wk-say"><mark>{w.compare.q}</mark></p>
+          <h3 id="h-vs" className="h-section">{w.compare.title.split(/(?<=\.) /).map((l) => <span key={l}>{l} </span>)}</h3>
           <Second />
         </header>
         {[["weak", w.compare.weak], ["strong", w.compare.strong] as const].map(([id, s]) => {

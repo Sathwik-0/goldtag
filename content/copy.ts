@@ -11,36 +11,36 @@ export const site = {
   longLine: "Understand what makes people choose. Create work that gives them a reason.",
   skipLink: "Skip to the free audit",
   skipToMain: "Skip to the page",
-  place: "GOLDTAG · HYDERABAD, INDIA",
+  place: "Goldtag · Hyderabad, India",
 } as const;
 
 export const topBar = {
-  menu: "MENU",
-  close: "CLOSE",
-  audit: "FREE AUDIT", // the bar; 2026-12-23, was the audit's name, which a first visitor does not know yet
-  auditLong: "GET MY FREE AUDIT", // chapter ends, page endings, menu
+  menu: "Menu",
+  close: "Close",
+  audit: "Free audit", // the bar; 2026-12-23, was the audit's name, which a first visitor does not know yet
+  auditLong: "Get my free audit", // chapter ends, page endings, menu
 } as const;
 
 export const hero = {
   headline: "They almost bought. I find out why they didn’t.",
   subline:
     "I read what your customers ask and worry about before they buy, then make the ad that answers it. For pet wellness brands.",
-  button: "FIND WHAT STOPS MY BUYERS",
+  button: "Find what stops my buyers",
   free: "Free. Within a week. No call.", // 2026-12-23: right under the button, on the first screen
   underButton:
     "You get the 3 doubts most likely stopping your buyers, in pet owners’ own words, and one ad concept that answers the biggest. No ad account access. Yours to keep, hire me or not.",
-  scroll: "SCROLL",
-  hold: "PAUSE",
-  play: "PLAY",
+  scroll: "Scroll",
+  hold: "Pause",
+  play: "Play",
   holdWhat: "the moving painting", // for screen readers, after PAUSE or PLAY
 } as const;
 
 export const chapters = {
-  method: "DOUBT TO GOLD",
-  work: "THE WORK",
-  terms: "THE TERMS",
-  questions: "QUESTIONS",
-  audit: "ALMOST BOUGHT AUDIT",
+  method: "Doubt to gold",
+  work: "The work",
+  terms: "The terms",
+  questions: "Questions",
+  audit: "Almost Bought Audit",
 } as const;
 
 // One line for each scene that had no words, from the doubt to the answer. Approved by Sathwik, 2026-12-22.
@@ -60,17 +60,17 @@ export type Block = { label?: string; headline: string; body: string };
 
 export const method: Record<"s04" | "s05" | "s06", Block> = {
   s04: {
-    label: "CUSTOMER RESEARCH",
+    label: "Customer research",
     headline: "I find it.",
     body: "Your buyers already wrote down why they chose you, and what almost stopped them. I read all of it and sort every reason and every doubt.",
   },
   s05: {
-    label: "STATIC ADS, UGC AND META CAMPAIGNS",
+    label: "Static ads, UGC and Meta campaigns",
     headline: "I make it.",
     body: "I take the biggest doubt and turn its answer into ads: images, short videos and the lines that open them.",
   },
   s06: {
-    label: "PILOT FIRST",
+    label: "Pilot first",
     headline: "You keep what sells.",
     body: "Start with one small paid test. Keep running the ads that beat what you run today.",
   },
@@ -82,12 +82,12 @@ export const work: Record<"s08" | "s09" | "s10", Block> = {
     body: "Is it safe for my dog? Will my cat eat it? Does it have what the label says? Each question needs its own answer.",
   },
   s09: {
-    label: "CUSTOMER RESEARCH",
+    label: "Customer research",
     headline: "Research and ads are one job here.",
     body: "The person who reads your reviews makes your ads. If I can’t point an ad back to something a customer said, it stays out.",
   },
   s10: {
-    label: "FINISHED ADS",
+    label: "Finished ads",
     headline: "Static ads and UGC, made to be tested.",
     body: "Each doubt gets a few versions with different opening lines, so you can see which one works. If you want, I run them as Meta campaigns too.",
   },
@@ -95,8 +95,8 @@ export const work: Record<"s08" | "s09" | "s10", Block> = {
 
 export const selectedWork = {
   headline: "See it done.",
-  cardLine: "CONCEPTS · NOT CLIENTS",
-  seeAll: "SEE ALL WORK",
+  cardLine: "Concepts · Not clients",
+  seeAll: "See all work",
 } as const;
 
 export const terms = {
@@ -113,8 +113,8 @@ export const terms = {
   pricing:
     "Every brand’s doubt is different, so every pilot is too. We talk first, then I send you one fixed price.",
   more: "See what you get at each step", // 2026-12-23
-  path: ["ALMOST BOUGHT AUDIT (FREE)", "SHORT CALL", "YOUR FIXED QUOTE", "THE PILOT"],
-  disclosureLabel: "FULL DISCLOSURE",
+  path: ["Almost Bought Audit (free)", "Short call", "Your fixed quote", "The pilot"],
+  disclosureLabel: "Full disclosure",
   meta: "Want me to run your Meta campaigns too? I can, with your access. The ad budget always stays yours.",
   honesty:
     "I don’t promise sales numbers. I show you what the tests say, even when it’s too early to tell.",
@@ -168,9 +168,9 @@ export const auditForm = {
     doubt: "What stops your buyers",
     emailLike: "name@brand.com", // the browser shows it when the address is not complete
   },
-  sending: "SENDING",
+  sending: "Sending",
   search: "Tell me your brand and get the 3 doubts most likely stopping your buyers, and one ad concept that answers the biggest. Free, within a week.",
-  button: "SEND FOR MY AUDIT",
+  button: "Send for my audit",
   // {email} is replaced with SITE_EMAIL; the sentence after "Or" is dropped when SITE_EMAIL is not set
   underButton: "Your audit comes by email within a week. No call, no ad account access. Yours to keep, hire me or not.",
   orWrite: "Or write to {email}.",
@@ -183,7 +183,7 @@ export const auditForm = {
 
 export const footer = {
   tagline: "Not ads that shout. Ads that answer.",
-  otherWork: "OTHER WORK",
+  otherWork: "Other work",
 } as const;
 
 export const pages = {
@@ -315,7 +315,7 @@ export const pages = {
     headline: "This page wandered off.",
     // approved 2026-12-22
     line: "I looked everywhere. Try one of these tags instead.",
-    home: "TAKE ME HOME",
+    home: "Take me home",
   },
 } as const;
 

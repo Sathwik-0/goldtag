@@ -35,9 +35,9 @@ export default function Second() {
             {step === "ready" && <p className="body-copy">{t.why}</p>}
             {step === "strongAsk" && <p className="body-copy">{t.point}</p>}
             <p className="wk-second__do">
-              {step === "ready" && <button type="button" className="btn" autoFocus disabled={!loaded} onClick={() => setStep("weak")}>{t.first}</button>}
-              {step === "weakAsk" && <button type="button" className="btn" autoFocus onClick={() => setStep("strong")}>{t.next}</button>}
-              {step === "strongAsk" && <button type="button" className="btn" autoFocus onClick={() => box.current?.close()}>{t.both}</button>}
+              {step === "ready" && <button type="button" className="btn btn--solid" autoFocus disabled={!loaded} onClick={() => setStep("weak")}>{t.first}</button>}
+              {step === "weakAsk" && <button type="button" className="btn btn--solid" autoFocus onClick={() => setStep("strong")}>{t.next}</button>}
+              {step === "strongAsk" && <button type="button" className="btn btn--solid" autoFocus onClick={() => box.current?.close()}>{t.both}</button>}
               {step === "strongAsk" && <button type="button" className="wk-second__quiet label" onClick={() => setStep("ready")}>{t.again}</button>}
             </p>
           </div>
