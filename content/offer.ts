@@ -10,5 +10,11 @@ export const pilotGet = "A short read of your buyers, then 6 finished static ads
 export const pilotAnswer =
   "Pilots start from $250. That covers a short read of your buyers and 6 static ads on one doubt: 3 ways to answer it, each with 2 opening lines. If you need video or more ads, I send one fixed price after a short call. Nothing starts until you say yes. Ad spend is separate and stays in your own account.";
 
+// pages, added 2026-12-24 (Athindra: the site should sell pages as well as ads). They are not part of the $250 pilot, and
+// their price is not decided: no number until he gives one.
+export const pagePrice = "One fixed price";
+export const pageAnswer =
+  "Yes. The ad brings the doubt, and the page answers it before anything else. Pages aren’t part of the $250 pilot. I send one fixed price after a short call, and nothing starts until you say yes.";
+
 // under the finished ad of the sample audit
 export const auditOrPilot = "The free audit gives you the concept. Finished ads like this one come with the pilot.";

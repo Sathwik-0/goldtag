@@ -2,7 +2,14 @@
 
 ## Now
 
-**Next:** Athindra reviews the draft PR of branch `sell-first` (PR 20) on its preview. Nothing in it is live until his yes. PRs 16 to 19 are merged and live.
+**Next:** Athindra looks at the preview of branch `pages`. Nothing in it is live until his yes. PRs 16 to 20 are merged and live (PR 20 on 2026-12-24, on his word).
+
+### Pages as a service (branch `pages`, 2026-12-24)
+His words: the launch video should promote pages and ads, and the site should be updated to match.
+- **Services:** a fourth offer, The page, between the pilot and monthly. Its picture is the real Found ad next to the page it opens, both whole, marked as a concept for a made up brand, with a link to `/oddbone/found`.
+- **Price:** none decided, so it says One fixed price and the answer says pages are not part of the $250 pilot. The words are in `content/offer.ts` (`pagePrice`, `pageAnswer`). His exact pilot words are unchanged.
+- **Also changed:** the hero line, the search title and description, and one new question, Do you make pages too?
+- **Checked on the build** in Chrome at 360, 390, 1024 and 1440 wide: services, home, no sideways scroll, no console errors. Not checked: real phones, Safari, Firefox.
 
 ### Sell first (branch `sell-first`, PR 20, 2026-12-24)
 Athindra sent a review of the live site (8/10) and asked for it to be fixed. This replaces the earlier decision to keep all 20 scenes.

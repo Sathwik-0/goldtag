@@ -6,12 +6,13 @@ import PageHero from "@/components/PageHero";
 import StillPicture from "@/components/story/StillPicture";
 import { fit, pages, questions, terms, topBar } from "@/content/copy";
 
-// Services, rebuilt 2026-12-23: the three ways to work together in the order a brand meets them (find one doubt,
-// answer it, keep going), each with its price, what you get, what you give and what happens then.
+// Services, rebuilt 2026-12-23: the ways to work together in the order a brand meets them (find one doubt,
+// answer it, give the ad a page, keep going), each with its price, what you get, what you give and what happens then.
 const p = pages.services;
 const art = [
   { still: "s15", at: "50% 50%", alt: "One golden tag shines in the sky inside a rainbow halo." },
   { still: "s13_first", at: "24% 50%", alt: "An engraving of a crew lowering the golden bowl onto a marble plinth with a winch." },
+  null, // the page: a real ad and the page it opens
   { still: "s06_first", at: "78% 50%", alt: "A young man in a green robe kneels and clips a gold tag onto a golden retriever’s collar." },
 ];
 
@@ -20,6 +21,24 @@ export const metadata: Metadata = {
   description: `${p.headline} ${p.line}`,
   alternates: { canonical: "/services" },
 };
+
+function OfferPlate({ art: a }: { art: (typeof art)[number] }) {
+  if (a)
+    return (
+      <div className="sv-offer__plate" style={{ "--at": a.at } as React.CSSProperties}>
+        <StillPicture name={a.still} alt={a.alt} sizes="(max-width: 899px) 100vw, 100vw" />
+      </div>
+    );
+  // both pictures are shown whole, never cropped
+  return (
+    <div className="sv-offer__plate sv-pair">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/work/found-s.webp" alt="A concept ad for Oddbone, a made up brand: a found poster taped to a yellow wall." loading="lazy" decoding="async" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/work/land/found-p.webp" alt="The page that ad opens, on a phone. Its first line: He eats it, or you don’t pay." loading="lazy" decoding="async" />
+    </div>
+  );
+}
 
 export default function Services() {
   return (
@@ -36,9 +55,7 @@ export default function Services() {
 
         {p.offers.map((o, i) => (
           <section key={o.name} className="sv-offer" aria-labelledby={`sv-${i}`}>
-            <div className="sv-offer__plate" style={{ "--at": art[i].at } as React.CSSProperties}>
-              <StillPicture name={art[i].still} alt={art[i].alt} sizes="(max-width: 899px) 100vw, 100vw" />
-            </div>
+            <OfferPlate art={art[i]} />
             <div className="sv-offer__copy">
               <p className="label">{o.when}</p>
               <h2 id={`sv-${i}`} className="h-section">{o.name}</h2>
@@ -49,6 +66,12 @@ export default function Services() {
                 <div><dt className="label">{p.rows.give}</dt><dd>{o.give}</dd></div>
                 <div><dt className="label">{p.rows.then}</dt><dd>{o.then}</dd></div>
               </dl>
+              {"example" in o && o.example && (
+                <p className="sv-offer__example">
+                  <Link href={o.example.href} className="link">{o.example.label}</Link>
+                  <span>{o.example.note}</span>
+                </p>
+              )}
               {i === 0 && <Link href="/contact" className="btn sv-offer__btn">{topBar.auditLong}</Link>}
             </div>
           </section>
