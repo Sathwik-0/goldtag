@@ -236,7 +236,7 @@ export default function Landing({ ad }: { ad: AdId }) {
 
   // the small button follows once the hero's own button has left, and steps aside for the last, big one
   useEffect(() => {
-    const top = document.getElementById("hero-cta"), end = document.getElementById("try"), bar = stick.current;
+    const cta = document.getElementById("hero-cta"), top = cta?.closest("[data-hold]") ?? cta, end = document.getElementById("try"), bar = stick.current;
     if (!top || !end || !bar || !("IntersectionObserver" in window)) return;
     const seen = new Map<Element, boolean>([[top, true], [end, false]]);
     const io = new IntersectionObserver((es) => {

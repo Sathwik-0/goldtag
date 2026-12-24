@@ -2,7 +2,7 @@
 
 ## Now
 
-**Next:** Athindra reviews branch `fix-home-phone-and-pages` on its private preview: the phone homepage fix and nine different Oddbone sites. Not live until his yes. Everything before it is live.
+**Next:** Athindra reviews branch `tear-and-pull` on its private preview: strips that pull off the FOUND poster and a receipt that tears. Not live until his yes. PR 15 (phone homepage fix, nine Oddbone sites) went live on his word on 2026-12-24.
 
 ### Work page (branch `work-page`, base `go-live`, 2026-12-24)
 He said "build is at a private preview", then "no need to use the present features ... You can create new features or new background also. You have full authority over it."
@@ -72,6 +72,7 @@ Sathwik: "This is the first draft. I wanted to pull up an agent if needed, multi
 
 ### Oddbone landing page, version 2 (branch `oddbone-landing`, PR 10)
 - **Nine sites, one for each ad.** `/oddbone/receipt`, `/oddbone/stairs` and so on. Each has its own opening built from the thing in the ad (`components/odd/Tops.tsx`): poster, till receipt, whiteboard, settings window, review page, lock screen, shop, staircase, shelf of dogs. Its own colours and headline lettering run down the whole page (`app/oddbone/tops.css`), and `after` in `content/oddbone.ts` sets the order of the sections and leaves out one the opening already answers. New renders in `public/oddbone/t`. The approved ads are untouched. The jar now stands beside "It won’t make him a puppy again". The 18 pictures in `public/work/land` are captures of these sites: take them again after any change. `/oddbone` and any mistyped name open like FOUND. "You tapped" opens a picker with all nine.
+- **Paper you can pull (his idea, 2026-12-24).** `components/odd/Paper.tsx`, physics in `components/odd/tear.ts`. FOUND: every strip has a small chew taped to it; pull or tap one and it tears off, falls, and is eaten in three bites; the wall counts what he ate; when all are gone a new poster goes up. THE RECEIPT: pull it down (or press "Tear here") and it rips from the side you hold; the till prints the next of three copies, yours, the vet's, the dog's. On wide screens yours and the vet's stay beside the till. A torn piece is a copy in the `.air` layer, so the page under it never moves. Touch: `pan-down` lets a finger moving up scroll the page; the receipt only takes a downward pull when the page is at the top.
 - **Home on phones, first scene.** The button, the free line and the small print stand on one soft cream sheet with no hard edge; the top bar stays solid until those words have passed, and the record steps aside while they do.
 - **The jar opens.** Three layers (`jshadow`, `jbody`, `jlid`): the lid lifts, one chew hops out, the lid drops. CSS only, off for reduced motion.
 - **New blue section** from the blank review ad: five star shaped holes anyone can press; the stars drop out again.

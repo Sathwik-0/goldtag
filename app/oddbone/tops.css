@@ -38,25 +38,53 @@
 /* ---- 1 found: a poster on a yellow wall ---- */
 .site[data-site="found"] .top { --go: #17150f; --go-ink: #fff9ea; --go-edge: #55503f; background: radial-gradient(90% 80% at 24% 0, #ffd34d, transparent 70%), linear-gradient(160deg, #f5b81f, #e3a10b); }
 .post { display: grid; place-items: center; }
-.post__sheet { position: relative; width: min(100%, 1240px); color: #17150f; rotate: -1deg; filter: drop-shadow(0 2px 2px rgb(70 40 0 / .3)) drop-shadow(10px 22px 22px rgb(90 50 0 / .34)); }
-.post__in { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 0 clamp(20px, 3vw, 52px); align-items: center; padding: clamp(28px, 3.4vw, 54px) clamp(22px, 3.4vw, 56px) clamp(18px, 2vw, 30px);
+.post__sheet { position: relative; width: min(100%, 1240px); color: #17150f; rotate: -1deg; }
+.post__in { box-shadow: 0 2px 4px rgb(70 40 0 / .3), 12px 24px 34px rgb(90 50 0 / .34); display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 0 clamp(20px, 3vw, 52px); align-items: center; padding: clamp(28px, 3.4vw, 54px) clamp(22px, 3.4vw, 56px) clamp(18px, 2vw, 30px);
   background: linear-gradient(97deg, transparent 49.6%, rgb(120 100 60 / .16) 50%, rgb(255 255 255 / .5) 50.4%, transparent 53%), linear-gradient(4deg, transparent 47.6%, rgb(120 100 60 / .13) 48%, rgb(255 255 255 / .4) 48.4%, transparent 51%), radial-gradient(120% 120% at 20% 0, #fffdf4, #f3ead3); }
 .post__tape { position: absolute; z-index: 2; left: 50%; top: -18px; width: 150px; height: 42px; translate: -50% 0; rotate: 2deg; background: linear-gradient(90deg, #d63420, #ea4a33 40%, #d93a25); opacity: .94; clip-path: polygon(0 8%, 3% 0, 6% 9%, 100% 0, 97% 30%, 100% 60%, 98% 100%, 3% 95%, 0 70%, 2% 40%); }
-.post h1 { font-size: min(9.4vw, 17.6svh, 9.4rem); line-height: 1.02; white-space: nowrap; }
+.post h1 { font-size: min(9.4vw, 15.6svh, 9.4rem); line-height: 1.02; white-space: nowrap; }
 .post__side { display: grid; justify-items: start; gap: 12px; }
-.post__side img { display: block; width: 100%; height: auto; max-height: 27svh; object-fit: cover; filter: contrast(1.1) sepia(.12); }
+.post__side img { display: block; width: 100%; height: auto; max-height: 21svh; object-fit: cover; filter: contrast(1.1) sepia(.12); }
 .post__small { font-weight: 900; font-size: clamp(1.2rem, 1.9vw, 1.75rem); letter-spacing: -.04em; line-height: 1.1; }
 .post .go--big { border-radius: 4px; width: 100%; padding-block: 16px 14px; }
-.post__tabs { display: flex; }
-.post__tabs button { flex: 1; min-width: 0; height: clamp(92px, 14svh, 136px); padding: 0; border: 0; border-left: 1.5px dashed rgb(23 21 15 / .4); background: #f3ead3; color: inherit; cursor: pointer; transform-origin: 50% 0; transition: transform .3s cubic-bezier(.23,1,.32,1), background-color .2s; }
-.post__tabs button:first-child { border-left: 0; }
-.post__tabs button:nth-child(3n) { transform: perspective(400px) rotateX(-16deg); background: #ece1c6; }
-.post__tabs button:nth-child(4n + 1) { transform: perspective(400px) rotateX(12deg); background: #f9f2df; }
-.post__tabs button[data-gone] { visibility: hidden; }
-.post__tabs span { display: grid; justify-content: center; writing-mode: vertical-rl; margin: auto; font-weight: 700; font-size: .875rem; line-height: 1.15; letter-spacing: -.02em; white-space: nowrap; }
-.post__tabs b { display: block; font-weight: 900; }
-@media (hover: hover) and (pointer: fine) { .post__tabs button:hover { transform: perspective(400px) rotateX(-34deg) translateY(5px); background: #fffaf0; } }
-.post .top__chew { right: 0; bottom: 1%; }
+.post__tabs { display: flex; padding-inline: 4px; }
+/* one strip: paper, a little chew taped to it. What is left behind is the torn stub */
+.pull { position: relative; flex: 1; min-width: 0; height: 180px; padding: 0; border: 0; background: none; color: #17150f; cursor: grab; touch-action: pan-y; touch-action: pan-down; -webkit-user-select: none; user-select: none; transform-origin: 0 0; transition: rotate .4s cubic-bezier(.3,1.5,.5,1), translate .3s cubic-bezier(.23,1,.32,1); }
+.pull:active { cursor: grabbing; }
+.post__tabs .pull::before { content: ""; position: absolute; inset: 0 1px auto; height: 7px; background: #e6dabd; clip-path: polygon(0 0, 100% 0, 100% 60%, 91% 90%, 80% 45%, 68% 100%, 55% 50%, 43% 85%, 30% 40%, 18% 95%, 8% 55%, 0 80%); visibility: hidden; }
+.post__tabs .pull[data-gone] { cursor: default; pointer-events: none; }
+.post__tabs .pull[data-gone]::before { visibility: visible; }
+.pull[data-gone] > * { visibility: hidden; }
+.pull__p { position: absolute; inset: 0 0 9%; display: grid; background: linear-gradient(rgb(90 60 10 / .2), transparent 9px), #f6eeda; border-left: 1.5px dashed rgb(23 21 15 / .36); box-shadow: 0 5px 7px -2px rgb(80 45 0 / .34); }
+.pull:nth-child(3n) .pull__p { bottom: 13%; background-color: #efe5cc; }
+.pull:nth-child(4n + 1) .pull__p { bottom: 6%; background-color: #fbf5e4; }
+.pull__p > span { writing-mode: vertical-rl; margin: 11px auto auto; font-weight: 700; font-size: .8125rem; line-height: 1.12; letter-spacing: -.025em; white-space: nowrap; }
+.pull__p b { display: block; font-weight: 900; }
+.pull__c { position: absolute; left: 50%; bottom: 0; width: 74px; aspect-ratio: 368 / 182; translate: -50% 0; transform-origin: 50% 50%; margin-bottom: 19px; rotate: 84deg; }
+.pull:nth-child(even) .pull__c { rotate: 97deg; }
+.pull:nth-child(3n + 1) .pull__c { rotate: 79deg; }
+.pull__c img { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; filter: drop-shadow(3px -3px 2px rgb(60 30 0 / .36)); }
+.pull:not([data-gone], [data-bite]) .pull__c img:nth-child(1), .pull[data-bite="1"] .pull__c img:nth-child(2), .pull[data-bite="2"] .pull__c img:nth-child(3), .pull[data-bite="3"] .pull__c img:nth-child(4) { visibility: visible; }
+.pull[data-bite] .pull__c img { animation: chomp .2s cubic-bezier(.23,1,.32,1); }
+.pull__c i { position: absolute; left: 41%; top: -18%; width: 17%; height: 136%; background: linear-gradient(90deg, #d63420, #ea4a33 50%, #d93a25); opacity: .93; rotate: 6deg; }
+.pull[data-bite] .pull__c i { visibility: hidden; }
+[data-gust] .pull__p, [data-gust] .pull__c { animation: gust 1.1s cubic-bezier(.4,0,.3,1) .5s; }
+[data-gust] .pull:nth-child(-n + 3) > * { animation-delay: .34s; } [data-gust] .pull:nth-child(n + 7) > * { animation-delay: .72s; }
+@keyframes gust { 25% { transform: skewX(-7deg) scaleY(.965); } 55% { transform: skewX(4deg); } 80% { transform: skewX(-1.5deg); } }
+[data-gust] .pull__c { animation-name: gust-c; }
+@keyframes gust-c { 25% { transform: translate(-6px, 9px); } 55% { transform: translate(3px, -5px); } 80% { transform: translate(-1px, 2px); } }
+.pull:focus-visible { outline: 3px solid #17150f; outline-offset: -5px; z-index: 1; }
+@media (hover: hover) and (pointer: fine) { .pull:hover { rotate: 3deg; } .pull:nth-child(even):hover { rotate: -3deg; } }
+.post__floor { width: min(100%, 1240px); min-height: 64px; margin-top: 6px; padding-right: clamp(110px, 14vw, 210px); display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; color: #17150f; }
+.post__floor p { font-weight: 900; font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); letter-spacing: -.04em; line-height: 1.1; }
+
+/* the layer torn paper hangs and falls in */
+.site:is([data-site="found"], [data-site="receipt"]) .top { position: relative; }
+.site .top > .air { position: absolute; flex: none; width: auto; inset: 0; z-index: 4; overflow: hidden; overflow: clip; pointer-events: none; max-width: none !important; margin: 0; padding: 0 !important; }
+.air > .torn { position: absolute; left: 0; top: 0; margin: 0; transition: none; animation: none !important; transform-origin: 50% 50%; will-change: transform; }
+.odd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.post .top__chew { right: 0; bottom: 0; }
 
 /* ---- 2 the receipt: straight out of the till ---- */
 .site[data-site="receipt"] .top { --go: #1d1a16; --go-ink: #fff9ec; --go-edge: #1d1a16; background: radial-gradient(70% 60% at 30% 0, #e94a35, transparent), #cf2a1c; }
@@ -65,20 +93,38 @@
 .till__slot img { position: absolute; left: -6%; width: 112%; max-width: none; top: 50%; translate: 0 -50%; height: 76px; object-fit: fill; }
 .till__feed { position: relative; z-index: 2; width: min(100%, 760px); margin-top: -20px; padding: 0 34px 34px; overflow: hidden; }
 .till__drop { filter: drop-shadow(8px 14px 12px rgb(60 6 0 / .45)); }
-.till__paper { --z: 9px; padding: 44px clamp(24px, 4vw, 52px) 44px; color: #1d1a16; font-family: var(--od-mono), monospace; font-weight: 500; font-size: clamp(.9375rem, .86rem + .3vw, 1.125rem); background: linear-gradient(rgb(50 8 0 / .5), transparent 34px), linear-gradient(90deg, #efe4d2, #fffaf0 12%, #fffaf0 84%, #efe4d2);
+.till__paper { --z: 9px; padding: 58px clamp(24px, 4vw, 52px) 34px; color: #1d1a16; font-family: var(--od-mono), monospace; font-weight: 500; font-size: clamp(.9375rem, .86rem + .3vw, 1.125rem); background: linear-gradient(rgb(50 8 0 / var(--mouth, .5)), transparent 20px), linear-gradient(90deg, #efe4d2, #fffaf0 12%, #fffaf0 84%, #efe4d2);
   -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--z)) no-repeat, conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% 100% / calc(2 * var(--z)) var(--z) repeat-x; mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--z)) no-repeat, conic-gradient(from 135deg at top, #000, #000 1deg 89deg, transparent 90deg) 50% 100% / calc(2 * var(--z)) var(--z) repeat-x; }
-.till h1 { font-size: min(4vw, 7svh, 3.6rem); text-align: center; }
+:is(.till, .air) h1 { font-size: min(4vw, 7svh, 3.6rem); text-align: center; }
 .till__body { max-width: 46ch; margin: 12px auto 16px; text-align: center; line-height: 1.4; }
-.till dl { border-top: 2px dashed #1d1a16; padding-block: 9px; }
-.till dl > div { display: flex; justify-content: space-between; gap: 14px; padding-block: 3px; text-transform: uppercase; }
-.till dd { white-space: nowrap; font-weight: 700; }
-.till .circled { position: relative; }
-.till .circled::after { content: ""; position: absolute; inset: -5px -13px; border: 3px solid #c4281a; border-radius: 50%; rotate: -5deg; }
+:is(.till, .air) dl { border-top: 2px dashed #1d1a16; padding-block: 9px; }
+:is(.till, .air) dl > div { display: flex; justify-content: space-between; gap: 14px; padding-block: 3px; text-transform: uppercase; }
+:is(.till, .air) dd { white-space: nowrap; font-weight: 700; }
+:is(.till, .air) .circled { position: relative; }
+:is(.till, .air) .circled::after { content: ""; position: absolute; inset: -5px -13px; border: 3px solid #c4281a; border-radius: 50%; rotate: -5deg; }
 .till__total > div { align-items: baseline; font-weight: 700; font-size: 1.15em; }
 .till__total dd { font-size: 2.3em; letter-spacing: -.06em; line-height: 1; }
-.till .go--big { width: 100%; margin-top: 8px; border-radius: 0; box-shadow: none; font-family: var(--od-mono), monospace; font-weight: 700; font-size: clamp(1.3rem, 2.2vw, 1.9rem); text-transform: uppercase; padding-block: 16px; }
+:is(.till, .air) .go--big { width: 100%; margin-top: 8px; border-radius: 0; box-shadow: none; font-family: var(--od-mono), monospace; font-weight: 700; font-size: clamp(1.3rem, 2.2vw, 1.9rem); text-transform: uppercase; padding-block: 16px; }
 .till__bars { display: block; height: 44px; margin: 18px auto 0; width: 78%; background: repeating-linear-gradient(90deg, #1d1a16 0 3px, transparent 3px 5px, #1d1a16 5px 6px, transparent 6px 10px, #1d1a16 10px 15px, transparent 15px 17px, #1d1a16 17px 19px, transparent 19px 24px); }
-.till__drop { animation: feed 1.5s steps(24) both; }
+.till__drop { animation: feed 1.5s steps(24) both; transition: rotate .45s cubic-bezier(.3,1.4,.5,1), translate .3s cubic-bezier(.23,1,.32,1); cursor: grab; -webkit-user-select: none; user-select: none; }
+.till__drop:active { cursor: grabbing; }
+.till__feed[data-top] .till__drop { touch-action: pan-y; touch-action: pan-down; }
+.till__paper { position: relative; animation: tug .8s cubic-bezier(.4,0,.3,1) 2.2s; }
+@keyframes tug { 35% { transform: translateY(9px); } 62% { transform: translateY(-2px); } }
+.torn .till__paper, .torn .pull__p, .torn .pull__c { animation: none; }
+.till__total dt { white-space: nowrap; }
+/* the torn edge: teeth at the top too, on the paper and on the bit left in the till */
+[data-tearing] .till__paper, .torn .till__paper { -webkit-mask: linear-gradient(#000 0 0) 0 50% / 100% calc(100% - 2 * var(--z) + 1px) no-repeat, conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% 0 / calc(2 * var(--z)) var(--z) repeat-x, conic-gradient(from 135deg at top, transparent, #000 1deg 89deg, transparent 90deg) 50% 100% / calc(2 * var(--z)) var(--z) repeat-x; mask: linear-gradient(#000 0 0) 0 50% / 100% calc(100% - 2 * var(--z) + 1px) no-repeat, conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% 0 / calc(2 * var(--z)) var(--z) repeat-x, conic-gradient(from 135deg at top, transparent, #000 1deg 89deg, transparent 90deg) 50% 100% / calc(2 * var(--z)) var(--z) repeat-x; }
+.torn .till__paper { --mouth: 0; }
+.till__stub { position: absolute; z-index: 0; top: 0; left: 34px; right: 34px; height: 12px; background: #e2d5bf; clip-path: none; visibility: hidden; -webkit-mask: conic-gradient(from 135deg at top, transparent, #000 1deg 89deg, transparent 90deg) 50% 0 / 18px 9px repeat-x; mask: conic-gradient(from 135deg at top, transparent, #000 1deg 89deg, transparent 90deg) 50% 0 / 18px 9px repeat-x; }
+[data-tearing] .till__stub { visibility: visible; }
+.till__tear { position: absolute; left: 0; right: 0; top: 0; height: 46px; padding: 6px 0 0; border: 0; background: none; color: #5a5046; font: inherit; font-size: .875rem; text-transform: uppercase; letter-spacing: .02em; cursor: pointer; touch-action: pan-y; touch-action: pan-down; }
+.till__tear span { display: flex; align-items: center; gap: 12px; }
+.till__tear span::before, .till__tear span::after { content: ""; flex: 1; border-top: 2px dashed currentColor; opacity: .7; }
+.till__copy { margin-top: 14px; text-align: center; font-size: .9375rem; line-height: 1.3; }
+.till__copy b { text-transform: uppercase; }
+/* he had a go at his own copy before it was out of the till */
+[data-copy="2"] .till__paper { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 128px), calc(100% - 26px) calc(100% - 131px), calc(100% - 44px) calc(100% - 116px), calc(100% - 50px) calc(100% - 94px), calc(100% - 74px) calc(100% - 92px), calc(100% - 92px) calc(100% - 76px), calc(100% - 95px) calc(100% - 52px), calc(100% - 118px) calc(100% - 44px), calc(100% - 130px) calc(100% - 24px), calc(100% - 128px) 100%, 0 100%); }
 .till .top__chew { right: max(3vw, calc(50% - 560px)); bottom: 12%; width: clamp(120px, 15vw, 230px); }
 
 /* ---- 3 week eight: the whiteboard is the page ---- */
@@ -240,18 +286,23 @@
   .post { padding-inline: 12px !important; }
   .post__in { grid-template-columns: minmax(0, 1fr); padding: 32px 20px 18px; gap: 12px; }
   .post h1 { font-size: min(21vw, 13.4svh, 8rem); }
-  .post__side img { max-height: 17svh; }
-  .post__tabs button { height: 92px; }
-  .post__tabs button:nth-child(n + 10) { display: none; }
+  .post__side img { max-height: 14svh; }
+  .pull { height: 166px; }
+  .pull:nth-child(n + 8) { display: none; }
+  .pull__c { width: 60px; margin-bottom: 14px; }
+  .post__floor { padding-right: 27vw; min-height: 92px; }
   .post .top__chew { right: 2vw; bottom: -1%; width: 27vw; }
 
   .till { padding-inline: 14px !important; }
   .till__slot { height: 28px; }
   .till__slot img { height: 54px; }
   .till__feed { margin-top: -14px; padding: 0 12px 26px; }
-  .till__paper { padding: 34px 20px 34px; font-size: .9375rem; }
-  .till h1 { font-size: min(9.6vw, 3rem); }
+  .till__paper { padding: 50px 20px 28px; font-size: .9375rem; }
+  .till__stub { left: 12px; right: 12px; }
+  :is(.till, .air) h1 { font-size: min(9.6vw, 3rem); }
   .till__bars { height: 34px; }
+  :is(.till, .air) .till__total dd { font-size: 2em; }
+  .till__copy { order: 1; }
   .till .top__chew { right: 3vw; bottom: -1%; width: 27vw; }
 
   .wb { padding-inline: 14px !important; }
@@ -363,3 +414,8 @@
   .shop__item > img { max-height: 200px; }
 }
 @media (forced-colors: active) { .many__dogs button[aria-pressed="true"] { outline: 3px solid; } }
+/* short laptops: the button first, the small words after the bars */
+@media (min-width: 761px) and (max-height: 800px) {
+  .till__paper { display: flex; flex-direction: column; } .till__body { order: 2; margin: 14px auto 0; } .till__copy { order: 1; } .till h1 { margin-bottom: 14px; }
+  .pull { height: 172px; }
+}
