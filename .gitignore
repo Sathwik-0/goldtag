@@ -33,3 +33,13 @@ ehthumbs.db
 
 # never commit archives
 *.zip
+
+# build output and caches
+/build
+*.pem
+.pnpm-debug.log*
+/review/shots
+/reference
+/review/polish*
+/review/phase2/*.mjs
+__pycache__/

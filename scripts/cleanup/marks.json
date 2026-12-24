@@ -1,0 +1,472 @@
+{
+ "_note": "Sparkle marks, confirmed by eye on 4x crops (2026-12-19). cx, cy = centre in original pixels; size = 96 px detection window (star about half that). Clips list frame space marks in the clip's own pixels.",
+ "stills": {
+  "about_terrace.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96
+   }
+  ],
+  "s01.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96
+   }
+  ],
+  "s02_last.png": [],
+  "s03_first.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96
+   }
+  ],
+  "s03_last.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96
+   }
+  ],
+  "s04_last.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96
+   }
+  ],
+  "s05_first.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96
+   }
+  ],
+  "s05_last.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96
+   }
+  ],
+  "s06_first.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96
+   }
+  ],
+  "s06_last.png": [],
+  "s08.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96
+   }
+  ],
+  "s09_first.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96
+   }
+  ],
+  "s09_last.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96
+   }
+  ],
+  "s10_last.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96
+   }
+  ],
+  "s11_last.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96
+   }
+  ],
+  "s13_first.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96
+   }
+  ],
+  "s13_last.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96
+   }
+  ],
+  "s14_first.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96
+   }
+  ],
+  "s14_last.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96
+   }
+  ],
+  "s15.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96
+   }
+  ],
+  "s15_last.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96
+   }
+  ],
+  "s16.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96,
+    "offset": [
+     60,
+     70
+    ],
+    "why": "star sits on a branch fork; patch taken along the branch"
+   }
+  ],
+  "s17_last.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96
+   }
+  ],
+  "s18.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96
+   }
+  ],
+  "s19_last.png": [
+   {
+    "cx": 2576,
+    "cy": 1400,
+    "size": 192
+   }
+  ],
+  "s20_last.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96
+   }
+  ]
+ },
+ "refs": {
+  "hero.png": [
+   {
+    "cx": 2600,
+    "cy": 1410,
+    "size": 96
+   }
+  ]
+ },
+ "clips": {
+  "s02": [
+   {
+    "cx": 1835,
+    "cy": 996,
+    "size": 68,
+    "track": 260
+   },
+   {
+    "cx": 1741,
+    "cy": 899,
+    "size": 144,
+    "always": true,
+    "alpha": "star_1741_899_alpha.npy",
+    "alpha_box": 240
+   }
+  ],
+  "s03": [
+   {
+    "cx": 1835,
+    "cy": 996,
+    "size": 68,
+    "track": 260
+   },
+   {
+    "cx": 1741,
+    "cy": 899,
+    "size": 144,
+    "always": true,
+    "alpha": "star_1741_899_alpha.npy",
+    "alpha_box": 240
+   }
+  ],
+  "s04": [
+   {
+    "cx": 1835,
+    "cy": 996,
+    "size": 68,
+    "track": 260,
+    "paths": [
+     [
+      0.915,
+      1.0,
+      1835,
+      996,
+      1835,
+      996,
+      72
+     ]
+    ]
+   },
+   {
+    "cx": 1741,
+    "cy": 899,
+    "size": 144,
+    "always": true,
+    "alpha": "star_1741_899_alpha.npy",
+    "alpha_box": 240
+   }
+  ],
+  "s05": [
+   {
+    "cx": 1835,
+    "cy": 996,
+    "size": 68,
+    "track": 260
+   },
+   {
+    "cx": 1741,
+    "cy": 899,
+    "size": 144,
+    "always": true,
+    "alpha": "star_1741_899_alpha.npy",
+    "alpha_box": 240
+   }
+  ],
+  "s06": [
+   {
+    "cx": 1835,
+    "cy": 996,
+    "size": 68,
+    "track": 260,
+    "paths": [
+     [
+      0.648,
+      0.742,
+      1693,
+      1024,
+      1553,
+      1017,
+      48
+     ]
+    ]
+   },
+   {
+    "cx": 1741,
+    "cy": 899,
+    "size": 144,
+    "always": true,
+    "alpha": "star_1741_899_alpha.npy",
+    "alpha_box": 240
+   }
+  ],
+  "s09": [
+   {
+    "cx": 1811,
+    "cy": 984,
+    "size": 68,
+    "track": 260
+   },
+   {
+    "cx": 1741,
+    "cy": 899,
+    "size": 144,
+    "always": true,
+    "alpha": "star_1741_899_alpha.npy",
+    "alpha_box": 240
+   }
+  ],
+  "s10": [
+   {
+    "cx": 1835,
+    "cy": 996,
+    "size": 68,
+    "track": 260
+   },
+   {
+    "cx": 1741,
+    "cy": 899,
+    "size": 144,
+    "always": true,
+    "alpha": "star_1741_899_alpha.npy",
+    "alpha_box": 240
+   }
+  ],
+  "s11": [
+   {
+    "cx": 1835,
+    "cy": 996,
+    "size": 68,
+    "track": 260
+   },
+   {
+    "cx": 1741,
+    "cy": 899,
+    "size": 144,
+    "always": true,
+    "alpha": "star_1741_899_alpha.npy",
+    "alpha_box": 240
+   }
+  ],
+  "s13": [
+   {
+    "cx": 1835,
+    "cy": 996,
+    "size": 68,
+    "track": 260
+   },
+   {
+    "cx": 1741,
+    "cy": 899,
+    "size": 144,
+    "always": true,
+    "alpha": "star_1741_899_alpha.npy",
+    "alpha_box": 240
+   }
+  ],
+  "s14": [
+   {
+    "cx": 1811,
+    "cy": 984,
+    "size": 68,
+    "track": 260
+   },
+   {
+    "cx": 1741,
+    "cy": 899,
+    "size": 144,
+    "always": true,
+    "alpha": "star_1741_899_alpha.npy",
+    "alpha_box": 240
+   }
+  ],
+  "s15": [
+   {
+    "cx": 1835,
+    "cy": 996,
+    "size": 68,
+    "track": 260
+   },
+   {
+    "cx": 1741,
+    "cy": 899,
+    "size": 144,
+    "always": true,
+    "alpha": "star_1741_899_alpha.npy",
+    "alpha_box": 240
+   }
+  ],
+  "s17": [
+   {
+    "cx": 1835,
+    "cy": 996,
+    "size": 68,
+    "track": 260
+   },
+   {
+    "cx": 1741,
+    "cy": 899,
+    "size": 144,
+    "always": true,
+    "alpha": "star_1741_899_alpha.npy",
+    "alpha_box": 240
+   }
+  ],
+  "s18": [
+   {
+    "cx": 1835,
+    "cy": 996,
+    "size": 68,
+    "track": 260
+   },
+   {
+    "cx": 1741,
+    "cy": 899,
+    "size": 144,
+    "always": true,
+    "alpha": "star_1741_899_alpha.npy",
+    "alpha_box": 240
+   }
+  ],
+  "s20_loop": [
+   {
+    "cx": 1835,
+    "cy": 996,
+    "size": 68
+   }
+  ],
+  "s19": [
+   {
+    "cx": 1835,
+    "cy": 996,
+    "size": 68,
+    "track": 260
+   },
+   {
+    "cx": 1741,
+    "cy": 899,
+    "size": 144,
+    "always": true,
+    "alpha": "star_1741_899_alpha.npy",
+    "alpha_box": 240
+   }
+  ],
+  "s20": [
+   {
+    "cx": 1836,
+    "cy": 996,
+    "size": 136,
+    "sizes": [
+     68,
+     136
+    ]
+   }
+  ],
+  "s01_loop": [
+   {
+    "cx": 1835,
+    "cy": 996,
+    "size": 68
+   },
+   {
+    "cx": 1741,
+    "cy": 899,
+    "size": 144,
+    "always": true,
+    "alpha": "star_1741_899_alpha.npy",
+    "alpha_box": 240
+   }
+  ]
+ },
+ "_clips_note": "Clip marks in 1920 wide units (1280 wide clips are scaled). s01_loop has a second star by the trees, present in every frame. s19 ends and s20 starts on the double size star of s19_last.",
+ "_track_note": "track: follow the small star per frame (s02 slides it off to the right). paths: faint stars placed by eye, [t0, t1, x0, y0, x1, y1, size] in clip fractions and 1920 units (s04 end on the paving, s06 sliding left under the dog)."
+}

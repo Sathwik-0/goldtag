@@ -492,12 +492,12 @@ Keep the painted brushwork and halftone dots in every frame. No zoom, no pan, no
 
 ## Concept sample ads for the Work section
 
-These are made like real Meta ads, as photos with text, not in the painted style, because a brand judges them as ads. Make them after you’ve read each brand’s reviews, because the words in brackets come from that reading. Tool: Nano Banana 3. Attach the brand’s own product photo from its website so the pack and label stay real.
+These are made like real Meta ads, as photos with text, not in the painted style, because a brand judges them as ads. The brand is made up (Sathwik, 2026-12-20), so the words in brackets come from reading reviews across the dog supplement category, and the pack is made up too. Sathwik makes these himself.
 
-| Ad | Default brand (your pick) | Format | Save as |
+| Ad | Brand (made up, Sathwik 2026-12-20) | Format | Save as |
 | --- | --- | --- | --- |
-| A1 | Zesty Paws, a hip and joint chew | 4:5 feed ad, the doubt as a question | art/work/a1\_4x5.png |
-| A2 | PetLab Co., a probiotic chew | 4:5 feed ad, a real review quote | art/work/a2\_4x5.png |
+| A1 | A made up dog supplement brand, a hip and joint chew | 4:5 feed ad, the doubt as a question | art/work/a1\_4x5.png |
+| A2 | The same made up brand, a probiotic chew | 4:5 feed ad, a buyer's doubt in plain words (no quote presented as a real review, since the brand is made up) | art/work/a2\_4x5.png |
 | A3 (optional) | A1 or A2, resized | 9:16 Stories and Reels version | art/work/a3\_9x16.png |
 
 Before you fill the brackets:
@@ -557,7 +557,7 @@ The story, scenes and site copy are the build doc’s, unchanged. These choices 
 | Choice | What I did | Why |
 | --- | --- | --- |
 | Clip model | Omni Flash 1.2, with Veo 3.1 Lite as backup | Veo Lite stops at 720p, and the site’s frames are 1440 wide |
-| Sample ad brands | Zesty Paws and PetLab Co. | Well known dog supplement brands with many public reviews to read. Pick any brand you prefer |
+| Sample ad brands | A made up dog supplement brand (Sathwik, 2026-12-20) | Not Zesty Paws or PetLab Co. Sathwik makes the ads himself; the site changes only placeholder text and labels |
 | Two extra stills | P19 (before the cut) and P21 (inside the halo) | Clips 11 and 12 need a matching first or last frame |
 | Cast sheet | Seven people, dog on its own sheet | A dog in a row of people tends to come out small and off model |
 | Chained frames | s02, s04, s09, s10, s11, s17, s18, s19, s20 start on the previous scene’s still | Chained frames make each clip join the next |
