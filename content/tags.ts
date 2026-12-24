@@ -47,7 +47,13 @@ export const checkPage = {
 export const music = {
   label: "Music",
   song: { id: "5odlY52u43F5BjByhxg7wg", title: "golden hour", by: "JVKE" },
+  ring: "GOLDEN HOUR · GOLDTAG ·",
   play: "Play golden hour",
+  pause: "Pause",
+  back: "Back 10 seconds",
+  ahead: "Ahead 10 seconds",
+  loading: "Finding the song",
+  on: "On Spotify",
   open: "Open the player",
   close: "Fold the player away",
   failed: "Listen on Spotify",
