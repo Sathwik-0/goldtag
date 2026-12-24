@@ -4,6 +4,8 @@ Dec 19, 2026 · @sathwik
 
 This is the one guide a Claude Code cloud session follows to build Goldtag at the quality of pear.no. Part A is for Sathwik: one time setup, about 60 to 90 minutes. Part B, from Mission onward, is for Claude Code. Commit this file as HANDOFF.md at the root of the repo.
 
+> **2026-12-24, Athindra's own decision:** the homepage no longer shows all 20 scenes. The order, what was cut and why are in docs/progress.md under "Sell first". Where the scene table, the phone section or the keep 20 scenes note below differ, progress.md wins. The art of the cut scenes stays in the repo.
+
 ## Part A · Sathwik’s one time setup
 
 You do these seven steps once. After step 7 the session works on its own and stops only at the review points listed under Approvals.

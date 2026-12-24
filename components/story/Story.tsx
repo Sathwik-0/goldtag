@@ -187,9 +187,10 @@ export default function Story({ children }: { children: React.ReactNode }) {
           const out = next?.chapter === "footer" ? 98 : (next?.scene === "s18" ? DUSK + arriveShare("s17", phone) : arriveShare(next?.scene ?? "", phone)) * 100 + 8;
           const dusk = fig.querySelector(".dusk");
           if (dusk) {
+            const falls = (DUSK - 0.2) * 100;
             gsap.fromTo(dusk, { autoAlpha: 0 }, {
               autoAlpha: 1, ease: "none",
-              scrollTrigger: { trigger: sections[i + 1], start: `top ${DUSK * 100 - 20}%`, end: "top 100%", scrub: true },
+              scrollTrigger: { trigger: sections[i + 1], start: `top ${falls}%`, end: "top 100%", scrub: true },
             });
           }
           let copyIn = 0;

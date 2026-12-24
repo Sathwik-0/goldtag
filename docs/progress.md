@@ -2,7 +2,18 @@
 
 ## Now
 
-**Next:** Athindra reviews branch `who-they-become`: a tenth Oddbone ad with its own site, and one new line on the homepage. Not live until his yes. PRs 17 and 18 are live, and he calls the site complete.
+**Next:** Athindra reviews the draft PR of branch `sell-first` (PR 20) on its preview. Nothing in it is live until his yes. PRs 16 to 19 are merged and live.
+
+### Sell first (branch `sell-first`, PR 20, 2026-12-24)
+Athindra sent a review of the live site (8/10) and asked for it to be fixed. This replaces the earlier decision to keep all 20 scenes.
+- **Order now:** s01 hero, s12 ads, sample audit, s04 s05 s06 method, s13 terms, s14 fit and who he is, s16 questions, s18 form, s20 footer. Scenes 2, 3, 7, 8, 9, 10, 11, 15, 17 and 19 are off the page; their art, stills and films stay in the repo. Lines moved from cut scenes: scene 8's headline to the sample audit, scene 9's line to s14, scene 10's to s05, scene 17's second line above the form.
+- **Screens, measured (live, then this branch):** 1440x900 54.8 to 27.6; 390x844 50.1 to 26.8; 360x740 50.3 to 27.3. The ads start at 1.3 screens on a laptop, 1.5 on a phone (were 29.7 and 26.8).
+- **Sample audit:** all of it in `content/sample-audit.ts` (null takes it away). The three reviews were opened again on 2026-12-24: quotes, stars and months match letter by letter; all three say their dogs loved the food and all three mention the price. "Price comes up more" could not be shown and was changed. The brand's page calls Instant Fresh new, dry in the bag, just add water. The ad says CONCEPT · NOT A CLIENT and the line under it says it again.
+- **Pilot price:** his exact words, all in `content/offer.ts`. The s13 terms and a few older lines still speak of a fixed quote; he has the list and decides.
+- **Contact address:** on Contact only, in two parts in `content/nav.ts`, joined in the browser. It was on About before; he asked for Contact only.
+- **Home ads:** the blank review ad stands where the Starbucks one was. Starbucks stays on /work.
+- **Fixed on the way:** on phones the day sky showed above the form and a hard edge stood over the footer (a night still now lies behind the form, `.dusk`); the record moves off a scene's words and button; PAUSE is no longer under the record on laptops; the bar is solid while the ads pass under it and for visitors who ask for less motion.
+- **Checked on the build** in Chrome: home at 1440x900 and 360x740 forward and 390x844 backward, less motion at 1440x900 and 360x740, services, contact, about and work at all three sizes, every link, the chapter numerals, no sideways scroll, no console errors. Not tested: real phones, Safari, Firefox, smoothness, a real form send.
 
 ### Work page (branch `work-page`, base `go-live`, 2026-12-24)
 He said "build is at a private preview", then "no need to use the present features ... You can create new features or new background also. You have full authority over it."
