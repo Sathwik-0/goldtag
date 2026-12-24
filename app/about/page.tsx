@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Principles from "@/components/about/Principles";
+import Closing from "@/components/Closing";
 import Footer from "@/components/Footer";
 import HairlineLayer from "@/components/HairlineLayer";
 import StillPicture from "@/components/story/StillPicture";
-import { pages, topBar } from "@/content/copy";
+import { pages } from "@/content/copy";
 import { profiles } from "@/content/nav";
 
 // About, rebuilt 2026-12-22 (Sathwik gave full authority over this page): the terrace with the headline in its sky,
 // how he got into this, why pet brands, the three principles with a plate that changes, who does the work, three promises,
-// his tools, life outside work and links, and a night ending.
+// his tools, life outside work and links, and the hands that engrave the doubt.
 const p = pages.about;
 
 export const metadata: Metadata = {
@@ -20,17 +21,18 @@ export const metadata: Metadata = {
 export default function About() {
   return (
     <>
-      <main className="ab">
+      <main className="ab" id="main" tabIndex={-1}>
         <header className="page-hero ab-hero" data-tone="light">
           <HairlineLayer variant="page" label="About" tone="light" />
           <StillPicture
             name="about_terrace"
             alt="Two women rest on a marble terrace above a river valley, and a golden retriever lies by the balustrade."
             priority
+            wideOnLandscape
           />
           <div className="ab-hero__copy">
             <h1 className="h-hero">{p.headline}</h1>
-            <p className="body-copy">{p.opening}</p>
+            <p className="body-copy">{p.opening} <a className="link" href={profiles[0].href} rel="me">{p.openingLink}</a></p>
           </div>
         </header>
 
@@ -110,14 +112,7 @@ export default function About() {
           </div>
         </section>
 
-        <section className="ab-close" data-bar="dark">
-          <StillPicture name="s19_last" alt="A young olive tree in a marble pot under a night sky, small points of light on its branches." />
-          <div className="ab-close__copy">
-            <h2 className="h-hero">{p.close.title}</h2>
-            <a href="/contact" className="btn btn--solid">{topBar.audit}</a>
-            <p className="ab-close__under">{p.close.under}</p>
-          </div>
-        </section>
+        <Closing tone="light" side="left" still="s03_first" alt="Two hands in green velvet sleeves engrave a line into a brass tag." {...p.close} />
       </main>
       <Footer />
     </>

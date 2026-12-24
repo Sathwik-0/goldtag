@@ -11,6 +11,7 @@ let ready = false;
 export function setupMotion() {
   if (ready || typeof window === "undefined") return;
   gsap.registerPlugin(CustomEase);
+  gsap.config({ nullTargetWarn: false }); // some scenes have no second still, no script word and so on
   CustomEase.create("gold.out", "0.23,1,0.32,1"); // same curve as --ease-out
   CustomEase.create("gold.inOut", "0.77,0,0.175,1"); // same curve as --ease-in-out
   ready = true;

@@ -10,6 +10,7 @@ import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 import HairlineLayer from "../HairlineLayer";
 import ChapterNav from "./ChapterNav";
+import { hero } from "@/content/copy";
 import { scenes } from "@/lib/story/scenes";
 import { setupMotion, ease, dur, gap, move, push, handover } from "@/lib/motion";
 import { createEngine, arriveShare, type Engine } from "@/lib/story/engine";
@@ -41,6 +42,8 @@ export default function Story({ children }: { children: React.ReactNode }) {
         return;
       }
       setupMotion();
+      // the reader's own text size is very large: the small extras on the screen make room for the words
+      html.classList.toggle("big-text", parseFloat(getComputedStyle(html).fontSize) > 22);
 
       const mm = gsap.matchMedia();
       mm.add({ phone: "(max-width: 899px)", desk: "(min-width: 900px)" }, (mctx) => {
@@ -51,7 +54,6 @@ export default function Story({ children }: { children: React.ReactNode }) {
         const layer = root.current!.querySelector<HTMLElement>(".hl")!;
         const label = layer.querySelector<HTMLElement>("[data-hl-label]")!;
         const ruler = layer.querySelector<HTMLElement>("[data-hl-ruler]")!;
-        const count = layer.querySelector<HTMLElement>("[data-hl-count]")!;
         const frames = new Map(
           [...layer.querySelectorAll<HTMLElement>(".hl__frame")].map((f) => [f.dataset.for!, f]),
         );
@@ -155,7 +157,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
             // phones, scene 18: the Herald's band is in place before the form's words climb out from behind it
             const arrive = phone && sec.dataset.scene === "s18"
               ? { trigger: sec, start: "top 92%", end: "top 48%", scrub: true }
-              : { trigger: sec, start: `top ${(phone && sec.dataset.scene === "s19" ? 0.35 : arriveShare(sec.dataset.scene!, phone)) * 100}%`, end: "top top", scrub: true };
+              : { trigger: sec, start: `top ${(phone && sec.dataset.scene === "s19" ? 0.9 : arriveShare(sec.dataset.scene!, phone)) * 100}%`, end: "top top", scrub: true };
             if (kind === "rise" || kind === "sweep") {
               fig.dataset.wipe = kind;
               gsap.set(fig, { autoAlpha: 1 });
@@ -233,6 +235,18 @@ export default function Story({ children }: { children: React.ReactNode }) {
               const lead = parts.find((el) => /^H[1-3]$/.test(el.tagName)) ?? parts[0];
               const support = parts.filter((el) => el !== lead);
               gsap.set(copy, { opacity: 0 });
+              // words taller than the screen (short windows, large text): they travel up as you scroll, so every line is seen
+              const inner = copy.querySelector<HTMLElement>(".copy__inner");
+              if (inner) {
+                const r = inner.getBoundingClientRect(), H = window.innerHeight, barH = topbar?.offsetHeight ?? 64;
+                const from = Math.max(0, barH + 14 - r.top), to = Math.min(0, H - 18 - r.bottom);
+                if (from > 1 || to < -1) {
+                  gsap.fromTo(inner, { y: from }, {
+                    y: to, ease: "none",
+                    scrollTrigger: { trigger: sec, start: `top -${(copyIn || 0) + 20}%`, end: "bottom 115%", scrub: true },
+                  });
+                }
+              }
               stops.set(sec, () => sec.getBoundingClientRect().top + window.scrollY + ((copyIn || 0) / 100 + 0.12) * window.innerHeight);
               const enter = gsap.timeline({ paused: true, defaults: { ease: ease.out } })
                 .set(copy, { opacity: 1, y: 0, filter: "none" })
@@ -294,12 +308,14 @@ export default function Story({ children }: { children: React.ReactNode }) {
           placeFrames();
           engine?.measure();
         };
-        // scene 17 opens in daylight and ends at night: its words and bar change tone as the dark comes
-        const dusk = sections.findIndex((s) => s.dataset.scene === "s17");
+        // two scenes change light on the way: 17 opens in daylight and ends at night, 2 opens on the hero's blue sky
+        // and closes in on the dark bowl. Their words and bar change tone as the picture does.
+        const TURN: Record<string, number> = { s17: 0.32, s02: 0.56 };
         let night: boolean | null = null;
-        const toneOf17 = () => {
-          if (current !== dusk || edges[dusk + 1] === undefined) { night = null; return; }
-          const isNight = window.scrollY > edges[dusk] + (edges[dusk + 1] - edges[dusk]) * 0.32;
+        const toneOfTurn = () => {
+          const at = TURN[sections[current]?.dataset.scene ?? ""];
+          if (at === undefined || edges[current + 1] === undefined) { night = null; return; }
+          const isNight = window.scrollY > edges[current] + (edges[current + 1] - edges[current]) * at;
           if (isNight === night) return;
           night = isNight;
           const tone = isNight ? "dark" : "light";
@@ -311,7 +327,9 @@ export default function Story({ children }: { children: React.ReactNode }) {
           let i = 0;
           while (i + 1 < edges.length && edges[i + 1] <= mid) i++;
           activate(i);
-          toneOf17();
+          toneOfTurn();
+          // phones: the first screen scrolls like a page, so its words pass under the bar too
+          if (phone && current === 0) topbar?.toggleAttribute("data-feather", window.scrollY > 24);
         };
         ScrollTrigger.create({
           trigger: root.current, start: "top top", end: "bottom bottom",
@@ -326,7 +344,6 @@ export default function Story({ children }: { children: React.ReactNode }) {
             trigger: work[0], endTrigger: work[work.length - 1], start: "top top", end: "bottom bottom",
             onUpdate: (self) => {
               ruler.style.setProperty("--p", self.progress.toFixed(4));
-              count.textContent = `${Math.round(self.progress * 100)}%`;
             },
           });
         }
@@ -337,10 +354,14 @@ export default function Story({ children }: { children: React.ReactNode }) {
         if (qSec && qs) {
           const n = qs.querySelectorAll(".qs__item").length;
           let last = -1;
+          let target: number | null = null;
+          const free = () => { target = null; };
           const st = ScrollTrigger.create({
             trigger: qSec, start: "top -20%", end: "bottom 98%",
             onUpdate: (self) => {
               const idx = Math.min(n - 1, Math.floor(self.progress * n));
+              // while the page travels to a picked question, the ones it passes do not count
+              if (target !== null) { if (idx !== target) return; target = null; }
               if (idx !== last) {
                 last = idx;
                 qs.dispatchEvent(new CustomEvent("gt:q", { detail: idx }));
@@ -350,10 +371,13 @@ export default function Story({ children }: { children: React.ReactNode }) {
           const onPick = contextSafe!((e: Event) => {
             const idx = (e as CustomEvent<number>).detail;
             last = idx;
+            target = idx;
             window.scrollTo({ top: st.start + ((idx + 0.5) / n) * (st.end - st.start), behavior: "smooth" });
           });
           qs.addEventListener("gt:q-pick", onPick);
-          cleanups.push(() => qs.removeEventListener("gt:q-pick", onPick));
+          const hands = ["wheel", "touchmove", "scrollend"] as const; // the reader takes over, or the page has arrived
+          hands.forEach((h) => window.addEventListener(h, free, { passive: true }));
+          cleanups.push(() => { qs.removeEventListener("gt:q-pick", onPick); hands.forEach((h) => window.removeEventListener(h, free)); });
         }
 
         // Scene 18 as one chain, picture first (docs/pear-motion-study.md, Q): the Herald rises in from the left,
@@ -380,6 +404,12 @@ export default function Story({ children }: { children: React.ReactNode }) {
             .to(glow, { attr: { r: 2.2 }, duration: 0.1 }, ">")
             .fromTo(others, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05, stagger: 0.025 }, 0.36)
             .fromTo(lines, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.3, stagger: 0.04 }, 0.45);
+
+          // the thanks line is shorter than the fields it replaces: everything below moves, so measure again
+          let tall = s18.offsetHeight;
+          const ro = new ResizeObserver(() => { if (Math.abs(s18.offsetHeight - tall) > 2) { tall = s18.offsetHeight; ScrollTrigger.refresh(); } });
+          ro.observe(s18);
+          cleanups.push(() => ro.disconnect());
 
           const block = s18.querySelector<HTMLElement>(".copy .block");
           if (block) {
@@ -423,20 +453,32 @@ export default function Story({ children }: { children: React.ReactNode }) {
           });
         }
 
+        const footLoop = root.current!.querySelector<HTMLVideoElement>(".foot-loop");
         // Scene 1: the hero loop starts only after the poster is on screen, on laptops with data to spare
         const video = root.current!.querySelector<HTMLVideoElement>(".hero-loop");
         const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
         if (!phone && video && !nav.connection?.saveData) {
           const start = () => {
+            if (video.hasAttribute("data-held")) return; // held on an earlier visit to this page
             if (!video.src) video.src = video.dataset.src ?? "";
             video.addEventListener("playing", () => video.setAttribute("data-on", ""), { once: true });
             video.play().catch(() => {});
           };
           if (document.readyState === "complete") start();
           else window.addEventListener("load", start, { once: true });
+          const hold = root.current!.querySelector<HTMLButtonElement>("[data-hold]");
+          const onHold = () => {
+            const held = video.toggleAttribute("data-held");
+            if (hold?.firstElementChild) hold.firstElementChild.textContent = held ? hero.play : hero.hold;
+            if (held) { video.pause(); footLoop?.pause(); }
+            else video.play().catch(() => {});
+          };
+          video.addEventListener("playing", () => { if (hold) hold.hidden = false; }, { once: true });
+          hold?.addEventListener("click", onHold);
+          cleanups.push(() => hold?.removeEventListener("click", onHold));
           // it rests while the hero is off screen
           const io = new IntersectionObserver(([e]) => {
-            if (!video.src) return;
+            if (!video.src || video.hasAttribute("data-held")) return;
             if (e.isIntersecting) video.play().catch(() => {});
             else video.pause();
           });
@@ -444,12 +486,11 @@ export default function Story({ children }: { children: React.ReactNode }) {
           cleanups.push(() => io.disconnect());
         }
 
-        // Scene 20: the footer painting moves softly while it is on screen (laptops)
-        const footLoop = root.current!.querySelector<HTMLVideoElement>(".foot-loop");
+        // Scene 20: the footer painting moves softly while it is on screen (laptops). The hero's PAUSE holds it too.
         if (!phone && footLoop && !nav.connection?.saveData) {
           footLoop.addEventListener("playing", () => footLoop.setAttribute("data-on", ""), { once: true });
           const io = new IntersectionObserver(([e]) => {
-            if (!e.isIntersecting) return footLoop.pause();
+            if (!e.isIntersecting || video?.hasAttribute("data-held")) return footLoop.pause();
             if (!footLoop.src) footLoop.src = footLoop.dataset.src ?? "";
             footLoop.play().catch(() => {});
           }, { rootMargin: "50% 0px" });

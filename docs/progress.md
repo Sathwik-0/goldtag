@@ -2,7 +2,41 @@
 
 ## Now
 
-**Next:** the Work page, the page for each ad and homepage scene 12. On hold until Sathwik talks them through and says go.
+**Next:** Athindra reviews the site upgrade below. The Work page, the page for each ad and homepage scene 12 stay on hold until he talks them through and says go (2026-12-23: "Don't put the work page in the website now").
+
+### Fresh eyes round on the upgrade (branch `site-upgrade`, 2026-12-23)
+Athindra: "draft a new fresh agent ... or multiple agents ... tell them to find the weaknesses and fix them." Four read only reviewers: art director, doubtful buyer, phone visitor, tester. All four lists are done:
+- **Bug:** the main hero button took no taps on phones and tablets (`.live .copy` had no pointer events there). Fixed, tapped at 390 and 768.
+- **Home form on phones** is laid out like Contact: form first and whole, the Herald rises under it. Every audit link lands on the heading; on laptops it lands with the whole form on screen. Fields stay clear of the bar when the keyboard shrinks the page.
+- **Short phones (browser bars showing):** the hero button sits at the foot of the screen, off her face; the chapter numerals step aside; the footer tagline is off her face. **Tablets upright** get the wide footer painting. **Sideways phones** have their own layout.
+- **Reduced motion on phones:** words and button are in the first screen.
+- **Services** opens on the whole framed plan, the audit leads with its own button, pilot and monthly stand side by side. **About** ends on the engraver's desk. Scene 2's caption waits until the dog is out of the picture, and the bar stays light until the bowl fills the screen. Tails of g and y are no longer cut in the headline.
+- **Contact:** the bar's audit button goes to the form on the same page (it used to reload and wipe it).
+- **From the tester:** a form sent before the script loads is now a real post and gets a readable answer page (it used to put name and email in the address and send nothing); focus stays on the button while sending and after an error, the button says SENDING; the thanks line is always on screen on phones; side question cards open on click and quick arrow keys are all counted; PAUSE is kept when you leave and come back, and holds the footer painting too; words taller than the screen travel up with the scroll (short windows, 200% text); Tab reaches the chapter numerals; the skip link on inner pages goes to the page's own words; 404 title, share address, form patterns, high contrast borders, 12 px labels, unused CSS removed.
+- **Not changed from the tester:** Home still loads its frames early (about 10 MB on a laptop, 5 MB on a phone, measured by the tester on the older build), because waiting for the first scroll could make the scroll stutter.
+- **Checked on the build** at 1440x900, 1024x768, 1920x1080, 1366x650, 932x430, 768x1024, 820x1180, 844x390, 390x844, 390x664, 360x640 and 320x568 (not every page at every size): no sideways scroll, one h1 a page, form with made up answers only. The side card click failed once while other tests ran beside it, then passed 16 of 16 alone at 1440x900 and 1024x768. Not tested: real phones, Safari, Firefox, screen readers, smoothness, a real form send. `npm run scrollclip` was run for chapter 1 at 1440x900 and 390x844 (Dec 24): order and look are right; the new clips were not committed, to keep the repo small.
+- **Wording** changed across `content/copy.ts` (free said on the first screen, "most likely stopping", "beat what you run today"); waits for his yes.
+- Left alone: glass section labels and the scroll pace (his decisions).
+- **Decided Dec 24: he said no to all four lines below. Do not add them and do not ask again unless he raises it:**
+  1. Question "Who have you done this for?": "No pet brand yet, so I have no results to show you, and I won’t pretend I do. That’s why the audit is free. Judge me on what I find about your own brand, then decide."
+  2. Question "Are the pets and people in the ads real?": real footage for anything that shows the product working, AI only for scenes and backgrounds. If he can't promise that, drop the word UGC.
+  3. Under the form: "I use your email to send the audit and talk about it. Nothing else."
+  4. What the pilot quote says: how many ads, formats, delivery day, rounds of changes, one price; "You approve every ad before it runs."
+- **Dec 24, from his phone screenshots (Chrome showing the desktop layout, about 980 px wide and tall):** he approved everything except scene 15 (bland) and the stretched border above and below scene 13's plan. Fixed: scene 15 has three doubts from scene 8 on slips, a gold thread marks each one answered, the tag is engraved with the wave line and a paw (`lib/story/answers.ts`, tag place measured from the film), and the halo fits the screen (real phones: as far as their 9:16 film reaches). A picture stepped back past its top or foot now melts into plain ground (`beyond` in shaders.ts). The four steps of scene 13 stand in a column when narrow. Wide upright windows: scene 6 words go below the picture, scene 10 words sit on paper. **He approved both pages and the whole upgrade on Dec 24.**
+- **Dec 24, audit form:** his Formspree form exists and `FORMSPREE_FORM_ID` is set in Vercel for production and preview. One marked test request goes through the preview; he confirms it reached his inbox before PR 9 is merged.
+- **Dec 24, Starbucks moving post approved:** "do not shake." the cup is shaken, the store goes white, the windows come back on, "told you." (13 s loop, 1080x1440, no sound). Kept outside the repo with the other approved work, for the Work page.
+- **Next:** he merges PR 11, then PR 10, then PR 9 (they are stacked: 11 goes into 10, 10 into 9, 9 into main, so the site changes once, at the end). Then a real form test. Then the Work page, when he raises it.
+
+### Site upgrade (branch `site-upgrade`, base `oddbone-landing`, 2026-12-23)
+He gave full authority over wording, layout, structure and look, and asked for the pages that are already live to be improved as far as they can go. No ads and no Work page were added.
+- **Home:** the chapter numerals say their names (I DOUBT TO GOLD, II THE WORK and so on) and replace the second label at the top; a calm patch of each painting's own sky sits behind words that lay on birds, clouds or stars; the way from the free audit to the pilot is one line with four stops; PAUSE holds the moving hero painting; phone: the small print rises as a mist, not a cream box, SCROLL goes after the first flick, the footer wordmark is clear of the audit button.
+- **Contact:** the form is in the first screen beside the Herald and his star, then what happens after you send it.
+- **Services:** three ways to work in the order a brand meets them, each with its price, what you get, what you give and what happens then. PROPOSED labels are gone.
+- **Creative Strategy:** three real questions to open (the brass tag in the painting turns gold when one is answered; plain `<details>`), the three steps as three tall paintings with lists, the one rule, a daylight ending.
+- **Menu:** one line under each page and its painting beside the list. **Footer:** the painted morning on every page (`FooterPanel` is gone). **All inner pages:** full first screen, the painting settles and the words rise once.
+- **Form:** after it sends, the fields make way for a large thank you line, the keyboard focus goes there and Sirius brightens. **Links:** each page ending and the home Terms point to the next page to read. **Reading:** labels are 12 to 13 px (were 11 to 12), small gold words use `--gold-ink` (passes 4.5 to 1), the percent counter is gone.
+- Checked at 1440x900, 1024x768, 820x1180, 390x844 and 360x640: no sideways scroll, no console errors, one h1 a page, the reduced motion page. Not tested on a real phone, Safari or Firefox; smoothness is for Athindra to judge. The form needs `FORMSPREE_FORM_ID` (or Resend) in Vercel before it can send for real.
+- The six second fail safe in `app/layout.tsx` now looks for `#story`, because every page has a `.scene` footer.
 
 ### Oddbone landing page, version 3 (branch `oddbone-landing`, PR 10, 2026-12-23)
 Sathwik: "This is the first draft. I wanted to pull up an agent if needed, multiple agents, and find their weakness and fix them." Three fresh agents looked at version 2: a doubtful dog owner, an art director and a tester. What changed:

@@ -9,6 +9,8 @@ export type Layer = {
   w: number;
   h: number;
   zoom?: number;
+  /** stepped back (zoom under 1): how deep the edge melts into plain ground, share of the height */
+  melt?: number;
   ox?: number; // zoom origin in image uv
   oy?: number;
   sx?: number; // crop centre shift in image uv
@@ -96,7 +98,7 @@ export class Compositor {
     for (const n of [
       "uA", "uB", "uRes", "uAspect", "uZoom", "uPan", "uShift", "uMode", "uT", "uDither", "uPixelSize", "uLapis",
       "uFloodOrigin", "uFlood", "uDot", "uDotSize", "uBurn", "uBurnEdge", "uGlow", "uFlash", "uPaper",
-      "uFringe", "uTime", "uDrift", "uCell", "uEdge", "uPortal", "uVeil", "uFlow", "uTile", "uFlowMax",
+      "uFringe", "uPast", "uTime", "uDrift", "uCell", "uEdge", "uPortal", "uVeil", "uFlow", "uTile", "uFlowMax",
     ]) this.u[n] = gl.getUniformLocation(prog, n);
     gl.uniform1i(this.u.uA, 0);
     gl.uniform1i(this.u.uB, 1);
@@ -202,6 +204,8 @@ export class Compositor {
     gl.uniform1f(u.uFringe, (gl.drawingBufferWidth < gl.drawingBufferHeight ? 0.5 : 1.3) * this.dpr);
     gl.uniform1f(u.uTime, s.time);
     gl.uniform1f(u.uDrift, s.drift ?? 1);
+    const past = (l: Layer) => ((l.zoom ?? 1) < 1 ? l.melt ?? 0.045 : 0);
+    gl.uniform2f(u.uPast, past(s.a), past(b));
     gl.uniform1f(u.uCell, (s.cell ?? 28) * this.dpr);
     const e = s.edge ?? [0.5, 0.5, 0.5, 0.5];
     gl.uniform4f(u.uEdge, e[0], e[1], e[2], e[3]);
