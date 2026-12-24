@@ -2,7 +2,7 @@
 
 ## Now
 
-**Next:** Athindra looks at the preview of branch `pages`. Nothing in it is live until his yes. PRs 16 to 20 are merged and live (PR 20 on 2026-12-24, on his word).
+**Next:** Athindra's notes on the Buddy video, then the Goldtag photos. PRs 16 to 21 are merged and live. On 2026-12-24 he approved three older lines being changed to match the $250 pilot (terms, the path, What do I get?), to go live at once.
 
 ### Pages as a service (branch `pages`, 2026-12-24)
 His words: the launch video should promote pages and ads, and the site should be updated to match.
