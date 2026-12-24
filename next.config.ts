@@ -18,9 +18,14 @@ function assetVersion() {
 // The live site must not go out with a form that cannot send. Only production builds are checked.
 function checkProductionKeys() {
   if (process.env.VERCEL_ENV !== "production") return;
-  const missing = ["SITE_EMAIL", "NEXT_PUBLIC_TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"].filter((k) => !process.env[k]?.trim());
-  if (!process.env.FORMSPREE_FORM_ID?.trim() && !process.env.RESEND_API_KEY?.trim()) missing.push("FORMSPREE_FORM_ID (or RESEND_API_KEY)");
-  if (missing.length) throw new Error(`Production build stopped: the audit form needs these variables in Vercel: ${missing.join(", ")}`);
+  const has = (k: string) => Boolean(process.env[k]?.trim());
+  const missing: string[] = [];
+  // Resend needs an address to send to; Formspree already knows it
+  if (!has("FORMSPREE_FORM_ID") && !(has("RESEND_API_KEY") && has("SITE_EMAIL"))) missing.push("FORMSPREE_FORM_ID (or RESEND_API_KEY with SITE_EMAIL)");
+  // Turnstile is optional, but half of it would turn every request away or check nothing
+  if (has("NEXT_PUBLIC_TURNSTILE_SITE_KEY") !== has("TURNSTILE_SECRET_KEY")) missing.push("both Turnstile keys, or neither");
+  if (missing.length) throw new Error(`Production build stopped: the audit form needs in Vercel: ${missing.join(", ")}`);
+  if (!has("TURNSTILE_SECRET_KEY")) console.warn("Audit form: Turnstile is not set, so only the hidden field and Formspree's own filter stop bots.");
 }
 checkProductionKeys();
 
