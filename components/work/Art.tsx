@@ -46,6 +46,7 @@ export function Tag({ n }: { n: string }) {
         <text data-front="" x="30" y="64" textAnchor="middle">{n}</text>
         <path data-back="" display="none" d="M15 59 C 23 48, 34 68, 45 54" fill="none" stroke="#5c3f10" strokeWidth="2.2" strokeLinecap="round" />
       </g>
+      <path data-spark="" d="M13 24 Q15 33 24 35 Q15 37 13 46 Q11 37 2 35 Q11 33 13 24Z" fill="#fffbe9" />
       </g>
     </svg>
   );

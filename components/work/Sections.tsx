@@ -131,7 +131,6 @@ export function ProjectSection({ id, next }: { id: ProjectId; next: ProjectId | 
 export function Blank({ next }: { next?: Project }) {
   return (
     <section className="wk-blank" data-bar="dark" aria-label={w.blank.line} data-more={next ? "" : undefined}>
-      <Melt className="wk-melt--dawn" to="#7697b2" />
       <Yours />
       {next && (
         <p className="wk-blank__more">

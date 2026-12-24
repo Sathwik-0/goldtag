@@ -37,7 +37,14 @@ export function TagGlyph({ className, metal = "gold" }: { className?: string; me
       {/* one faint engraved line */}
       <path data-front="" d="M26 86 C 38 72, 50 98, 74 80" fill="none" stroke="var(--gold-deep)" strokeWidth="3" strokeLinecap="round" opacity="0.55" />
       <circle data-back="" display="none" cx="50" cy="80" r="36" fill="none" stroke="var(--gold-deep)" strokeWidth="3" opacity="0.55" />
+      {/* the other side: a paw */}
+      <g data-back="" display="none" fill="var(--gold-deep)" opacity="0.75">
+        <path d="M50 80 C 59 80, 67 90, 64 97 C 61 103, 55 99, 50 99 C 45 99, 39 103, 36 97 C 33 90, 41 80, 50 80Z" />
+        <ellipse cx="33" cy="78" rx="5" ry="7" transform="rotate(-24 33 78)" /><ellipse cx="43.500" cy="67" rx="5" ry="7.500" transform="rotate(-8 43.500 67)" />
+        <ellipse cx="56.500" cy="67" rx="5" ry="7.500" transform="rotate(8 56.500 67)" /><ellipse cx="67" cy="78" rx="5" ry="7" transform="rotate(24 67 78)" />
       </g>
+      </g>
+      <path data-spark="" d="M22 34 Q25 49 40 52 Q25 55 22 70 Q19 55 4 52 Q19 49 22 34Z" fill="#fffbe9" />
       </g>
     </svg>
   );

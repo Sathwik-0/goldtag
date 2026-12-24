@@ -24,7 +24,7 @@ export default function Jump() {
   }, []);
   return (
     <nav className="wk-jump label" data-up={up ? "" : undefined} aria-label={workPage.index}>
-      {projects.map((x) => <a key={x.id} href={`#${x.id}`} aria-current={x.id === on ? "true" : undefined}><span aria-hidden="true">{x.n}</span><em>{x.name}</em></a>)}
+      {projects.map((x) => <a key={x.id} href={`#${x.id}`} aria-current={x.id === on ? "true" : undefined}><span aria-hidden="true">{x.n}</span><em><span>{x.name}</span></em></a>)}
     </nav>
   );
 }
