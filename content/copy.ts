@@ -83,9 +83,9 @@ export const terms = {
     ],
   },
   pricing:
-    "Every brand’s doubt is different, so every pilot is too. We talk first, then I send you one fixed price.",
+    "Pilots start from $250. We talk first, then I send you one fixed price.",
   more: "See what you get at each step", // 2026-12-23
-  path: ["Almost Bought Audit (free)", "Short call", "Your fixed quote", "The pilot"],
+  path: ["Almost Bought Audit (free)", "Short call", "Your fixed price", "The pilot"],
   disclosureLabel: "Full disclosure",
   meta: "Want me to run your Meta campaigns too? I can, with your access. The ad budget always stays yours.",
   honesty:
@@ -113,7 +113,7 @@ export const questions = {
     },
     {
       q: "What do I get?",
-      a: "A short read of your buyers: their reasons, their doubts and the words they use. Then finished ads made from it, ready to run.",
+      a: "A short read of your buyers: their reasons, their doubts and the words they use. Then 6 finished static ads made from it, ready to run.",
     },
     {
       q: "Do you make pages too?",
