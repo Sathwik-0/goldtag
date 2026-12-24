@@ -142,7 +142,7 @@
 .rec__slot img { position: absolute; width: 124cqw; left: -12cqw; top: 50%; translate: 0 -50%; }
 .rec__feed { margin: -2.7cqw -12cqw -12cqw; padding: 0 12cqw 12cqw; overflow: hidden; }
 /* a rendered strip of paper: the ends keep their shape and only the middle stretches with the text */
-.paper { position: relative; padding: 46px 38px 78px; color: #1d1a16; font-family: var(--od-mono), monospace; font-weight: 500; font-size: clamp(.9375rem, .8rem + .45vw, 1.1875rem); line-height: 1.3;
+.paper { position: relative; padding: 58px 38px 78px; color: #1d1a16; font-family: var(--od-mono), monospace; font-weight: 500; font-size: clamp(.9375rem, .8rem + .45vw, 1.1875rem); line-height: 1.3;
   border: 0 solid transparent; border-image: var(--sheet) 272 260 392 260 fill / 27.2cqw 26cqw 39.2cqw 26cqw / 21.2cqw 20cqw 21.2cqw 20cqw stretch; }
 .paper::before { content: ""; position: absolute; inset: 0 0 auto; height: 24px; background: linear-gradient(rgb(40 10 0 / .42), transparent); }
 .paper__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; font-weight: 700; padding-bottom: 16px; text-align: right; }
@@ -323,7 +323,7 @@
   .hon__chew { width: 74vw; right: 3vw; bottom: -3vw; }
   .weigh__lb { font-size: calc(6.4rem * var(--fs, 1)); }
   .weigh__pick { margin-top: 0; }
-  .paper { padding: 40px 22px 76px; }
+  .paper { padding: 54px 22px 76px; }
   .paper__chew { width: 50%; right: 3%; }
   .board { margin-inline: -10vw; }
   .board__ink { inset: 12% 17% 16.8%; }
@@ -373,7 +373,7 @@
   .weigh input[type="range"]::-moz-range-track { border: 1px solid; }
 }
 @media print {
-  .odd :is(.strip, .stick, .top, .hon, .weigh, .wk, .rev, .can, .ask, .end, .odfoot, .flight, .rec__words, .rec__slot, .chew, .odd-skip) { display: none !important; }
+  .odd :is(.strip, .stick, .top, .hon, .weigh, .wk, .rev, .can, .ask, .end, .odfoot, .flight, .rec__words, .rec__slot, .air, .till__tear, .paper__next, .chew, .odd-skip) { display: none !important; }
   .odd, .rec { background: #fff !important; }
   .rec__grid { display: block; padding: 0; }
   .rec__machine { max-width: 120mm; margin: 0; justify-self: start; }

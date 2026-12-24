@@ -8,6 +8,7 @@ import { asset } from "@/lib/story/asset";
 import { MAX_LB, MIN_LB, PRICE, START_LB, TRY_DAYS, chewsFor, formula, odd, openings, type AdId, type Opening, type Part } from "@/content/oddbone";
 import { Chew, Flight } from "./Chew";
 import { CancelPush, Grid, Pic, StarCard, closes, day, opens, outside, plus, usd, useWeek8 } from "./parts";
+import { fallOff, grab, tapTear, type Receipt as Tearable } from "./tear";
 import Tops from "./Tops";
 
 const mg = (n: number) => n.toLocaleString("en-US");
@@ -95,10 +96,32 @@ function Weigh({ lb, setLb }: { lb: number; setLb: (n: number) => void }) {
   );
 }
 
-function Receipt({ lb }: { lb: number }) {
+function Receipt({ lb: his }: { lb: number }) {
   const t = odd.receipt;
+  const [seen, setSeen] = useState({ his, k: 0 }); // a new weight on the scale starts again with his own
+  const k = seen.his === his ? seen.k : 0;
+  const line = [[his, t.his] as const, ...t.others.filter(([w]) => chewsFor(w) !== chewsFor(his))];
+  const lb = line[k][0], after = line[(k + 1) % line.length][1];
   const n = chewsFor(lb);
-  const paper = useRef<HTMLDivElement>(null);
+  const paper = useRef<HTMLDivElement>(null), feed = useRef<HTMLDivElement>(null);
+  const receipt = (): Tearable => ({
+    paper: paper.current!, slot: feed.current!.previousElementSibling as HTMLElement,
+    // the chew that lies on it goes with it, and is back when the next one is out
+    rider() {
+      const el = feed.current!.parentElement!, chew = el.querySelector<HTMLElement>(".chew")!;
+      if (getComputedStyle(chew.firstElementChild!).visibility !== "visible") return null;
+      const c = chew.cloneNode(true) as HTMLElement, p = paper.current!.getBoundingClientRect(), q = chew.getBoundingClientRect(), x = q.left - p.left, y = q.top - p.top;
+      c.removeAttribute("data-chew");
+      c.setAttribute("data-here", "");
+      Object.assign(c.style, { width: `${q.width}px`, left: `${x}px`, top: `${y}px`, right: "auto", bottom: "auto" });
+      el.dataset.off = "";
+      return c;
+    },
+    eased() { delete feed.current!.parentElement!.dataset.off; },
+    torn: () => setSeen({ his, k: (k + 1) % line.length }),
+    print() { const el = feed.current!; delete el.dataset.print; void el.offsetWidth; el.dataset.print = "go"; },
+    land: fallOff,
+  });
   useEffect(() => {
     const el = paper.current;
     if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
@@ -119,8 +142,9 @@ function Receipt({ lb }: { lb: number }) {
         </div>
         <div className="rec__machine">
           <div className="rec__slot"><Pic name="slot" w={1400} h={260} /></div>
-          <div className="rec__feed">
-            <div className="paper" ref={paper} style={{ "--sheet": `url("${asset("/oddbone/paper.webp")}")` } as React.CSSProperties} onAnimationEnd={(e) => { delete e.currentTarget.parentElement!.dataset.print; }}>
+          <div className="rec__feed" ref={feed}>
+            <div className="paper" ref={paper} onPointerDown={(e) => grab(e, receipt())} style={{ "--sheet": `url("${asset("/oddbone/paper.webp")}")` } as React.CSSProperties} onAnimationEnd={(e) => { if (e.animationName !== "feed") return; delete feed.current!.dataset.print; delete feed.current!.parentElement!.dataset.off; }}>
+              <button type="button" className="till__tear" onClick={() => tapTear(receipt())}><span>{t.tear}</span></button>
               <p className="paper__top"><b className="mark">{odd.brand}</b><span>{lb} {t.dog}<br />{n} {n === 1 ? odd.weigh.chew : odd.weigh.chews}</span></p>
               <dl>
                 {formula.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{mg(v * n)} mg</dd></div>)}
@@ -131,9 +155,11 @@ function Receipt({ lb }: { lb: number }) {
               </dl>
               <p className="paper__also">{t.also}</p>
               <p className="paper__vet">{t.vet}</p>
+              <p className="paper__next">{t.next} {after}.</p>
               <p className="paper__sample">{t.sample}</p>
             </div>
           </div>
+          <p className="odd-sr" role="status">{seen.k || seen.his !== his ? `${lb} ${t.dog}, ${n} ${n === 1 ? odd.weigh.chew : odd.weigh.chews}` : ""}</p>
           {/* beside the paper, not on it: the paper moves while it prints and the chew needs a fixed place to land */}
           <Chew className="paper__chew" turn={14} />
         </div>

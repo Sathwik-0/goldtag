@@ -105,6 +105,11 @@ export const odd = {
     none: "None",
     also: "Also in there, so he’ll eat it: chicken liver, oat flour, glycerin, sunflower oil.",
     vet: "Please show this to your vet",
+    tear: "Tear here",
+    // tear his off and it prints what another size of dog would get
+    others: [[15, "a small dog’s"], [45, "a middle sized dog’s"], [80, "a big dog’s"]],
+    next: "Tear it off for",
+    his: "his again",
     sample: "Sample formula, made up brand",
     print: "Print it for your vet",
   },
