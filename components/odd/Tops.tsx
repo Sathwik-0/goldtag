@@ -6,7 +6,8 @@ import { useRef } from "react";
 import { asset } from "@/lib/story/asset";
 import { PRICE, adIds, chewsFor, odd, openings, type AdId, type Opening } from "@/content/oddbone";
 import { Chew } from "./Chew";
-import { CancelPush, Grid, Pic, StarCard, closes, day, opens, outside, plus, usd, useWeek8 } from "./parts";
+import { Found, Till } from "./Paper";
+import { CancelPush, Cta, Grid, Head, Pic, StarCard, closes, day, opens, outside, plus, usd, useWeek8, type In } from "./parts";
 
 function Tapped({ ad }: { ad: AdId }) {
   const t = odd.tapped;
@@ -32,60 +33,8 @@ function Tapped({ ad }: { ad: AdId }) {
 }
 
 type Props = { ad: AdId; lb: number; setLb: (n: number) => void; order: () => void };
-type In = { open: Opening; order: () => void };
 const T = odd.tops;
 
-const Head = ({ open }: { open: Opening }) => <h1 id="top-h">{open.head.map((l) => <span key={l}>{l} </span>)}</h1>;
-function Cta({ order, note = true }: { order: () => void; note?: boolean }) {
-  return <button type="button" id="hero-cta" className="go go--big" {...opens("order")} onClick={order}>{odd.cta}{note && <small>{odd.ctaNote}</small>}</button>;
-}
-
-/* FOUND: a street poster. The strips at the bottom tear off. */
-function Found({ open, order }: In) {
-  return (
-    <div className="post">
-      <div className="post__sheet">
-        <i className="post__tape" aria-hidden="true" />
-        <div className="post__in">
-          <Head open={open} />
-          <div className="post__side">
-            <Pic name="t/sofa" w={1544} h={700} eager alt={T.found.photo} />
-            <p className="post__small">{T.found.small}</p>
-            <p className="lead">{open.body}</p>
-            <Cta order={order} />
-          </div>
-        </div>
-        <div className="post__tabs" aria-hidden="true">
-          {Array.from({ length: 12 }, (_, i) => <button key={i} type="button" tabIndex={-1} data-gone={i === 7 || undefined} {...opens("order")} onClick={order}><span>{odd.cta}<b>{odd.brand}</b></span></button>)}
-        </div>
-      </div>
-      <Chew className="top__chew" turn={-12} />
-    </div>
-  );
-}
-
-/* THE RECEIPT: the page is printed by a till. */
-function Till({ open, order }: In) {
-  return (
-    <div className="till">
-      <div className="till__slot"><Pic name="slot" w={1400} h={260} eager /></div>
-      <div className="till__feed">
-        <div className="till__drop">
-          <div className="till__paper">
-            <Head open={open} />
-            <p className="till__body">{open.body}</p>
-            <dl>{T.receipt.rows.map(([k, v], i) => <div key={k}><dt>{k}</dt><dd className={i ? "circled" : undefined}>{v}</dd></div>)}</dl>
-            <dl>{T.receipt.pay.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-            <dl className="till__total"><div><dt>{T.receipt.total}</dt><dd>{T.receipt.zero}</dd></div></dl>
-            <Cta order={order} note={false} />
-            <i className="till__bars" aria-hidden="true" />
-          </div>
-        </div>
-      </div>
-      <Chew className="top__chew" turn={16} />
-    </div>
-  );
-}
 
 /* WEEK EIGHT: the page is the whiteboard. */
 function Board({ open, order }: In) {

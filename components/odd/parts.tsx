@@ -2,7 +2,7 @@
 // Pieces shared by the nine openings (Tops.tsx) and the sections under them (Landing.tsx).
 import { useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/story/asset";
-import { odd } from "@/content/oddbone";
+import { odd, type Opening } from "@/content/oddbone";
 
 export const usd = (n: number) => (n < 1 ? `${Math.round(n * 100)}¢` : `$${n.toFixed(2)}`);
 
@@ -108,4 +108,11 @@ export function CancelPush() {
       <p className="can__dare" role="status">{done ? `${t.done} ${t.again}` : t.dare}</p>
     </>
   );
+}
+
+// what every opening has: the headline and the big button
+export type In = { open: Opening; order: () => void };
+export const Head = ({ open }: { open: Opening }) => <h1 id="top-h">{open.head.map((l) => <span key={l}>{l} </span>)}</h1>;
+export function Cta({ order, note = true }: { order: () => void; note?: boolean }) {
+  return <button type="button" id="hero-cta" className="go go--big" {...opens("order")} onClick={order}>{odd.cta}{note && <small>{odd.ctaNote}</small>}</button>;
 }

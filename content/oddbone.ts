@@ -48,8 +48,20 @@ export const odd = {
     close: "Close",
   },
   tops: {
-    found: { small: "One daily hip and joint chew.", photo: "A black and white photo of the chew, lying under a sofa beside a tennis ball." },
-    receipt: { rows: [["Actives in every chew", "1,000 mg"], ["Secret blends", "None"]], pay: [["Three days of chews", "$0.00"], ["Postage", "$0.00"], ["Card needed today", "No"]], total: "To pay today", zero: "$0.00" },
+    found: {
+      small: "One daily hip and joint chew.", photo: "A black and white photo of the chew, lying under a sofa beside a tennis ball.",
+      strips: "Strips with a chew on each. Pull one off.", strip: "Pull off chew",
+      start: "Go on, pull one off.", ate: "He ate", paid: "You paid $0.00.", all: "He ate the lot. You still paid $0.00.", fresh: "Put up a new one",
+    },
+    // three copies of one receipt, the same number of lines on each so the paper never changes length
+    receipt: {
+      tear: "Tear here", next: "Now printing",
+      copies: [
+        { name: "Your copy", hint: "Tear it off. The vet’s is next.", head: null, body: null, rows: [["Actives in a chew", "1,000 mg"], ["Secret blends", "None"]], pay: [["Three days of chews", "$0.00"], ["Postage", "$0.00"], ["Card needed today", "No"]], total: "To pay today", sum: "$0.00" },
+        { name: "The vet’s copy", hint: "Tear it off. The dog wants his.", head: ["Please", "show this", "to your vet."], body: "Every active in one chew, and how much of it. Ask your vet first. Then try a few, and pay nothing today.", rows: formula.map(([k, mg]) => [k, `${mg} mg`]), pay: [["Secret blends", "None"]], total: "Each chew", sum: "1,000 mg" },
+        { name: "The dog’s copy", hint: "He got to this one first.", head: ["The dog’s", "copy. He", "can’t read."], body: "There’s chicken liver in it. That’s all he wants to know. If he walks away, you don’t pay a thing.", rows: [["Chicken liver", "Yes"], ["Oat flour", "Fine"], ["Glycerin", "What"], ["Sunflower oil", "OK"]], pay: [["Secret blends", "None"]], total: "To pay today", sum: "1 sit" },
+      ],
+    },
     cancel: { bar: "Your chews", start: "Start", stop: "Stop" },
     review: { none: "0", noneOf: "reviews so far", bars: ["5 stars", "4 stars", "3 stars", "2 stars", "1 star"], sort: "Sort by", low: "Lowest first" },
     breakfast: { time: "8:02", from: "Your dog", notes: [["8:00", "Breakfast?"], ["8:01", "Breakfast."], ["8:02", "BREAKFAST."]], now: "now" },
