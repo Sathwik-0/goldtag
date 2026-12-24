@@ -2033,3 +2033,26 @@ summary { scroll-margin-block: calc(var(--bar-h) + 24px) 24px; }
   .live .scene[data-scene="s06"] :is(.block__body, .h-section, .hair) { max-width: none; }
   .live .scene[data-scene="s10"] .copy__inner { position: relative; width: min(26rem, 40vw); padding: 28px; background: color-mix(in srgb, var(--cream) 90%, transparent); outline: 1px solid color-mix(in srgb, var(--ink) 26%, transparent); outline-offset: -8px; }
 }
+
+/* ---------- home, scene 12: three pieces on the parchment ---------- */
+.shown__row { list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-end; justify-content: center; gap: clamp(28px, 4.5vw, 76px); }
+.shown__row li { --h: 50svh; flex: none; width: calc(var(--h) * (var(--ratio))); }
+.shown__row a { display: block; text-decoration: none; }
+.shown__q { display: block; padding-bottom: 14px; font-family: var(--font-serif), Georgia, serif; font-weight: 300; font-size: var(--text-step-2); line-height: 1.12; text-wrap: balance; }
+.shown__row img { display: block; width: 100%; height: auto; box-shadow: 0 1px 2px rgb(60 44 20 / 0.35), 0 24px 34px -14px rgb(60 44 20 / 0.5); transition: transform 420ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .shown__row a:hover img { transform: translateY(-8px); } }
+.shown__end { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 24px; margin-top: 1.8rem; }
+.shown > h2 { text-align: center; margin-bottom: 2.4svh; }
+.copy--s12 .copy__inner, .live .copy--s12 .copy__inner { width: auto; max-width: none; }
+html:not(.live) .scene[data-scene="s12"] .fig { display: none; }
+@media (max-width: 899px) {
+  .live .copy--s12 { align-items: center; }
+  .live .copy--s12 .copy__inner { width: 100%; padding: 0; }
+  .live .copy--s12 .copy__inner::before { display: none; }
+  .shown__row { justify-content: safe center; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; gap: 20px; padding: 0 20px 34px; margin-inline: -12px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .shown__row::-webkit-scrollbar { display: none; }
+  .shown__row li { --h: min(47svh, 96vw); scroll-snap-align: start; }
+  .shown__q { font-size: var(--text-step-1); }
+  .shown__end { margin-top: 0; }
+}
+@media (max-height: 479px) { .shown__row li { --h: 44svh; } .shown__q { font-size: 0.9375rem; padding-bottom: 6px; } .shown > h2 { display: none; } .shown__end { margin-top: 10px; } }

@@ -1,11 +1,10 @@
 // The home story as data (HANDOFF.md, The home story, scene by scene).
 // Phase 1: every scene shows stills with code crossfades. Phases 2 and 3 flip scrub scenes to frames.
-// Scene 12 (Selected work) is left out until concept ads exist in art/work.
 
 export type Transition = "cut" | "crossfade" | "ditherIn" | "pixelFlood" | "burn" | "paperDraw" | "zoomCrossfade";
 export type Ground = "sky" | "cream" | "parchment" | "night";
 export type CopyId =
-  | "hero" | "s04" | "s05" | "s06" | "s08" | "s09" | "s10"
+  | "hero" | "s04" | "s05" | "s06" | "s08" | "s09" | "s10" | "s12"
   | "cap" | "terms" | "fit" | "questions" | "form" | "footer";
 
 export type Scene = {
@@ -91,6 +90,11 @@ export const scenes: Scene[] = [
     id: "s11", num: 11, chapter: "work", label: chapters.work, mode: "still", finalMode: "scrub", screens: 3,
     stills: ["s11_last"], holdEnd: "s11_last", enter: "crossfade", copy: "cap", caption: captions.s11, copyAt: 70, copySide: "center", ground: "parchment", tone: "light",
     alt: "Plain parchment fills the frame.",
+  },
+  {
+    id: "s12", num: 12, chapter: "work", label: chapters.work, mode: "still", finalMode: "still", screens: 2.6,
+    stills: ["s11_last"], enter: "cut", copy: "s12", copySide: "center", ground: "parchment", tone: "light",
+    alt: "",
   },
   {
     id: "s13", frame: [0.052, 0.074, 0.546, 0.946], num: 13, chapter: "terms", label: chapters.terms, mode: "still", finalMode: "scrub", screens: 4.2,

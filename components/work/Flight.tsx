@@ -1,0 +1,73 @@
+"use client";
+// The opening: the work hangs on gold threads in the dark around one sentence, and scrolling flies you through it.
+// Each piece has a place on a ring and a depth; its size and distance from the centre both come from that depth.
+// Without scripts or with reduced motion the pieces simply hang there (positions from CSS variables).
+import { useRef } from "react";
+import { workPage, projects } from "@/content/work";
+import { src } from "./Art";
+import { clamp, smooth, useScrub } from "./useScrub";
+
+// id, place on the ring in degrees (0 right, 90 foot, 180 left, 270 top), height over width
+const HUNG: [string, number, number][] = [
+  ["found", 205, 1.25], ["sb-globe", 338, 1.333], ["plants", 148, 1.5], ["dc-can", 32, 1.25], ["parrot", 268, 1.5], ["cancel", 96, 1.25],
+  ["mattress", 12, 1.5], ["sb-sinks", 172, 1.333], ["receipt", 312, 1.25], ["sofa", 226, 1.5], ["dc-billboard", 62, 1.25], ["flour", 126, 1.5],
+  ["grey", 352, 1.5], ["blank-review", 190, 1.25], ["sb-calendar", 284, 1.333], ["running", 40, 1.5],
+];
+const NEAR = 0.62, FAR = 2.5, GAP = 0.27, FIRST = 1.12;
+
+function place(i: number, cam: number, W: number, H: number) {
+  const d = FIRST + i * GAP - cam;
+  if (d < NEAR || d > FAR) return null;
+  const tall = W < H;
+  const a = (HUNG[i][1] * Math.PI) / 180;
+  // upright screens: above and below the words, never beside them
+  const rise = tall ? Math.sign(Math.sin(a)) * Math.max(0.86, Math.abs(Math.sin(a))) : Math.sin(a);
+  const h = (tall ? 0.33 : 0.5) * H, w = h / HUNG[i][2];
+  return {
+    x: (Math.cos(a) * (tall ? 0.5 : 0.64) * W) / d, y: (rise * (tall ? 0.53 : 0.8) * H) / d, w, h, s: 1 / d,
+    o: smooth(clamp((FAR - d) / 0.75)) * clamp((d - NEAR) / 0.16),
+  };
+}
+
+export default function Flight() {
+  const root = useRef<HTMLElement>(null);
+  useScrub(root, (p, el) => {
+    const W = window.innerWidth, H = window.innerHeight, cam = p * (HUNG.length - 5) * GAP; // the last few still hang there when the page moves on
+    el.querySelectorAll<HTMLElement>(".wk-hung").forEach((c, i) => {
+      const at = place(i, cam, W, H);
+      if (!at) { c.style.visibility = "hidden"; return; }
+      Object.assign(c.style, {
+        visibility: "visible", width: `${at.w.toFixed(0)}px`, height: `${at.h.toFixed(0)}px`, opacity: at.o.toFixed(3), zIndex: String(100 - i),
+        transform: `translate(-50%,-50%) translate(${at.x.toFixed(1)}px,${at.y.toFixed(1)}px) scale(${at.s.toFixed(4)})`,
+      });
+      c.toggleAttribute("data-up", at.y < -0.1 * H);
+    });
+  });
+  return (
+    <header className="wk-open" ref={root} data-bar="dark">
+      <div className="wk-open__screen">
+        <div className="wk-open__air" aria-hidden="true">
+          {HUNG.map(([id, a, r], i) => {
+            const d = FIRST + i * GAP, rad = (a * Math.PI) / 180;
+            return (
+              <span key={id} className="wk-hung" data-up={Math.sin(rad) < -0.25 ? "" : undefined}
+                style={{ "--x": (Math.cos(rad) * 0.64 / d).toFixed(3), "--y": (Math.sin(rad) * 0.8 / d).toFixed(3), "--s": (1 / d).toFixed(3), "--r": r, "--o": smooth(clamp((FAR - d) / 0.75)).toFixed(2) } as React.CSSProperties}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src(id, true)} alt="" width={720} height={Math.round(720 * r)} decoding="async" loading={i < 7 ? "eager" : "lazy"} />
+              </span>
+            );
+          })}
+        </div>
+        <div className="wk-open__words">
+          <h1 className="h-hero">{workPage.headline}</h1>
+          <p className="body-copy">{workPage.line}</p>
+          <nav aria-label={workPage.index}>
+            <ul className="wk-open__index label">
+              {projects.map((x) => <li key={x.id}><a href={`#${x.id}`}>{x.name}</a></li>)}
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </header>
+  );
+}

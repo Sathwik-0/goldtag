@@ -2,7 +2,16 @@
 
 ## Now
 
-**Next:** Athindra reviews the site upgrade below. The Work page, the page for each ad and homepage scene 12 stay on hold until he talks them through and says go (2026-12-23: "Don't put the work page in the website now").
+**Next:** Athindra reviews the Work page on its private preview (branch `work-page`). Its wording needs his yes. PR 12 (go live fix) also waits for his yes.
+
+### Work page (branch `work-page`, base `go-live`, 2026-12-24)
+He said "build is at a private preview", then "no need to use the present features ... You can create new features or new background also. You have full authority over it."
+- **/work**, one ground per project, none of the site's paintings: the opening flies through 16 pieces hung on gold threads (`Flight`); Oddbone's nine doubts change the whole screen to each ad's colour (`Doubts`); pet posters on a lit wall you walk along (`Walk`); eight other niches pasted over their question; Diet Coke seen through a ring pull (`Ring`); Starbucks in snow that swirls when you scroll fast (`Snow`); a blank frame for the visitor's own brand.
+- **Lens:** any piece opens large with its doubt, what the ad does and why. Arrow keys, swipe, Escape. The address keeps the piece (/work#receipt).
+- **/work/<project>** for each of the five, with its own share picture. Work is first in the menu and in the footer. Home scene 12 shows three pieces.
+- Words are in `content/work.ts`, art comes from `scripts/work_art.py`. Nothing cropped or recoloured.
+- **Checked on the build** in Chrome at 1440x900, 1280x800 (reduced motion), 820x1180, 844x390 and 390x844, not every state at every size: no sideways scroll, no script errors, keyboard, large view, videos, links from home, page without scripts. Not tested: real phones, Safari, Firefox, smoothness, swipe by hand.
+- An unknown /work/<name> shows the 404 page but answers 200, as /oddbone/<name> already does.
 
 ### Fresh eyes round on the upgrade (branch `site-upgrade`, 2026-12-23)
 Athindra: "draft a new fresh agent ... or multiple agents ... tell them to find the weaknesses and fix them." Four read only reviewers: art director, doubtful buyer, phone visitor, tester. All four lists are done:

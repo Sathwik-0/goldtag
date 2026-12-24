@@ -95,9 +95,7 @@ export const work: Record<"s08" | "s09" | "s10", Block> = {
 
 export const selectedWork = {
   headline: "See it done.",
-  cardLine: "CONCEPT · NOT A CLIENT · 2027",
-  conceptLabel: "Concept",
-  seeConcept: "See the concept",
+  cardLine: "CONCEPTS · NOT CLIENTS",
   seeAll: "SEE ALL WORK",
 } as const;
 
