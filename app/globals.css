@@ -2149,3 +2149,78 @@ main + footer.scene[data-scene="s20"] > :is(.fig, .copy), .live main + footer.sc
 @keyframes foot-near { from { scale: 1.09; } }
 .tags a { transition: transform 260ms var(--ease-out), scale 260ms cubic-bezier(0.3, 1.7, 0.5, 1); transform-origin: 18px 50%; }
 .tags a:active { scale: 0.94; transition-duration: 40ms; }
+
+/* ---------- the music (components/Radio.tsx): a gold record, its card slides out from behind it ---------- */
+.radio { --d: 58px; --up: 0px; position: fixed; z-index: 36; right: max(16px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); width: var(--d); height: var(--d); translate: 0 calc(-1 * var(--up)); transition: translate 420ms var(--ease-out); color: var(--cream); font-family: var(--font-serif), Georgia, serif; }
+.radio[data-foot] { --up: 48px; }
+.radio__disc { position: absolute; right: 0; bottom: 0; width: var(--d); height: var(--d); padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; transform-origin: 100% 100%; transition: scale 460ms cubic-bezier(0.3, 1.35, 0.5, 1), right 460ms var(--ease-out), bottom 460ms var(--ease-out); filter: drop-shadow(0 6px 10px rgb(16 12 4 / 0.38)); }
+.radio__disc:active { scale: 0.94; transition-duration: 60ms; }
+.radio__disc > * { position: absolute; inset: 0; border-radius: 50%; }
+/* pressed gold: fine grooves, darker toward the rim */
+.radio__face { background: repeating-radial-gradient(circle, rgb(74 48 8 / 0.34) 0 0.7px, transparent 0.7px 2.6px), radial-gradient(circle, #e6c26c 40%, #c9993a 72%, #8e6a27 97%, #6d4f19); box-shadow: inset 0 0 0 1px #f3dc9c, inset 0 0 0 2px #7a5718; }
+.radio__label { position: absolute; inset: 23%; border-radius: 50%; background: #e8dbbf center / cover; box-shadow: 0 0 0 1.5px #7a5718, 0 0 0 3px #edd189; }
+.radio__label::after { content: ""; position: absolute; inset: 0; margin: auto; width: 9%; height: 9%; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1px #edd189; }
+/* the light stays where it is while the record turns under it */
+.radio__shine { -webkit-mask: radial-gradient(circle, transparent 29%, #000 30%); mask: radial-gradient(circle, transparent 29%, #000 30%); background: conic-gradient(from 20deg, transparent 0 8%, rgb(255 248 220 / 0.72) 14%, transparent 21% 55%, rgb(255 248 220 / 0.5) 63%, transparent 71%); }
+.radio__key { display: grid; place-items: center; margin: auto; width: 26px; height: 26px; background: color-mix(in srgb, var(--ink) 88%, transparent); color: var(--gold-light); transition: opacity 220ms ease, scale 260ms var(--ease-out); }
+.radio__key svg { width: 13px; height: 13px; fill: currentColor; }
+.radio[data-on]:not([data-open]) .radio__key { opacity: 0; scale: 0.6; }
+.radio__word { position: absolute; right: calc(var(--d) * 0.5); top: 50%; z-index: -1; translate: 0 -50%; padding: 0.42em calc(var(--d) * 0.5 + 0.8em) 0.5em 1.1em; border-radius: 999px 0 0 999px; background: var(--ink); box-shadow: inset 0 0 0 1px var(--gold), 0 3px 0 var(--gold-deep); font-size: 1.0625rem; font-weight: 500; line-height: 1.2; pointer-events: none; transition: translate 420ms var(--ease-out), opacity 260ms ease; }
+.radio:is([data-met], [data-open]) .radio__word { translate: 30px -50%; opacity: 0; }
+
+.radio__card { --lap: 74px; position: absolute; right: 0; bottom: 0; width: min(372px, calc(100vw - 32px)); padding: 14px calc(var(--lap) + 58px) 8px 20px; border-radius: 26px; background: radial-gradient(120% 160% at 100% 100%, #3b2c12, transparent 62%), var(--ink); box-shadow: inset 0 0 0 1px var(--gold), 0 4px 0 var(--gold-deep), 0 22px 44px -10px rgb(10 8 2 / 0.55); transform-origin: calc(100% - 29px) calc(100% - 29px); visibility: hidden; opacity: 0; scale: 0.4 0.5; translate: 8px 0; transition: scale 380ms var(--ease-out), translate 380ms var(--ease-out), opacity 180ms ease, visibility 0s 380ms; }
+.radio[data-open] .radio__card { visibility: visible; opacity: 1; scale: 1; translate: 0; transition: scale 460ms var(--ease-out), translate 460ms var(--ease-out), opacity 160ms ease, visibility 0s; }
+.radio[data-open] .radio__disc { scale: 1; right: 12px; bottom: 18px; --d: 116px; width: 116px; height: 116px; transition: width 460ms cubic-bezier(0.3, 1.25, 0.5, 1), height 460ms cubic-bezier(0.3, 1.25, 0.5, 1), right 460ms var(--ease-out), bottom 460ms var(--ease-out); }
+.radio[data-open] .radio__key { width: 40px; height: 40px; }
+.radio[data-open] .radio__key svg { width: 19px; height: 19px; }
+.radio[data-open] .radio__disc { cursor: grab; }
+.radio[data-open] .radio__disc:active { cursor: grabbing; scale: 1; }
+.radio__title { margin: 0; font-size: 1.25rem; line-height: 1.15; white-space: nowrap; animation: radio-title 420ms var(--ease-out); }
+.radio__title small { display: block; margin-bottom: 1px; font-size: 0.9375rem; color: var(--gold-light); }
+@keyframes radio-title { from { opacity: 0; translate: 10px 0; } }
+.radio__string { position: relative; height: 40px; margin-top: 2px; }
+.radio__string svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: color-mix(in srgb, var(--cream) 34%, transparent); stroke-width: 1.5; }
+.radio__string svg path + path { stroke: var(--gold-light); stroke-width: 2; clip-path: inset(-20px 100% -20px 0); }
+.radio__bead { position: absolute; top: 50%; left: 0; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c9, #d3a548 60%, #8e6a27); pointer-events: none; }
+.radio__string input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.radio__string:has(input:focus-visible) { outline: 2px solid var(--gold-light); outline-offset: 2px; border-radius: 6px; }
+.radio__keys { display: flex; align-items: center; margin-left: -12px; }
+.radio__keys button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: scale 160ms var(--ease-out), color 160ms ease; }
+.radio__keys button:active { scale: 0.86; }
+.radio__keys svg { width: 21px; height: 21px; fill: currentColor; }
+.radio__dots { display: flex; gap: 6px; margin-inline: 8px auto; }
+.radio__dots i { width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--cream) 36%, transparent); transition: background-color 240ms ease, scale 240ms var(--ease-out); }
+.radio__dots i[data-now] { background: var(--gold-light); scale: 1.35; }
+.radio :focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+.radio__disc:focus-visible { outline-color: var(--ink); box-shadow: 0 0 0 3px var(--gold-light); }
+/* the needle: an engraver's tool that comes down when it plays */
+.radio__arm { position: absolute; right: 6px; bottom: 62px; width: 38px; height: 86px; pointer-events: none; opacity: 0; transform-origin: 75% 11%; rotate: -34deg; fill: #b98a34; stroke: #f3dc9c; stroke-width: 1; transition: rotate 620ms var(--ease-in-out), opacity 160ms ease; filter: drop-shadow(-2px 4px 3px rgb(0 0 0 / 0.45)); }
+.radio__arm path { fill: none; stroke: #e9e2cf; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.radio__arm path + path { stroke: #d3a548; stroke-width: 5; }
+.radio[data-open] .radio__arm { opacity: 1; transition: rotate 620ms var(--ease-in-out) 160ms, opacity 200ms ease 260ms; }
+.radio[data-open][data-on] .radio__arm { rotate: 6deg; }
+@media (hover: hover) and (pointer: fine) {
+  .radio:not([data-open]) .radio__disc:hover { scale: 1.08; }
+  .radio:not([data-open]):hover .radio__word { translate: 0 -50%; opacity: 1; }
+  .radio__keys button:hover { color: var(--gold-light); }
+}
+@media (max-width: 599px) {
+  .radio { --d: 54px; }
+  .radio[data-foot] { --up: 84px; }
+  body:has(.wk-jump[data-up]) .radio { --up: 66px; }
+  .live .hero__scroll { right: auto; left: calc(var(--gutter) + 10px); }
+}
+@media (max-width: 899px) and (min-width: 600px) { .radio[data-foot] { --up: 76px; } }
+@media (prefers-reduced-motion: reduce) { .radio, .radio *, .radio[data-open] :is(.radio__card, .radio__disc, .radio__arm) { transition-duration: 1ms; animation: none; } }
+@media print { .radio { display: none; } }
+
+/* the footer's way to the tag tree */
+.foot__hang { white-space: nowrap; }
+@media (max-width: 899px) { .foot__top { display: flex; justify-content: center; gap: 4px 20px; flex-wrap: wrap; } }
+@media (min-width: 900px) { .foot__top { display: flex; gap: 28px; } }
+@media (max-width: 599px) and (orientation: portrait) { .foot__top { flex-wrap: nowrap; justify-content: space-between; width: min(100%, 24rem); margin-inline: auto; font-size: clamp(0.8125rem, 3.7vw, 1rem); } .foot__top > * { white-space: nowrap; } }
+@media (max-width: 599px) and (min-height: 480px) { .menu { padding-top: calc(var(--bar-h) + 1vh); } .menu__main a { padding-block: clamp(9px, 1.55vh, 20px); } .menu__line { margin-top: 0.35em; } .menu__audit { margin-top: 18px; } }
+/* sideways phones: only the record, no word beside it */
+@media (max-height: 479px) { .radio { --d: 48px; } .radio__word { display: none; } }
+@media (scripting: none) { .radio { display: none; } }
+@media (max-width: 599px) { body:has(.nope) .radio { --up: -8px; } }

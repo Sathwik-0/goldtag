@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { footer, site } from "@/content/copy";
 import { liveMain, liveQuiet } from "@/content/nav";
+import { tagsPage } from "@/content/tags";
 import { siteEmail } from "@/lib/env";
 import Wordmark from "./Wordmark";
 import Todo from "./Todo";
@@ -25,9 +26,9 @@ export function StoryFooter() {
         </p>
       </div>
       <nav className="foot__row label" aria-label="Footer">
-        <span className="foot__place">{site.place}</span>
+        <span className="foot__top"><span className="foot__place">{site.place}</span><Link href="/tags" className="foot__hang">{tagsPage.invite}</Link></span>
         <ul className="foot__links">
-          {liveMain.map((n) => (
+          {liveMain.filter((n) => n.foot !== false).map((n) => (
             <li key={n.href}><Link href={n.href}>{n.label}</Link></li>
           ))}
         </ul>

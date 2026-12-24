@@ -1,0 +1,58 @@
+// Words for the tag tree (/tags) and the music player. New wording, 2026-12-24, waiting for Athindra's yes.
+export const shapes = ["round", "oval", "bone", "heart"] as const;
+export type Shape = (typeof shapes)[number];
+export type PetTagData = { id: number; name: string; shape: Shape; at?: string };
+export const NAME_MAX = 14;
+/** Letters of any language, numbers, spaces and the marks names use. At least one letter. */
+export const NAME = /^(?=.*\p{L})[\p{L}\p{M}\p{N} .’'-]{1,14}$/u;
+
+export const tagsPage = {
+  title: "Hang a tag for your pet.",
+  search: "Type your pet’s name. I’ll engrave it on a gold tag and hang it on the tree.",
+  lead: "Type their name. I’ll engrave it in gold and hang it on the tree.",
+  name: "Your pet’s name",
+  shape: "Shape",
+  shapes: { round: "Round", oval: "Oval", bone: "Bone", heart: "Heart" } satisfies Record<Shape, string>,
+  button: "Hang this tag",
+  sending: "Hanging it",
+  under: "I keep only the name, the shape and the day.",
+  wrong: "Please use letters, up to 14.",
+  error: "That didn’t hang. Please try again in a moment.",
+  thanks: ["is on the tree.", "Only you can see it for now. I check every tag before everyone can."],
+  again: "Hang another",
+  see: "See the tree",
+  tree: "On the tree",
+  none: "Nobody yet. The first tag could be yours.",
+  waiting: "Waiting to be checked",
+  yours: "Hang yours",
+  count: (n: number) => (n === 1 ? "1 tag" : `${n} tags`),
+  invite: "Hang a pet tag",
+  back: "Back to the tree",
+} as const;
+
+export const checkPage = {
+  title: "Check the tags",
+  noKey: "Open this page with your private link.",
+  empty: "Nothing waiting.",
+  waiting: "Waiting",
+  up: "On the tree",
+  yes: "Hang it",
+  no: "Leave it out",
+  down: "Take it down",
+  error: "That didn’t work. Please try again.",
+} as const;
+
+export const music = {
+  label: "Music",
+  play: "Play music",
+  pause: "Pause music",
+  next: "Next piece",
+  prev: "Previous piece",
+  close: "Close the player",
+  place: "Place in the music",
+  tracks: [
+    { id: "morning", title: "Filling the bowl", when: "Morning" },
+    { id: "engraver", title: "The engraver", when: "Noon" },
+    { id: "sirius", title: "Under Sirius", when: "Night" },
+  ],
+} as const;

@@ -143,7 +143,6 @@ export default function TagTouch() {
       seen.unobserve(e.target);
       setTimeout(() => kick(get(e.target as SVGSVGElement), 230), 700);
     }), { threshold: 1, rootMargin: "-12% 0px" });
-    if (!calm) document.querySelectorAll<SVGSVGElement>("svg[data-hang]").forEach((s) => { if (!s.closest(LINK)) seen.observe(s); });
 
     // a question opened from the keyboard turns its tag over too
     const keyed = (e: MouseEvent) => { if (e.detail === 0) inLink(e)?.tags.forEach((h) => turn(h)); };
@@ -165,9 +164,15 @@ export default function TagTouch() {
       lean = cap((slow - g) * 1.3, 38);
       near.forEach((h) => { if (Math.abs(lean - h.a) > 1.2) wake(h); });
     };
+    const known = new WeakSet<SVGSVGElement>();
+    const look = () => {
+      for (const h of all.values()) if (!h.svg.isConnected) { all.delete(h.svg); near.delete(h); awake.delete(h); }
+      document.querySelectorAll<SVGSVGElement>("svg[data-hang]").forEach((s) => { if (!known.has(s) && !s.closest(LINK)) { known.add(s); seen.observe(s); eyes.observe(s); } });
+    };
     const tilts = !calm && window.matchMedia("(pointer: coarse)").matches && "DeviceOrientationEvent" in window; // without permission it simply never fires
     if (!calm) {
-      document.querySelectorAll<SVGSVGElement>("svg[data-hang]").forEach((s) => { if (!s.closest(LINK)) eyes.observe(s); });
+      look();
+      window.addEventListener("tags:look", look); // the tag tree has new tags
       window.addEventListener("scroll", scroll, { passive: true });
       if (tilts) window.addEventListener("deviceorientation", tilt);
     }
@@ -181,7 +186,7 @@ export default function TagTouch() {
     return () => {
       gone = true;
       cancelAnimationFrame(raf); seen.disconnect(); eyes.disconnect();
-      window.removeEventListener("scroll", scroll); window.removeEventListener("deviceorientation", tilt);
+      window.removeEventListener("scroll", scroll); window.removeEventListener("tags:look", look); window.removeEventListener("deviceorientation", tilt);
       for (const h of all.values()) { h.a = h.f = 0; h.svg.removeAttribute("data-held"); draw(h); } // the bar and footer stay between pages
       document.removeEventListener("click", keyed);
       document.removeEventListener("pointerdown", down); document.removeEventListener("pointermove", move); document.removeEventListener("pointerover", over);
