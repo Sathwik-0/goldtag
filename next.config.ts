@@ -69,6 +69,7 @@ const nextConfig: NextConfig = {
       { source: "/films/:film/manifest.json", headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }] },
       { source: "/stills/:path*", headers: immutable },
       { source: "/hero/:path*", headers: immutable },
+      { source: "/music/:path*", headers: immutable },
       { source: "/oddbone/:file(.+\\.webp)", headers: immutable },
       { source: "/work/:file(.+\\.(?:webp|mp4))", headers: immutable },
     ];

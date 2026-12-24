@@ -43,18 +43,18 @@ export const checkPage = {
   error: "That didn’t work. Please try again.",
 } as const;
 
-// One song, played by Spotify's own player. To change it, change the id (the last part of the song's Spotify link).
+// One song, a file in public/music. To change it: add the new file under a new name, then change the lines below.
 export const music = {
   label: "Music",
-  song: { id: "5odlY52u43F5BjByhxg7wg", title: "golden hour", by: "JVKE" },
-  ring: "GOLDEN HOUR · GOLDTAG ·",
-  play: "Play golden hour",
+  // public domain (CC0): anyone may use it, also on a business site
+  song: { src: "/music/first-snow.mp3", title: "First Snow", by: "HoliznaCC0", page: "https://freemusicarchive.org/music/holiznacc0/winter-lofi/first-snowmp3/" },
+  ring: "FIRST SNOW · GOLDTAG ·",
+  play: "Play First Snow",
   pause: "Pause",
   back: "Back 10 seconds",
   ahead: "Ahead 10 seconds",
   loading: "Finding the song",
-  on: "On Spotify",
   open: "Open the player",
   close: "Fold the player away",
-  failed: "Listen on Spotify",
+  failed: "It didn’t load. Press play again.",
 } as const;
