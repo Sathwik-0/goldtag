@@ -2,7 +2,7 @@
 
 ## Now
 
-**Next:** Athindra reviews branch `tear-the-second-receipt`: every receipt tears, with a new rip. Not live until his yes. PR 16 (strips and first tearing receipt) went live on his word on 2026-12-24.
+**Next:** nothing in review. PR 17 (every receipt tears, new rip) went live on his word on 2026-12-24, and he calls the site complete. Any new work starts on a new branch and needs his yes before it merges.
 
 ### Work page (branch `work-page`, base `go-live`, 2026-12-24)
 He said "build is at a private preview", then "no need to use the present features ... You can create new features or new background also. You have full authority over it."
