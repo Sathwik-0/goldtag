@@ -30,7 +30,7 @@ const TURNSTILE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 const still = () => () => {};
 const written = () => { try { return sessionStorage.getItem(DOUBT_KEY) ?? ""; } catch { return ""; } };
 
-export default function AuditForm({ email, tone = "dark" }: { email?: string; tone?: "light" | "dark" }) {
+export default function AuditForm({ email, tone = "dark", example }: { email?: string; example?: string; tone?: "light" | "dark" }) {
   const [status, setStatus] = useState<Status>("idle");
   const [stub, setStub] = useState(false);
   const [tries, setTries] = useState(0);
@@ -118,6 +118,7 @@ export default function AuditForm({ email, tone = "dark" }: { email?: string; to
           </>
         )}
       </p>
+      {example && !sent && <p className="audit-form__next"><Link href="/#sample" className="link">{example}</Link></p>}
       {sent && <p className="audit-form__next"><Link href="/about" className="link">{auditForm.thanksMore}</Link></p>}
       {stub && status === "sent" && <Todo as="p" what="dev stub: nothing was sent (no form service keys)" />}
       {!email && <Todo as="p" what="SITE_EMAIL not set" />}

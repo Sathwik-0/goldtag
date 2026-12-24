@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Principles from "@/components/about/Principles";
 import Closing from "@/components/Closing";
+import EmailLink from "@/components/EmailLink";
 import Footer from "@/components/Footer";
 import HairlineLayer from "@/components/HairlineLayer";
 import StillPicture from "@/components/story/StillPicture";
@@ -108,6 +109,7 @@ export default function About() {
             <h3 className="label">{p.outside.linksTitle}</h3>
             <ul className="tags">
               {profiles.map((l) => <li key={l.href}><a href={l.href} rel="me" className="label">{l.label}</a></li>)}
+              <EmailLink label="Email" />
             </ul>
           </div>
         </section>

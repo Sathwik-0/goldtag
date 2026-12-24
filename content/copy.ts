@@ -3,6 +3,8 @@
 // `todo` marks a block Sathwik has not written yet: visible as [TODO] in development, hidden in production.
 // `draft` marks wording that is shown for review at Stop B and is not final.
 
+import { pilotLine } from "./offer";
+
 export const site = {
   name: "Goldtag",
   wordmark: "goldtag.",
@@ -43,20 +45,6 @@ export const chapters = {
   audit: "Almost Bought Audit",
 } as const;
 
-// One line for each scene that had no words, from the doubt to the answer. Approved by Sathwik, 2026-12-22.
-export const captions = {
-  s02: "Someone almost bought.",
-  s03: "One small doubt stopped them.",
-  s11: "First on paper. Then in front of your buyers.",
-  s15: "The doubt, answered.",
-  s17: "Almost is not the end.",
-  s17more: "Stop guessing. Be the brand that knows its buyers.", // 2026-12-24, asked for by Athindra: who the brand owner becomes
-  s19: "Small things, well placed, begin to grow.",
-} as const;
-
-// scene 15: the questions of scene 8, on slips around the golden tag
-export const doubtSlips = ["Is it safe for my dog?", "Will my cat eat it?", "Does it have what the label says?"] as const;
-
 export type Block = { label?: string; headline: string; body: string };
 
 export const method: Record<"s04" | "s05" | "s06", Block> = {
@@ -68,29 +56,12 @@ export const method: Record<"s04" | "s05" | "s06", Block> = {
   s05: {
     label: "Static ads, UGC and Meta campaigns",
     headline: "I make it.",
-    body: "I take the biggest doubt and turn its answer into ads: images, short videos and the lines that open them.",
+    body: "I take the biggest doubt and turn its answer into ads: images, short videos and the lines that open them. Each doubt gets a few versions, so you can see which one works.", // the last line came from the cut scene 10
   },
   s06: {
     label: "Pilot first",
     headline: "You keep what sells.",
     body: "Start with one small paid test. Keep running the ads that beat what you run today.",
-  },
-};
-
-export const work: Record<"s08" | "s09" | "s10", Block> = {
-  s08: {
-    headline: "Every ad starts with something a pet owner actually said.",
-    body: "Is it safe for my dog? Will my cat eat it? Does it have what the label says? Each question needs its own answer.",
-  },
-  s09: {
-    label: "Customer research",
-    headline: "Research and ads are one job here.",
-    body: "The person who reads your reviews makes your ads. If I can’t point an ad back to something a customer said, it stays out.",
-  },
-  s10: {
-    label: "Finished ads",
-    headline: "Static ads and UGC, made to be tested.",
-    body: "Each doubt gets a few versions with different opening lines, so you can see which one works. If you want, I run them as Meta campaigns too.",
   },
 };
 
@@ -127,6 +98,7 @@ export const fit = {
   notFitTitle: "Not a fit",
   notFit: "Probably not a fit if your products aren’t for pets, or you need ads by tomorrow.",
   me: "I’m Athindra, an independent creative strategist in Hyderabad.",
+  how: "The person who reads your reviews makes your ads.", // from the cut scene 9
   moreAboutMe: "More about me",
 } as const;
 
@@ -137,7 +109,8 @@ export const questions = {
   items: [
     {
       q: "What does the pilot cost?",
-      a: "It depends on how many ads and formats you need. After a short call I send one fixed price, and nothing starts until you say yes. Ad spend is separate and stays in your own account.",
+      // the first sentences give way to the price line once content/offer.ts is filled
+      a: `${pilotLine ?? "It depends on how many ads and formats you need. After a short call I send one fixed price."} Nothing starts until you say yes. Ad spend is separate and stays in your own account.`,
     },
     {
       q: "What do I get?",
@@ -161,6 +134,7 @@ export const questions = {
 
 export const auditForm = {
   headline: "Get your Almost Bought Audit.",
+  lead: "Stop guessing. Be the brand that knows its buyers.", // homepage only; from the cut scene 17, his line of 2026-12-24
   body: "It’s free. Tell me your brand, and I’ll read what pet owners say about it and your rivals. You get the 3 doubts most likely stopping your buyers and one ad concept that answers the biggest.",
   fields: {
     name: "Name",
@@ -297,7 +271,7 @@ export const pages = {
         then: "It’s yours to keep, hire me or not.",
       },
       {
-        when: "If you want the ads", name: "The pilot", price: "One fixed price",
+        when: "If you want the ads", name: "The pilot", price: "One fixed price", start: pilotLine,
         get: "A short read of your buyers, then finished ads that answer their biggest doubt, ready to run.",
         give: "A short call. You run the ads, or give me access and I run them. The ad budget always stays yours.",
         then: "We compare the ads with what you run today. If they don’t beat it, you stop there and keep every one.",

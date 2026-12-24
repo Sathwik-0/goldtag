@@ -10,12 +10,8 @@ import { scenes } from "@/lib/story/scenes";
 import { asset } from "@/lib/story/asset";
 import { siteEmail } from "@/lib/env";
 
-// Phone scroll lengths are shorter: about 14 to 20 screens in all (HANDOFF.md, Phone).
-// Scene 2 plays its frames on phones too, so it keeps room to scrub.
-// scenes with no words, just their film
-const FILM_ONLY: Record<string, number> = { s02: 2.9, s03: 2.8, s07: 1.3, s11: 2.6, s15: 2.2, s17: 3.6, s19: 2.3 };
-const phoneScreens = (screens: number, hasCopy: boolean, id: string) =>
-  FILM_ONLY[id] ?? (hasCopy ? Math.max(1.5, screens * 0.9) : 0.6);
+// Phone scroll lengths are shorter: (HANDOFF.md, Phone).
+const phoneScreens = (screens: number) => Math.max(1.2, screens * 0.92);
 
 export const metadata: Metadata = { title: { absolute: site.homeTitle }, alternates: { canonical: "/" } };
 
@@ -38,7 +34,7 @@ export default function Home() {
             data-label={s.label ?? ""}
             data-chapter={s.chapter}
             data-dup={duplicate ? "" : undefined}
-            style={{ "--screens": s.screens, "--screens-m": phoneScreens(s.screens, Boolean(s.copy), s.id) } as React.CSSProperties}
+            style={{ "--screens": s.screens, "--screens-m": phoneScreens(s.screens) } as React.CSSProperties}
           >
             <figure className="fig" data-near={i < 2 ? "" : undefined}>
               {s.stills.map((name, k) => (
@@ -62,7 +58,7 @@ export default function Home() {
             {s.copy && (
               <div className={`copy copy--${s.copy}`}>
                 <div className="copy__inner">
-                  <SceneCopy id={s.copy} email={email} end={s.chapterEnd} caption={s.caption} />
+                  <SceneCopy id={s.copy} email={email} end={s.chapterEnd} />
                 </div>
               </div>
             )}

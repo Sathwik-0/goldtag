@@ -1,13 +1,11 @@
 // Scroll to picture for the painted canvas (HANDOFF.md, Scroll engine).
-// The canvas paints the whole story: laptops from the arrival to the falling stars (the footer scrolls in over it),
-// phones from scene 2 to the night sky (the form has its own layout there). The stills stay underneath as a fallback.
+// The canvas paints the whole story: laptops from the arrival to the form (the footer scrolls in over it),
+// phones from scene 12 to the night sky (the form has its own layout there). The stills stay underneath as a fallback.
 // Positions come from the scene sections; nothing is drawn from a scroll event, only in one animation frame loop.
 import { Compositor, MODE, type DrawState, type Layer } from "./gl/compositor";
 import { FrameLoader } from "./loader";
 import { asset } from "./asset";
 import { diag, note } from "./diag";
-import { createStarfall } from "./starfall";
-import { createAnswers, tagAt } from "./answers";
 
 type Opts = {
   canvas: HTMLCanvasElement;
@@ -23,41 +21,35 @@ type Opts = {
   onRestored: () => void;
 };
 
-const FILMS = ["s02", "s03", "s04", "s05", "s06", "s09", "s10", "s11", "s13", "s14", "s15", "s17", "s18", "s19"];
-const PHONE_FILMS = FILMS.filter((f) => f !== "s18" && f !== "s19");
-const ORDER = ["s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18", "s19"];
+// The order since 2026-12-24 (docs/progress.md, Sell first): hero, the ads, the sample audit, the method, the terms,
+// who I take on, questions, the form. Scene numbers are the old ones, so the art keeps its names.
+const FILMS = ["s04", "s05", "s06", "s13", "s14", "s17", "s18"];
+const PHONE_FILMS = FILMS.filter((f) => f !== "s18");
+const FIRST = "s12"; // the first scene the canvas paints on phones
+// Scene 17 has no section and no words any more: its film of dusk falling is the way from the questions to the form.
+// It plays over the last part of scene 16, this many screens before the form's top reaches the top.
+export const DUSK = 1.75;
 type Pt = { x: number; y: number };
-const BOWL: Pt = { x: 0.578, y: 0.632 }; // the bowl in s01, image uv: scene 2's flash and breakup start here
-const TAG: Pt = { x: 0.930, y: 0.614 }; // the tag in s06's last frame: scene 7's flood pours from here
-const GLINT: Pt = { x: 0.258, y: 0.988 }; // the golden glint low in s08: scene 9 flies into it
-const TAG9: Pt = { x: 0.535, y: 0.575 }; // the tag in s09's first frame: where that glint ends up
-const RING = 0.44; // the halo's ring in s15's last frame, radius in image heights
+const BOWL: Pt = { x: 0.578, y: 0.632 }; // the bowl in s01, image uv: the first scroll's flash and breakup start here
+const TREE: Pt = { x: 0.62, y: 0.27 }; // the potted olive in s14: scene 16 looks up into its branches
 // a scene arrives over the last 80% of a screen before its top reaches the top (Story.tsx uses the same share).
-// Phones: scene 2 comes in over the hero's own words and scene 19 over the form, so those two wait a little longer.
-export const arriveShare = (id: string, phone: boolean) => (phone && (id === "s02" || id === "s19") ? 0.65 : 0.8);
+// Phones: the ads come in over the hero's own words, so they wait a little longer. The terms take longer: the last
+// picture clears to bare paper first, then the engraving is drawn on it.
+export const arriveShare = (id: string, phone: boolean) => (id === "s17" ? 0.3 : id === "s13" ? 1.1 : phone && id === FIRST ? 0.65 : 0.8);
 const ARRIVAL_MS = 1500; // the hero comes into focus from coarse pixels (HANDOFF: about 1.5 s)
-// films that end early in their scene and settle on a still: share of the scene the film gets
-const SETTLE: Record<string, [number, string]> = { s02: [0.75, "s02_last"], s11: [0.72, "s11_last"] };
 // scenes whose words need a quiet picture: the film runs over this many screens, then holds
-const SPAN: Record<string, number> = { s05: 1.5, s06: 1.9, s09: 2.2, s13: 2, s17: 2.2, s18: 1.2 };
+const SPAN: Record<string, number> = { s05: 1.5, s06: 1.9, s13: 2, s17: 2.2, s18: 1.2 };
 // the stills that stand in for a film's start and end while its frames stream in
 const ENDS: Record<string, [string, string]> = {
-  s02: ["s01", "s02_last"], s03: ["s03_first", "s03_last"], s04: ["s03_last", "s04_last"], s05: ["s05_first", "s05_last"],
-  s06: ["s06_first", "s06_last"], s09: ["s09_last", "s09_last"], s10: ["s10_last", "s10_last"], s11: ["s10_last", "s11_last"],
-  s13: ["s13_first", "s13_last"], s14: ["s14_first", "s14_last"], s15: ["s15", "s15_last"], s17: ["s16", "s17_last"],
-  s18: ["s18", "s18"], s19: ["s19_last", "s19_last"],
+  s04: ["s03_last", "s04_last"], s05: ["s05_first", "s05_last"], s06: ["s06_first", "s06_last"],
+  s13: ["s13_first", "s13_last"], s14: ["s14_first", "s14_last"], s17: ["s16", "s17_last"], s18: ["s18", "s18"],
 };
-const HELD: Record<string, string> = { s01: "s01", s07: "s08", s08: "s08", s12: "s11_last", s16: "s16" }; // scenes that are one painting
-// phone crop centres at a film's first and last frame (scripts/cut_frames.py), for points given in whole image uv
-const CROP: Record<string, number> = { s01: 0.53, s02_last: 0.70, s06: 0.82, s08: 0.25, s09: 0.45 };
+const PAPER = "s11_last"; // the plain parchment under the ads and the sample audit
+const HELD: Record<string, string> = { s01: "s01", s12: PAPER, sample: PAPER, s16: "s16" }; // scenes that are one painting
 // words that sit over busy paint get bare paper behind them (laptops): where it has gone, how strong, which side
 const VEIL: Record<string, { edge: number; amt: number; side: number }> = {
   s04: { edge: 0.56, amt: 0.94, side: -1 },
 };
-// the bowl's outer edge in s02_last (the rim close up), an ellipse in image uv fitted by eye to its silhouette:
-// the crumble into the engraver starts there
-const RIM_EDGE: [number, number, number, number] = [0.9, 0.86, 0.48, 0.76];
-
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -69,7 +61,9 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     onFail();
     return null;
   }
-  diag.engine(phone ? "running: phone, scenes 2 to 17" : "running: laptop, whole story");
+  diag.engine(phone ? "running: phone, the ads to the night sky" : "running: laptop, whole story");
+  // the page's own order, with the dusk just before the form; the footer is not painted here
+  const ORDER = sections.map((x) => x.dataset.scene!).filter((x) => x !== "s20").flatMap((x) => (x === "s18" ? ["s17", x] : [x]));
   const films = phone ? PHONE_FILMS : FILMS;
   const loader = new FrameLoader(films, phone ? "port" : "1440");
   const video = phone ? null : sections[0]?.querySelector<HTMLVideoElement>(".hero-loop") ?? null;
@@ -108,6 +102,8 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
       T[s.dataset.scene!] = r.top + window.scrollY;
       Hs[s.dataset.scene!] = r.height;
     }
+    T.s17 = T.s18 - DUSK * H;
+    Hs.s17 = DUSK * H;
     wake();
   };
   const AR = (id: string) => arriveShare(id, phone);
@@ -123,9 +119,6 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     const z = 1 - 0.47 * k;
     return upright() ? { zoom: z, oy: 0.3, sx: 0.22 * z * k } : { zoom: 1 - 0.17 * k, ox: 1, oy: 1 };
   };
-  // screens narrower than the halo: step back until the whole ring fits between the sides
-  // (phones only as far as their narrow film reaches)
-  const s15Fit = (): Partial<Layer> => ({ zoom: Math.min(1, Math.max(phone ? shape() / 0.5625 : 0, (0.5 * shape()) / (RING + 0.02))) });
   // laptops: on screens squarer than the painting its sides are cut; scene 13 keeps its left edge in view, then steps
   // back as it becomes the plan, so the whole framed plan shows beside the words
   const s13Fit = (l: Layer, p: number): Layer => {
@@ -135,16 +128,15 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     return { ...l, sx: (-(1 - sa / ia) / 2) * (1 - w), zoom: 1 - (1 - sa / ia) * w };
   };
   const fitted = (id: string, l: Layer, p: number): Layer =>
-    id === "s06" ? { ...l, ...s06Room(p) } : id === "s13" ? s13Fit(l, p) : id === "s15" ? { ...l, ...s15Fit(), melt: 0.03 + 0.13 * (1 - smooth(clamp(p / 0.5))) } : l;
+    id === "s06" ? { ...l, ...s06Room(p) } : id === "s13" ? s13Fit(l, p) : l;
   const film = (id: string, y: number) =>
     clamp((y - T[id]) / Math.max(1, SPAN[id] ? Math.min(SPAN[id] * H, Hs[id] - 0.8 * H) : Hs[id] - 0.8 * H));
   const span = (y: number, from: number, to: number) => clamp((y - from) / Math.max(1, to - from));
   // the slow push in on scenes that are one painting; films carry their own movement
   const heldZoom = (id: string, y: number) => {
-    if (id === "s01") return 1 + (phone ? 0.03 : 0.15) * span(y, T.s01, T.s02);
-    if (id === "s12") return 1; // the parchment scene 11 ended on, lying still under the work
+    if (id === "s01") return 1 + (phone ? 0.03 : 0.15) * span(y, T.s01, T[FIRST]);
     if (id === "s16") return 1 + 0.06 * span(y, T.s16 - AR("s16") * H, T.s17 - AR("s17") * H);
-    return 1 + 0.10 * span(y, T.s07 - AR("s07") * H, T.s09); // the open sky of scenes 7 and 8 is one painting
+    return 1; // the parchment lies still under the ads and the audit
   };
 
   // ---- frames: a frame of a film as a layer, or the nearest still while frames stream in
@@ -179,10 +171,7 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     const l = still(HELD[id]);
     return l && { ...l, zoom: heldZoom(id, y) };
   };
-  const ends = (id: string, y: number): Layer | null => (HELD[id] ? opens(id, y) : SETTLE[id] ? still(SETTLE[id][1]) : frame(id, 1));
-  // a point of the whole painting in the phone's 9:16 crop
-  const inCrop = (pt: Pt, name: string): Pt => (phone ? { x: (pt.x - CROP[name]) / 0.3164 + 0.5, y: pt.y } : pt);
-
+  const ends = (id: string, y: number): Layer | null => (HELD[id] ? opens(id, y) : frame(id, 1));
   // ---- the hero: the poster still, then the loop once it plays (crossfaded over 0.6 s)
   let videoAt = 0;
   const hero = (now: number): { a: Layer; b: Layer | null; t: number } | null => {
@@ -226,9 +215,9 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
 
   // how one scene becomes the next, t from 0 to 1 while the next one arrives (HANDOFF.md, scene table)
   const handOver = (prev: string, id: string, t: number, y: number, now: number): Shot | null => {
-    if (id === "s02") {
-      // a flash from the bowl, the edges break into lapis pixels, the film's first frame shows through
-      const b = frame("s02", 0);
+    if (id === FIRST) {
+      // a flash from the bowl, the edges break into lapis pixels, the parchment with the ads shows through
+      const b = opens(id, y);
       if (phone) return b && { a: b, mode: MODE.none, t: 0, show: smooth(t) };
       const h = hero(now);
       if (!h || !b) return null;
@@ -238,31 +227,25 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     }
     const a = ends(prev, y), b = opens(id, y);
     if (!a || !b) return null;
-    if (id === "s03") return crumble(a, b, t);
-    if (id === "s09") {
-      // fly into the golden glint on the horizon: it slides to where the tag is, flares, and the tag is there
-      const k = smooth(t), z = 1 + 5 * k * k;
-      const g = inCrop(GLINT, "s08"), to = toImage(toScreen(inCrop(TAG9, "s09"), b), a);
-      const w = smooth(clamp(t / 0.7));
-      Object.assign(a, { zoom: (a.zoom ?? 1) * z, ox: g.x, oy: g.y, sx: (g.x - to.x) * w, sy: (g.y - to.y) * w });
-      b.zoom = 1 + 0.35 * (1 - easeOut(clamp((t - 0.45) / 0.55)));
-      b.ox = inCrop(TAG9, "s09").x; b.oy = TAG9.y;
-      const at = { x: toScreen(g, a).x + (toScreen(to, a).x - toScreen(g, a).x) * w, y: toScreen(g, a).y + (toScreen(to, a).y - toScreen(g, a).y) * w };
-      return { a, b, mode: MODE.crossfade, t: smooth(clamp((t - 0.42) / 0.38)), flash: { ...at, amt: Math.exp(-Math.pow((t - 0.55) / 0.2, 2)) * 1.25 } };
+    if (id === "sample") return { a, mode: MODE.none, t: 0 }; // the same sheet of parchment carries on
+    // the hand and its tag are drawn in ink on that parchment, then take their colour
+    if (id === "s04") return { a, b, mode: MODE.paper, t };
+    if (id === "s13") {
+      const sheet = still(PAPER);
+      if (!sheet) return null;
+      return t < 0.36 ? { a, b: sheet, mode: MODE.crossfade, t: smooth(t / 0.36) } : { a: sheet, b, mode: MODE.paper, t: (t - 0.36) / 0.64 };
     }
-    if (id === "s13") return { a, b, mode: MODE.paper, t };
     if (id === "s14") return { a, b, mode: MODE.rise, t };
     if (id === "s16") {
-      // push through the halo: the ring grows past the edges of the screen with the canopy inside it
-      const z = 1 + 2.4 * t * t;
-      a.zoom = (a.zoom ?? 1) * z;
-      const c = toScreen({ x: 0.5, y: 0.5 }, a);
-      const tall = Math.max(1, (canvas.clientWidth / Math.max(1, H)) / (a.w / a.h));
-      b.zoom = (b.zoom ?? 1) * (1.18 - 0.18 * easeOut(t));
-      return { a, b, mode: MODE.portal, t, portal: { ...c, r: RING * tall * a.zoom }, drift: t };
+      // step in under the little olive tree until its branches are all around
+      const c = phone ? { x: 0.5, y: TREE.y } : TREE;
+      a.zoom = (a.zoom ?? 1) * (1 + 1.5 * t * t);
+      a.ox = c.x; a.oy = c.y;
+      b.zoom = (b.zoom ?? 1) * (1.3 - 0.3 * easeOut(t));
+      return { a, b, mode: MODE.crossfade, t: smooth(clamp((t - 0.25) / 0.6)) };
     }
     if (id === "s17") b.zoom = (a.zoom ?? 1); // the film opens on the same canopy: carry its size over
-    return { a, b, mode: MODE.crossfade, t: smooth(t), ...(id === "s18" || id === "s15" ? { drift: 1 - t } : {}) };
+    return { a, b, mode: MODE.crossfade, t: smooth(t), ...(id === "s18" ? { drift: 1 - t } : {}) };
   };
 
   // one scene on its own
@@ -277,19 +260,16 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     }
     if (HELD[id]) { const a = opens(id, y); return a && { a, mode: MODE.none, t: 0 }; }
     const p = film(id, y);
-    const drift = id === "s18" || id === "s15" ? 0 : 1; // the constellation and the engraving are drawn over these two, so they stand still
-    const [share, name] = SETTLE[id] ?? [1, ""];
-    const a = frame(id, p / share);
+    const drift = id === "s18" ? 0 : 1; // the constellation is drawn over it, so it stands still
+    const a = frame(id, p);
     if (!a) return null;
-    const mid = p <= share ? between(id, p / share) : null;
+    const mid = between(id, p);
     if (mid) {
       if (id === "s17") mid.a.zoom = mid.b.zoom = 1 + 0.06 * (1 - smooth(clamp(p / 0.4)));
       return { ...mid, drift };
     }
     if (id === "s17") a.zoom = 1 + 0.06 * (1 - smooth(clamp(p / 0.4)));
-    if (p <= share || !name) return { a, mode: MODE.none, t: 0, drift };
-    const b = still(name);
-    return b && { a, b, mode: MODE.crossfade, t: smooth((p - share) / (1 - share)), drift };
+    return { a, mode: MODE.none, t: 0, drift };
   };
 
   const paint = (y: number, now: number): Shot | null => {
@@ -297,21 +277,12 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     let i = 0;
     while (i + 1 < ORDER.length && y >= T[ORDER[i + 1]] - AR(ORDER[i + 1]) * H) i++;
     const id = ORDER[i], prev = ORDER[i - 1];
-    if (phone && (id === "s18" || id === "s19")) {
+    if (phone && id === "s18") {
       // the night sky fades into the form's own layout, which holds the Herald in a band at the foot
       const a = ends("s17", y), t = arrive("s18", y);
-      return id === "s18" && t < 1 && a ? { a, mode: MODE.none, t: 0, show: 1 - smooth(t) } : null;
+      return t < 1 && a ? { a, mode: MODE.none, t: 0, show: 1 - smooth(t) } : null;
     }
-    let shot: Shot | null;
-    if (id === "s07" || (id === "s08" && y < T.s08)) {
-      // scene 7: the tag flashes, lapis pixels pour out from it over the cream and clear to the open sky of scene 8
-      const t = span(y, T.s07 - AR("s07") * H, T.s08);
-      const a = ends("s06", y), b = opens("s08", y);
-      if (!a || !b) return null;
-      const tag = inCrop(TAG, "s06"), za = a.zoom ?? 1, ox = a.ox ?? 0.5, oy = a.oy ?? 0.5;
-      const from = toScreen(phone ? tag : { x: ox + (tag.x - ox) * za - (a.sx ?? 0), y: oy + (tag.y - oy) * za }, a);
-      shot = { a, b, mode: MODE.flood, t: smooth(t), flood: from, flash: { ...from, amt: Math.max(0, 1 - t / 0.18) * 0.8 } };
-    } else shot = i > 0 && y < T[id] ? handOver(prev, id, arrive(id, y), y, now) : alone(id, y, now);
+    const shot = i > 0 && y < T[id] ? handOver(prev, id, arrive(id, y), y, now) : alone(id, y, now);
 
     if (shot && !phone) {
       // the bare paper comes in just before a scene's words and has gone before its picture leaves
@@ -325,26 +296,7 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     return shot;
   };
 
-  // the bowl's crumble into scene 3; asked for less motion mid visit, a plain crossfade instead
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const crumble = (a: Layer, b: Layer, t: number): Shot => {
-    if (reduce.matches) return { a, b, mode: MODE.crossfade, t: smooth(t) };
-    const c = inCrop({ x: RIM_EDGE[0], y: RIM_EDGE[1] }, "s02_last");
-    return { a, b, mode: MODE.crumble, t, cell: phone ? 22 : 30, edge: [c.x, c.y, RIM_EDGE[2] / (phone ? 0.3164 : 1), RIM_EDGE[3]] };
-  };
-
-  // image uv to screen uv for the cover fit, for flood and flash origins
-  const toScreen = (pt: { x: number; y: number }, img: { w: number; h: number }) => {
-    const sa = canvas.clientWidth / Math.max(1, canvas.clientHeight), ia = img.w / img.h;
-    const s = sa > ia ? { x: 1, y: ia / sa } : { x: sa / ia, y: 1 };
-    return { x: (pt.x - 0.5) / s.x + 0.5, y: (pt.y - 0.5) / s.y + 0.5 };
-  };
-
-  const toImage = (pt: Pt, img: { w: number; h: number }): Pt => {
-    const sa = canvas.clientWidth / Math.max(1, canvas.clientHeight), ia = img.w / img.h;
-    const s = sa > ia ? { x: 1, y: ia / sa } : { x: sa / ia, y: 1 };
-    return { x: (pt.x - 0.5) * s.x + 0.5, y: (pt.y - 0.5) * s.y + 0.5 };
-  };
 
   // ---- laptops: the painting leans a few pixels with the pointer, like a print held in the hand
   const lean = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -354,18 +306,6 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     lean.ty = e.clientY / window.innerHeight - 0.5;
   };
   if (!phone && !reduce.matches) window.addEventListener("pointermove", onPointer, { passive: true });
-  const stars = createStarfall(canvas);
-  const answers = createAnswers(canvas);
-  const answer = (y: number) => {
-    const t = arrive("s16", y), show = smooth(clamp((arrive("s15", y) - 0.55) / 0.45)) * (1 - clamp(t / 0.28));
-    if (show <= 0) return answers.clear();
-    const p = film("s15", y), g = tagAt(p), z = (s15Fit().zoom ?? 1) * (1 + 2.4 * t * t);
-    const img = phone ? { w: 9, h: 16 } : { w: 16, h: 9 }, W = canvas.clientWidth, h = canvas.clientHeight;
-    const c = toScreen({ x: 0.5 + ((phone ? (g.x - 0.5) / 0.3164 : g.x - 0.5)) * z, y: 0.5 + (g.y - 0.5) * z }, img);
-    const tall = Math.max(1, W / Math.max(1, h) / (img.w / img.h));
-    answers.draw(show, p, { x: c.x * W, y: c.y * h, ry: g.ry * z * tall * h });
-  };
-
   // ---- the loop: runs while the canvas has something to show, sleeps otherwise
   let raf = 0;
   let dead = false;
@@ -382,7 +322,7 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     let k = 0;
     for (let j = 0; j < films.length; j++) if (T[films[j]] !== undefined && y >= T[films[j]] - AR(films[j]) * H) k = j;
     const id = films[k];
-    const p = film(id, y) / (SETTLE[id]?.[0] ?? 1);
+    const p = film(id, y);
     const key = `${id}:${filmIdx(id, p)}`;
     if (key === lastFocus) return;
     lastFocus = key;
@@ -390,8 +330,7 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     loader.focus(id, filmIdx(id, p), films.slice(Math.max(0, k - 1), k + 3));
     // and the stills those scenes open and close on
     if (loading) for (const f of films.slice(k, k + 3)) for (const n of ENDS[f]) still(n);
-    if (loading && y > T.s05) still("s08");
-    if (loading && y > T.s13) still("s16");
+    if (loading && y > T.s06) still("s16");
   };
   // The picture follows the scroll like something with weight: it starts softly, has a top speed and lands softly, so a
   // flick of the wheel plays the film instead of skipping it. It never trails by more than LAG of a screen, and a long
@@ -417,7 +356,7 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
   // phones: the hero and the form are laid out in the page, so the canvas has to come and go with the page itself
   const inPage = (y: number, real: number) => {
     if (!phone) return y;
-    const from = T.s02 - AR("s02") * H;
+    const from = T[FIRST] - AR(FIRST) * H;
     return real <= from || real >= T.s18 ? real : Math.max(from + 1, Math.min(T.s18 - 1, y));
   };
   // a machine that cannot keep up gets a slightly softer picture, not a stuttering one
@@ -427,37 +366,29 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     slow = clamp(slow + (gap > 24 ? 1 : -0.7), 0, 40);
     if (slow >= 40) { slow = 0; comp.soften(); }
   };
-  // scene 19's falling stars, over the canvas on laptops and over the still on phones
-  const fall = (y: number, now: number) =>
-    stars.draw(span(y, T.s19 - 0.45 * H, T.s20 - 0.75 * H), now, (pt) =>
-      phone ? toScreen({ x: (pt.x - 0.21) / 0.3164 + 0.5, y: pt.y }, { w: 9, h: 16 }) : toScreen(pt, { w: 16, h: 9 }));
   const tick = (now: number) => {
     raf = 0;
     if (dead) return;
-    if (T.s02 === undefined) measure();
+    if (T.s01 === undefined) measure();
     const real = window.scrollY;
     const dt = Math.min(64, now - last || 16);
     const y = inPage(glide(real, dt), real);
     // nothing scrolling and no loop playing: half the frames are plenty for the slow drift
     idle = y === real ? idle + 1 : 0;
-    if (idle > 30 && idle % 2 && y > T.s02) { raf = requestAnimationFrame(tick); return; }
+    if (idle > 30 && idle % 2 && y > T[FIRST]) { raf = requestAnimationFrame(tick); return; }
     keepUp(now - last, y !== real);
     last = now;
     rest = clamp(rest + (y === real ? dt / 320 : -dt / 160));
     focusLoader(y);
     // a visitor already past the hero (an early scroll, a reload mid page, the back button) has no arrival to wait for
-    if (!phone && !arrived && arrive("s02", y) > 0) { finishArrival(); startLoading(); }
+    if (!phone && !arrived && arrive(FIRST, y) > 0) { finishArrival(); startLoading(); }
     const over = !phone && real >= (T.s20 ?? Infinity); // the footer covers the screen
     const s = over ? null : paint(y, now);
     if (!s) {
-      answers.clear();
       // nothing to show here (or before the first picture is ready): let the still story through
-      const night = phone && y > T.s19 - AR("s19") * H && y < (T.s20 ?? 0);
-      if (night) fall(y, now);
-      else stars.clear();
       const before = !phone && !arrived;
       setShow(before ? Math.max(0, lastShow) : 0);
-      if (before || night || y !== real) raf = requestAnimationFrame(tick);
+      if (before || y !== real) raf = requestAnimationFrame(tick);
       return;
     }
     if (!phone) {
@@ -468,10 +399,8 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     }
     comp.resize(canvas);
     comp.draw({ ...s, time: now / 1000 });
-    answer(y);
     // phones: how much of the canvas shows follows the page, not the glide
-    setShow(!phone ? s.show ?? 1 : real < T.s02 ? smooth(arrive("s02", real)) : 1 - smooth(arrive("s18", real)));
-    fall(y, now);
+    setShow(!phone ? s.show ?? 1 : real < T[FIRST] ? smooth(arrive(FIRST, real)) : 1 - smooth(arrive("s18", real)));
     // keep drawing while on screen: the drift, the hero loop and the arrival all move with time
     raf = requestAnimationFrame(tick);
   };
@@ -515,7 +444,7 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
     if (dead || loading) return;
     loading = true;
     loader.start();
-    for (const n of ["s02_last", "s03_first", "s03_last"]) still(n);
+    for (const n of [PAPER, "s03_last"]) still(n);
     lastFocus = "";
     wake();
   }
@@ -532,8 +461,6 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       window.removeEventListener("pointermove", onPointer);
-      stars.destroy();
-      answers.destroy();
       window.removeEventListener("scroll", firstScroll);
       window.removeEventListener("load", later);
       window.clearTimeout(breath);

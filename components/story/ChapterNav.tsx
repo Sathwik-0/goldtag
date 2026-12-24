@@ -8,8 +8,8 @@ import { useEffect, useState } from "react";
 import { chapters } from "@/content/copy";
 
 const ITEMS = [
-  { id: "method", n: "I", href: "#s02", name: chapters.method },
-  { id: "work", n: "II", href: "#s08", name: chapters.work },
+  { id: "work", n: "I", href: "#s12", name: chapters.work },
+  { id: "method", n: "II", href: "#s04", name: chapters.method },
   { id: "terms", n: "III", href: "#s13", name: chapters.terms },
   { id: "questions", n: "IV", href: "#s16", name: chapters.questions },
   { id: "audit", n: "V", href: "#audit", name: chapters.audit },

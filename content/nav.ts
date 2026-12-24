@@ -28,5 +28,9 @@ export const profiles = [
   { label: "LinkedIn", href: "https://www.linkedin.com/in/vadla-shiva-sathwik-athindra-484a4b3a7" },
   { label: "X", href: "https://x.com/VAthindra" },
   { label: "GitHub", href: "https://github.com/Sathwik-0" },
-  { label: "Email", href: "mailto:v.shivajpt@gmail.com" },
 ] as const;
+
+// The address he is happy to show in public (2026-12-24). To change it, for example to his own domain, change it here only.
+// It is kept in two parts and put together in the browser (components/EmailLink.tsx), so simple spam bots do not find it.
+// Leave both empty to hide it.
+export const publicEmail = { name: "v.shivajpt", at: "gmail.com" } as const;
