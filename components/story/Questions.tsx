@@ -59,7 +59,8 @@ export default function Questions({ end }: { end?: boolean }) {
       <div className="qs__viewport" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => (start.current = null)}>
         <ol className="qs__list" onKeyDown={onKey}>
           {questions.items.map((it, i) => (
-            <li key={it.q} className="qs__item" data-on={i === active ? "" : undefined}>
+            // a click anywhere on a side card brings it to the middle; the keyboard uses the button inside
+            <li key={it.q} className="qs__item" data-on={i === active ? "" : undefined} onClick={i === active ? undefined : () => pick(i)}>
               <CropFrame className="qs__frame" />
               <button
                 type="button"
@@ -67,7 +68,7 @@ export default function Questions({ end }: { end?: boolean }) {
                 className="qs__q"
                 aria-current={i === active ? "true" : undefined}
                 tabIndex={i === active ? 0 : -1}
-                onClick={() => pick(i)}
+                onClick={(e) => { e.stopPropagation(); pick(i); }}
               >
                 {it.q}
               </button>

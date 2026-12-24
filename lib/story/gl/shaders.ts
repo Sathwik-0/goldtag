@@ -98,13 +98,20 @@ vec2 cover(vec2 p, vec2 img, float zoom, vec2 org, vec2 shift) {
   float z = zoom * (1.0 + 0.022 * uDrift);
   vec2 drift = uDrift * 0.0035 * vec2(sin(uTime * 0.071), cos(uTime * 0.053));
   vec2 uv = org + (q - org) / z + drift;
-  // stepped back past the painting's edge: carry on its plain ground from the outermost strip, never a mirrored figure
-  if (zoom < 1.0) uv.y = uv.y < 0.0 ? -uv.y * 0.12 : (uv.y > 1.0 ? 1.0 - (uv.y - 1.0) * 0.12 : uv.y);
   return uv;
 }
 
 // one image tap, with a thin colour split on bright gold edges
-vec3 tap(sampler2D t, vec2 uv) {
+uniform vec2 uPast; // A, B: stepped back past the painting's top or foot, how deep its edge melts into plain ground; 0 off
+// that ground: a wide soft average of the outermost strip, never a stretched or mirrored picture
+vec3 beyond(sampler2D t, vec2 uv) {
+  float e = mix(0.985, 0.015, step(uv.y, 0.5));
+  vec3 c = vec3(0.0);
+  for (int i = 0; i < 9; i++) c += texture(t, vec2(clamp(uv.x + (float(i) - 4.0) * 0.045, 0.01, 0.99), e)).rgb;
+  return c / 9.0;
+}
+
+vec3 tap(sampler2D t, vec2 uv, float past) {
   vec3 c = texture(t, uv).rgb;
   if (uFringe > 0.0) {
     float gold = smoothstep(0.55, 0.85, c.r) * smoothstep(0.08, 0.3, c.r - c.b);
@@ -114,11 +121,13 @@ vec3 tap(sampler2D t, vec2 uv) {
       c.b = mix(c.b, texture(t, uv - d).b, 0.9);
     }
   }
+  float rim = min(uv.y, 1.0 - uv.y);
+  if (past > 0.0 && rim < past) c = mix(beyond(t, uv), c, smoothstep(0.0, past, rim));
   return c;
 }
 
-vec3 imgA(vec2 p) { return tap(uA, cover(p, uAspect.xy, uZoom.x, uPan.xy, uShift.xy)); }
-vec3 imgB(vec2 p) { return tap(uB, cover(p, uAspect.zw, uZoom.y, uPan.zw, uShift.zw)); }
+vec3 imgA(vec2 p) { return tap(uA, cover(p, uAspect.xy, uZoom.x, uPan.xy, uShift.xy), uPast.x); }
+vec3 imgB(vec2 p) { return tap(uB, cover(p, uAspect.zw, uZoom.y, uPan.zw, uShift.zw), uPast.y); }
 
 // how the painting moves here between this frame and the next, in image uv
 vec2 flowAt(vec2 uv) {
@@ -162,7 +171,7 @@ void main() {
     // film: the picture between two frames, both slid along the way things move, so nothing shows twice
     vec2 uv = cover(p, uAspect.xy, uZoom.x, uPan.xy, uShift.xy);
     vec2 f = flowAt(uv);
-    col = mix(tap(uA, uv - f * uT), tap(uB, uv + f * (1.0 - uT)), uT);
+    col = mix(tap(uA, uv - f * uT, uPast.x), tap(uB, uv + f * (1.0 - uT), uPast.y), uT);
   } else if (uMode == 1) {
     col = mix(imgA(p), imgB(p), uT);
   } else if (uMode == 2) {

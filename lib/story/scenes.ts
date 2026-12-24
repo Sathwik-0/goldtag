@@ -44,7 +44,7 @@ export const scenes: Scene[] = [
   },
   {
     id: "s02", num: 2, chapter: "method", label: chapters.method, mode: "still", finalMode: "scrub", screens: 3.4,
-    stills: ["s02_last"], holdEnd: "s02_last", enter: "crossfade", copy: "cap", caption: captions.s02, copyAt: 65, copySide: "center", ground: "cream", tone: "dark",
+    stills: ["s02_last"], holdEnd: "s02_last", enter: "crossfade", copy: "cap", caption: captions.s02, copyAt: 150, copySide: "center", ground: "cream", tone: "dark",
     alt: "Close up of the golden bowl’s rim, with a fine engraved pattern catching the light.",
   },
   {

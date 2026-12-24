@@ -1,5 +1,4 @@
-// Footer. Inner pages: the framed panel (wordmark, tagline, links, mono bottom line).
-// Home, scene 20: StoryFooter, the painting edge to edge with one thin frame round the centre column,
+// Footer, the same on every page. Home, scene 20: StoryFooter, the painting edge to edge with one thin frame round the centre column,
 // the wordmark very large above the tree, the tagline under it, and one mono row along the foot.
 // Never add an AI credit line or a Last updated line here (Sathwik, 2026-12-20; ask him first).
 import Link from "next/link";
@@ -8,39 +7,8 @@ import { liveMain, liveQuiet } from "@/content/nav";
 import { siteEmail } from "@/lib/env";
 import Wordmark from "./Wordmark";
 import Todo from "./Todo";
-import { CropFrame } from "./HairlineLayer";
-
-export function FooterPanel({ className = "", framed = false }: { className?: string; framed?: boolean }) {
-  const email = siteEmail();
-  return (
-    <div className={`footer-panel ${className}`}>
-      {framed && <CropFrame className="footer-panel__frame" all />}
-      <Wordmark tone="light" />
-      <p className="h-small mt-4">{footer.tagline}</p>
-      <hr className="rule my-8" />
-      <nav aria-label="Footer">
-        <ul className="footer-links">
-          {liveMain.map((n) => (
-            <li key={n.href}><Link href={n.href}>{n.label}</Link></li>
-          ))}
-        </ul>
-        {liveQuiet.length > 0 && (
-          <ul className="footer-links label mt-5 muted" aria-label={footer.otherWork}>
-            <li>{footer.otherWork}</li>
-            {liveQuiet.map((n) => (
-              <li key={n.href}><Link href={n.href}>{n.label}</Link></li>
-            ))}
-          </ul>
-        )}
-      </nav>
-      <hr className="rule my-8" />
-      <div className="label flex flex-wrap justify-between gap-3">
-        <span>{site.place}</span>
-        {email ? <a href={`mailto:${email}`}>{email.toUpperCase()}</a> : <Todo as="span" what="SITE_EMAIL not set" />}
-      </div>
-    </div>
-  );
-}
+import StillPicture from "./story/StillPicture";
+import { scenes } from "@/lib/story/scenes";
 
 // "Not ads that shout. Ads that answer." on two lines, one sentence each
 const taglineLines = footer.tagline.split(/(?<=\.)\s+/);
@@ -77,12 +45,15 @@ export function StoryFooter() {
   );
 }
 
+// Inner pages end on the same morning as the story: the footer painting as a plain, still block.
 export default function Footer() {
+  const s = scenes[scenes.length - 1];
   return (
-    <footer className="site-footer">
-      <div className="site-footer__inner">
-        <FooterPanel className="footer-panel--page" framed />
-      </div>
+    <footer className="scene" data-scene="s20" data-tone={s.tone}>
+      <figure className="fig">
+        <StillPicture name={s.stills[0]} alt={s.alt} sizes="(max-width: 599px) and (orientation: portrait) 100vw, 189vw" wideOnLandscape cropTo={599} />
+      </figure>
+      <div className="copy copy--footer"><div className="copy__inner"><StoryFooter /></div></div>
     </footer>
   );
 }

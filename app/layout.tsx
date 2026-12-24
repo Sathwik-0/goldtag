@@ -26,8 +26,8 @@ export const metadata: Metadata = {
     process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000",
   ),
   title: { default: "Goldtag", template: "%s · Goldtag" },
-  description: site.longLine,
-  openGraph: { images: [{ url: "/og.jpg", width: 1200, height: 630 }], siteName: "Goldtag", type: "website" },
+  description: site.description,
+  openGraph: { images: [{ url: "/og.jpg", width: 1200, height: 630 }], siteName: "Goldtag", type: "website", url: "./" },
   twitter: { card: "summary_large_image" },
 };
 
@@ -47,7 +47,7 @@ export const viewport: Viewport = {
 // The WebGL2 test is a real context on a throwaway canvas: the API can exist while the browser refuses to draw.
 // Fail safe: if the story script has not reported in 6 s after the HTML is parsed, the page goes back to the stacked
 // story and stays there for this visit (Story.tsx reads __gt.still), so a failed script never leaves paintings hidden.
-const LIVE = `try{(function(){var d=document.documentElement,g=window.__gt={gl:false,w:innerWidth,ready:false,still:false},m=matchMedia("(prefers-reduced-motion: reduce)").matches,s=navigator.connection&&navigator.connection.saveData;if(m||s)return;try{var x=document.createElement("canvas").getContext("webgl2");g.gl=!!x;if(x){var l=x.getExtension("WEBGL_lose_context");l&&l.loseContext()}}catch(e){}d.classList.add("live");if(g.gl&&matchMedia("(min-width: 900px)").matches)d.classList.add("gl");document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){if(!g.ready&&document.querySelector(".scene")){g.still=true;d.classList.remove("live","gl")}},6000)})})()}catch(e){}`;
+const LIVE = `try{(function(){var d=document.documentElement,g=window.__gt={gl:false,w:innerWidth,ready:false,still:false},m=matchMedia("(prefers-reduced-motion: reduce)").matches,s=navigator.connection&&navigator.connection.saveData;if(m||s)return;try{var x=document.createElement("canvas").getContext("webgl2");g.gl=!!x;if(x){var l=x.getExtension("WEBGL_lose_context");l&&l.loseContext()}}catch(e){}d.classList.add("live");if(g.gl&&matchMedia("(min-width: 900px)").matches)d.classList.add("gl");document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){if(!g.ready&&document.getElementById("story")){g.still=true;d.classList.remove("live","gl")}},6000)})})()}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

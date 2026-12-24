@@ -3,12 +3,25 @@
 // Sends through Formspree (FORMSPREE_FORM_ID) or Resend (RESEND_API_KEY to SITE_EMAIL).
 // With no service configured: an error in production, a marked stub in development.
 import { isProd, siteEmail } from "@/lib/env";
+import { auditForm, pages, topBar } from "@/content/copy";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const json = (body: object, status = 200) => Response.json(body, { status });
 
+// A form sent before the page's script had loaded arrives as a plain browser post: answer that one with a page to read.
+const page = (ok: boolean, status: number) => new Response(
+  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Goldtag</title><style>body{margin:0;min-height:100svh;display:grid;place-content:center;gap:28px;padding:24px;background:#0b1836;color:#f4efe3;font:300 clamp(1.6rem,5vw,2.6rem)/1.15 Georgia,serif}p{margin:0;max-width:18em}a{justify-self:start;padding:14px 20px;background:#c69a3a;color:#15120e;font:600 13px/1.2 ui-monospace,monospace;letter-spacing:.1em;text-decoration:none}</style></head><body><p>${ok ? auditForm.thanks : auditForm.errorNoEmail}</p><a href="${ok ? "/" : "/contact"}">${ok ? pages.notFound.home : topBar.auditLong}</a></body></html>`,
+  { status, headers: { "Content-Type": "text/html; charset=utf-8" } },
+);
+
 export async function POST(req: Request) {
+  const res = await send(req);
+  if (req.headers.get("accept")?.includes("application/json")) return res;
+  return page(res.ok, res.status);
+}
+
+async function send(req: Request) {
   let form: FormData;
   try {
     form = await req.formData();
