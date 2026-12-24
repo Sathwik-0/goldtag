@@ -25,6 +25,7 @@ export const tagsPage = {
   none: "Nobody yet. The first tag could be yours.",
   waiting: "Waiting to be checked",
   yours: "Hang yours",
+  more: "See more tags",
   count: (n: number) => (n === 1 ? "1 tag" : `${n} tags`),
   invite: "Hang a pet tag",
   back: "Back to the tree",
@@ -42,17 +43,12 @@ export const checkPage = {
   error: "That didn’t work. Please try again.",
 } as const;
 
+// One song, played by Spotify's own player. To change it, change the id (the last part of the song's Spotify link).
 export const music = {
   label: "Music",
-  play: "Play music",
-  pause: "Pause music",
-  next: "Next piece",
-  prev: "Previous piece",
-  close: "Close the player",
-  place: "Place in the music",
-  tracks: [
-    { id: "morning", title: "Filling the bowl", when: "Morning" },
-    { id: "engraver", title: "The engraver", when: "Noon" },
-    { id: "sirius", title: "Under Sirius", when: "Night" },
-  ],
+  song: { id: "5odlY52u43F5BjByhxg7wg", title: "golden hour", by: "JVKE" },
+  play: "Play golden hour",
+  open: "Open the player",
+  close: "Fold the player away",
+  failed: "Listen on Spotify",
 } as const;

@@ -46,5 +46,5 @@ begin
   else delete from public.goldtag_tags where id = p_id; end if; -- a tag left out is not kept
 end $$;
 
-revoke execute on function public.goldtag_tree(), public.goldtag_hang(text, text), public.goldtag_check(text), public.goldtag_decide(text, bigint, boolean) from public;
+revoke execute on function public.goldtag_tree(), public.goldtag_hang(text, text), public.goldtag_check(text), public.goldtag_decide(text, bigint, boolean) from public, authenticated;
 grant execute on function public.goldtag_tree(), public.goldtag_hang(text, text), public.goldtag_check(text), public.goldtag_decide(text, bigint, boolean) to anon;

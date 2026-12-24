@@ -6,11 +6,11 @@ import { NAME, NAME_MAX, shapes, tagsPage as t, type PetTagData, type Shape } fr
 import StillPicture from "@/components/story/StillPicture";
 import PetTag from "./PetTag";
 
-const MINE = "goldtag-tags";
+const MINE = "goldtag-hung";
 const listeners = new Set<() => void>();
 const readMine = () => { try { return localStorage.getItem(MINE) ?? "[]"; } catch { return "[]"; } };
 const onMine = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
-const parse = (s: string): PetTagData[] => { try { const v = JSON.parse(s); return Array.isArray(v) ? v.filter((x) => NAME.test(x?.name) && shapes.includes(x?.shape)) : []; } catch { return []; } };
+const parse = (s: string): PetTagData[] => { try { const v = JSON.parse(s); return Array.isArray(v) ? v.filter((x) => NAME.test(x?.name) && shapes.includes(x?.shape) && Date.now()-Date.parse(x?.at) < 14 * 864e5) : []; } catch { return []; } };
 
 const sizes = ["(min-width: 1100px)", "(min-width: 640px)"];
 const onSize = (f: () => void) => { const m = sizes.map((q) => window.matchMedia(q)); m.forEach((x) => x.addEventListener("change", f)); return () => m.forEach((x) => x.removeEventListener("change", f)); };
@@ -35,13 +35,16 @@ export default function Tree() {
 
   const up = new Set(tags.map((x) => x.id));
   const own = mine.filter((x) => !up.has(x.id));
+  const [shown, setShown] = useState(6);
   const all: (PetTagData & { wait?: boolean })[] = [...own.map((x) => ({ ...x, wait: true })), ...tags];
   const count = Math.max(2, Math.ceil((all.length + 1) / cols)) * cols;
   const slots = Array.from({ length: count }, (_, i) => all[i] ?? null);
-  const rows = Array.from({ length: count / cols }, (_, r) => slots.slice(r * cols, (r + 1) * cols));
+  const every = Array.from({ length: count / cols }, (_, r) => slots.slice(r * cols, (r + 1) * cols));
+
+  const rows = every.slice(0, shown);
 
   // the pendulum in TagTouch looks again when tags come and go
-  useEffect(() => { window.dispatchEvent(new Event("tags:look")); }, [all.length, cols]);
+  useEffect(() => { window.dispatchEvent(new Event("tags:look")); }, [all.length, cols, shown]);
 
   async function send(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -53,7 +56,7 @@ export default function Tree() {
       const r = await fetch("/api/tags", { method: "POST", headers: { Accept: "application/json" }, body });
       const d = (await r.json()) as { ok?: boolean; id?: number };
       if (!r.ok || !d.ok) throw new Error("not hung");
-      try { localStorage.setItem(MINE, JSON.stringify([{ id: d.id ?? 0, name: n, shape }, ...parse(readMine())].slice(0, 12))); } catch { /* only this visit */ }
+      try { localStorage.setItem(MINE, JSON.stringify([{ id: d.id ?? 0, name: n, shape, at: new Date().toISOString() }, ...parse(readMine())].slice(0, 12))); } catch { /* only this visit */ }
       listeners.forEach((f) => f());
       setHung(n);
       setState("up");
@@ -123,6 +126,7 @@ export default function Tree() {
             </ul>
           </div>
         ))}
+        {every.length > shown && <p className="tg-more"><button type="button" className="btn" onClick={() => setShown(shown + 10)}>{t.more}</button></p>}
       </section>
     </>
   );

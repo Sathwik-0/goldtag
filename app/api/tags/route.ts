@@ -7,7 +7,7 @@ export async function GET() {
   await connection(); // never answered from the build
   if (!stored) return Response.json({ tags: [] }, { headers: { "Cache-Control": "no-store" } });
   try {
-    return Response.json({ tags: await tree() }, { headers: { "Cache-Control": "public, s-maxage=20, stale-while-revalidate=300" } });
+    return Response.json({ tags: await tree() }, { headers: { "Cache-Control": "public, s-maxage=20, stale-while-revalidate=30" } });
   } catch (e) {
     console.error(e);
     return Response.json({ tags: [], ok: false }, { status: 503, headers: { "Cache-Control": "no-store" } });

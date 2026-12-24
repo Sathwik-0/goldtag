@@ -33,7 +33,7 @@
 .tg-done__go { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 1.7rem; }
 .tg-done__go .link, .tg-check .link { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font-size: 1rem; cursor: pointer; text-underline-offset: 4px; }
 
-.tg-tree { padding: clamp(48px, 9svh, 110px) 0 clamp(80px, 14svh, 150px); scroll-margin-top: 40px; }
+.tg-tree { background: var(--cream); padding: clamp(48px, 9svh, 110px) 0 clamp(80px, 14svh, 150px); scroll-margin-top: 40px; }
 .tg-tree__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; padding-inline: var(--gutter); margin-bottom: 26px; }
 .tg-tree__head p { margin: 0; }
 .tg-row { --sag: clamp(26px, 5vw, 64px); position: relative; }
@@ -41,7 +41,9 @@
 .tg-row > svg { position: absolute; inset: 0 0 auto; width: 100%; height: var(--sag); overflow: visible; fill: none; stroke: var(--gold-deep); stroke-width: 2; }
 .tg-row ul { display: grid; grid-template-columns: repeat(var(--n), 1fr); margin: 0; padding: 0; list-style: none; clip-path: inset(0 0 -60px); }
 .tg-row li { position: relative; display: grid; justify-items: center; align-content: start; padding-top: calc(var(--p) * var(--sag) + var(--drop)); clip-path: inset(calc(var(--p) * var(--sag)) -40px -60px); }
-.tg-row .pet-tag { width: clamp(88px, 10vw, 142px); height: auto; filter: drop-shadow(0 10px 8px rgb(60 44 10 / 0.24)); }
+.tg-row .pet-tag { width: clamp(74px, max(21vw - 4px, 10vw), 88px); height: auto; filter: drop-shadow(0 10px 8px rgb(60 44 10 / 0.24)); }
+@media (min-width: 640px) { .tg-row .pet-tag { width: clamp(88px, 10vw, 142px); } }
+.tg-more { display: flex; justify-content: center; margin-top: 34px; }
 .tg-row [data-blank] { opacity: 0.5; }
 .tg-row button { display: grid; justify-items: center; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 .tg-row button [data-blank] { opacity: 1; }
