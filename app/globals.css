@@ -2112,7 +2112,7 @@ html:not(.live) .scene[data-scene="s12"] .fig { display: none; }
 /* phones upright: the five footer links hold one line, no word left alone under them */
 @media (max-width: 599px) and (orientation: portrait) {
   .foot__links:not(.foot__quiet) { flex-wrap: nowrap; justify-content: space-between; gap: 0; width: min(100%, 24rem); margin-inline: auto; }
-  .foot__links:not(.foot__quiet) a { font-size: clamp(0.8125rem, 4vw, 1rem); white-space: nowrap; }
+  .foot__links:not(.foot__quiet) a { font-size: clamp(0.8125rem, 3.7vw, 1rem); white-space: nowrap; }
 }
 /* middling tall phones: the free line stays in the sky, clear of her hair */
 @media (max-width: 599px) and (orientation: portrait) and (min-height: 761px) and (max-height: 843px) {
@@ -2129,6 +2129,7 @@ html:not(.live) .scene[data-scene="s12"] .fig { display: none; }
    people scroll to). The painting holds still because it moves back by exactly as much as the page moves on.
    Without scroll timelines the sheet simply ends and the footer follows. */
 main:has(+ footer.scene) { --sheet: clamp(28px, 4.5vw, 64px); position: relative; z-index: 1; }
+main:has(+ footer.scene):not(.nope) { background: none; } /* the page behind is cream already; a ground here would fill the round corners */
 main:has(+ footer.scene) > :last-child:not(.wk-blank), main.nope { border-radius: 0 0 var(--sheet) var(--sheet); box-shadow: 0 34px 60px -14px rgb(16 28 48 / 0.5); }
 .live main + footer.scene[data-scene="s20"] { z-index: 0; }
 /* taller by exactly the strip the sheet lies over, so at the end the page is clear of the whole painting */
