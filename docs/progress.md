@@ -6,7 +6,7 @@
 
 ### Work page (branch `work-page`, base `go-live`, 2026-12-24)
 He said "build is at a private preview", then "no need to use the present features ... You can create new features or new background also. You have full authority over it."
-- **/work**, one ground per project, none of the site's paintings: the opening flies through 16 pieces hung on gold threads (`Flight`); Oddbone's nine doubts change the whole screen to each ad's colour (`Doubts`); pet posters on a lit wall you walk along (`Walk`); eight other niches pasted over their question; Diet Coke seen through a ring pull (`Ring`); Starbucks in snow that swirls when you scroll fast (`Snow`); a blank frame for the visitor's own brand.
+- **/work**, one ground per project, none of the site's paintings: the opening flies through 16 pieces hung on gold threads (`Flight`); Oddbone's nine doubts change the whole screen to each ad's colour (`Doubts`); pet posters on a lit wall you walk along (`Walk`); eight other niches, the question on a strip above each whole poster (his phone screenshots: posters that followed the scroll looked cut off); Diet Coke seen through a ring pull (`Ring`); Starbucks in snow that swirls when you scroll fast (`Snow`); a blank frame for the visitor's own brand.
 - **Lens:** any piece opens large with its doubt, what the ad does and why. Arrow keys, swipe, Escape. The address keeps the piece (/work#receipt).
 - **/work/<project>** for each of the five, with its own share picture. Work is first in the menu and in the footer. Home scene 12 shows three pieces.
 - Words are in `content/work.ts`, art comes from `scripts/work_art.py`. Nothing cropped or recoloured.

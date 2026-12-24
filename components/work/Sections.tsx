@@ -6,6 +6,7 @@ import { asset } from "@/lib/story/asset";
 import { Art, PieceLink, Tag } from "./Art";
 import Doubts from "./Doubts";
 import Loop from "./Loop";
+import Paste from "./Paste";
 import Ring from "./Ring";
 import Snow from "./Snow";
 import Walk from "./Walk";
@@ -73,14 +74,14 @@ function Niches({ x }: { x: Project }) {
         <div><h2 id={`h-${x.id}`} className="h-hero">{x.name}</h2><p className="wk-say">{x.doubt}</p></div>
         <div><p className="body-copy">{x.intro}</p><p className="label wk-note">{x.note}</p></div>
       </header>
-      <ul>
+      <Paste>
         {x.pieces.map((p, i) => (
           <li key={p.id} style={{ background: p.bg, color: p.ink, "--i": i % 4 } as React.CSSProperties}>
             <h3>{p.q}</h3>
-            <PieceLink piece={p} sizes="(max-width: 899px) 50vw, 25vw" />
+            <PieceLink piece={p} sizes="(orientation: portrait) 50vw, 25vw" />
           </li>
         ))}
-      </ul>
+      </Paste>
     </section>
   );
 }
