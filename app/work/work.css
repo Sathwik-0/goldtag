@@ -54,19 +54,19 @@ html:has(.wk-lens[open]) { overflow: hidden; }
 .wk-vs__side strong { font-weight: 600; }
 .wk-vs__side[data-side="weak"] { margin-top: 9svh; }
 
-/* nine doubts */
+/* ten doubts */
 .wk-doubts { position: relative; background: var(--cream); padding: 56px 0; }
 .wk-doubts__label { padding: 0 var(--gutter) 18px; }
 .wk-doubts__list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 28px; padding: 0 var(--gutter) !important; }
 .wk-doubts__list h3 { font-family: var(--font-serif), Georgia, serif; font-weight: 300; font-size: var(--text-step-2); line-height: 1.15; min-height: 2.5em; display: flex; align-items: flex-end; padding-bottom: 14px; }
 .wk-doubts__list button { display: none; }
 @media (min-width: 900px) and (min-height: 480px) {
-  .live .wk-doubts { height: calc(100svh + 9 * 48svh); padding: 0; background: var(--bg); color: var(--fg); transition: background-color 520ms var(--ease-out), color 320ms ease; }
+  .live .wk-doubts { height: calc(100svh + 10 * 48svh); padding: 0; background: var(--bg); color: var(--fg); transition: background-color 520ms var(--ease-out), color 320ms ease; }
   .live .wk-doubts__screen { position: sticky; top: 0; height: 100svh; padding: calc(var(--bar-h) + 5svh) var(--gutter) 6svh; display: flex; flex-direction: column; justify-content: center; overflow: clip; }
   .live .wk-doubts__label { padding: 0 0 2.2svh; }
   .live .wk-doubts__list { display: block; padding: 0 !important; width: 50vw; }
   .live .wk-doubts__list li + li { border-top: 1px solid color-mix(in srgb, var(--fg) 30%, transparent); }
-  .live .wk-doubts__list h3 { min-height: 0; padding: 0; display: block; font-size: min(var(--text-step-3), 4.4svh); }
+  .live .wk-doubts__list h3 { min-height: 0; padding: 0; display: block; font-size: min(var(--text-step-3), 4svh); }
   .live .wk-doubts__list h3 span { display: none; }
   .live .wk-doubts__list button { display: block; width: 100%; padding: 0.42em 0; background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; letter-spacing: -0.01em; transform-origin: 0 50%; transition: transform 420ms var(--ease-out); }
   .live .wk-doubts__list button::before { content: ""; display: inline-block; width: 0.42em; height: 0.56em; margin-right: 0; border-radius: 50%; background: currentColor; vertical-align: 0.02em; opacity: 0; transform: translateX(-0.7em); margin-right: -0.42em; transition: opacity 200ms ease, transform 420ms var(--ease-out), margin 420ms var(--ease-out); }
@@ -88,7 +88,7 @@ html:has(.wk-lens[open]) { overflow: hidden; }
 
 .wk-land { display: grid; grid-template-columns: 5fr 8fr; gap: clamp(32px, 5vw, 90px); align-items: center; padding: clamp(20px, 3svh, 36px) 0 clamp(20px, 3svh, 36px) var(--gutter); color: var(--fg); overflow: hidden; transition: color 300ms ease 60ms; }
 .wk-land .body-copy { margin-top: 1.1rem; }
-.wk-land ul { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; margin: 1.8rem 0 !important; max-width: 34rem; }
+.wk-land ul { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; margin: 1.8rem 0 !important; max-width: 34rem; }
 .wk-land ul button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; outline-offset: 3px; transition: transform 260ms var(--ease-out); }
 .wk-land ul img { display: block; width: 100%; height: auto; }
 .wk-land ul button[aria-pressed="true"] { transform: translateY(-8px); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--fg); }

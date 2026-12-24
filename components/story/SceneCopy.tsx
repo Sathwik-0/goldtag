@@ -1,6 +1,6 @@
 // The words of each home scene, as real HTML. Placement and motion come from the story CSS and engine.
 import Link from "next/link";
-import { hero, method, work, terms, fit, auditForm, selectedWork, type Block } from "@/content/copy";
+import { captions, hero, method, work, terms, fit, auditForm, selectedWork, type Block } from "@/content/copy";
 import type { CopyId } from "@/lib/story/scenes";
 import { allPieces, workPage } from "@/content/work";
 import { Art } from "../work/Art";
@@ -123,7 +123,7 @@ export default function SceneCopy({ id, email, end, caption }: { id: CopyId; ema
     case "s04": case "s05": case "s06": return <TextBlock b={method[id]} end={end} />;
     case "s08": case "s09": case "s10": return <TextBlock b={work[id]} end={end} />;
     case "s12": return <Shown />;
-    case "cap": return <div className="cap"><p className="cap__line">{caption}</p></div>;
+    case "cap": return <div className="cap"><p className="cap__line">{caption}{caption === captions.s17 && <span>{captions.s17more}</span>}</p></div>;
     case "terms": return <Terms />;
     case "fit": return <Fit end={end} />;
     case "questions": return <Questions end={end} />;

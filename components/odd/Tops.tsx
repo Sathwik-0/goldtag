@@ -1,11 +1,12 @@
 "use client";
-// Nine ads, nine openings. Each one is its own small site, built out of the thing in the ad that was tapped:
+// Ten ads, ten openings. Each one is its own small site, built out of the thing in the ad that was tapped:
 // a poster on a wall, a till receipt, a whiteboard, a settings window, a review page, a lock screen, a shop,
-// a staircase and a shelf of dogs. They share only the offer, the button (#hero-cta) and the way it opens.
+// a staircase, a shelf of dogs and a leash. They share only the offer, the button (#hero-cta) and the way it opens.
 import { useRef } from "react";
 import { asset } from "@/lib/story/asset";
 import { PRICE, adIds, chewsFor, odd, openings, type AdId, type Opening } from "@/content/oddbone";
 import { Chew } from "./Chew";
+import { Just } from "./Leash";
 import { Found, Till } from "./Paper";
 import { CancelPush, Cta, Grid, Head, Pic, StarCard, closes, day, opens, outside, plus, usd, useWeek8, type In } from "./parts";
 
@@ -196,7 +197,7 @@ function Shelf({ open, order, lb, setLb }: In & { lb: number; setLb: (n: number)
   );
 }
 
-const TOPS = { found: Found, receipt: Till, "week-eight": Board, cancel: Stop, "blank-review": Reviews, breakfast: Lock, "eaten-worse": Shop, stairs: Stairs } as const;
+const TOPS = { found: Found, receipt: Till, "week-eight": Board, cancel: Stop, "blank-review": Reviews, breakfast: Lock, "eaten-worse": Shop, stairs: Stairs, just: Just } as const;
 
 export default function Tops({ ad, lb, setLb, order }: Props) {
   const open: Opening = openings[ad];

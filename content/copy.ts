@@ -50,6 +50,7 @@ export const captions = {
   s11: "First on paper. Then in front of your buyers.",
   s15: "The doubt, answered.",
   s17: "Almost is not the end.",
+  s17more: "Stop guessing. Be the brand that knows its buyers.", // 2026-12-24, asked for by Athindra: who the brand owner becomes
   s19: "Small things, well placed, begin to grow.",
 } as const;
 

@@ -1,5 +1,5 @@
 "use client";
-// Pieces shared by the nine openings (Tops.tsx) and the sections under them (Landing.tsx).
+// Pieces shared by the ten openings (Tops.tsx) and the sections under them (Landing.tsx).
 import { useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/story/asset";
 import { odd, type Opening } from "@/content/oddbone";

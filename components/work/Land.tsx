@@ -1,6 +1,6 @@
 "use client";
 // The section stands on the ad's own ink colour, so the page in its paper colour always stands out from it.
-// Pick an ad and the site made for it opens beside it: real captures of the nine /oddbone sites.
+// Pick an ad and the site made for it opens beside it: real captures of the ten /oddbone sites.
 import Link from "next/link";
 import { useState } from "react";
 import { openings, type AdId } from "@/content/oddbone";

@@ -12,6 +12,7 @@ def one(p, end=""):
 jobs = {}
 for n in "receipt stairs blank-review how-many-chews eaten-worse found week-eight breakfast cancel weak strong".split():
     jobs[n] = f"{S}/ads2/final3/oddbone_{n}_v3.png"
+jobs["just"] = f"{S}/ads2/final3/oddbone_just_v1.png"
 for i, n in enumerate("sofa walk grey cat-bed parrot goldfish".split(), 1): jobs[n] = one(f"posters/v3/poster_{i}_")
 for i, n in zip((7, 8, 9, 10, 11, 12), "cafe mattress plants books running hot-sauce".split()): jobs[n] = one(f"niche/v3b/final/poster_{i}_")
 jobs["flour"] = one("niche/two/approved/poster_13"); jobs["sunscreen"] = one("niche/two/approved/poster_14")
