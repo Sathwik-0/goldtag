@@ -2,7 +2,8 @@
 // To swap the brand, change this file and the picture it names. Set it to null to take both away.
 // Every quote is copied letter by letter from the page it links to. Never join, shorten in the middle or tidy a quote,
 // never add a reviewer's name, and only use a review somebody has opened and read. `read` is the day that happened.
-// Reviews 57286, 106756 and 177878 were read in full on 2026-12-24.
+// Reviews 57286, 106756 and 177878 were read in full on 2026-12-24: quotes, stars and months match, all three say their dogs
+// loved the food and all three mention the price. The brand calls Instant Fresh new, dry in the bag, "just add water".
 export type Doubt = { q: string; quote: string; source: string; href: string };
 export type SampleAudit = {
   brand: string; label: string; title: string; intro: string; note: string; doubts: Doubt[]; read: string; fair: string;
@@ -26,7 +27,7 @@ export const sampleAudit: SampleAudit | null = {
   fair: "All three also said their dogs loved the food. So the food isn’t the problem. These are.",
   pick: {
     title: "I’d answer the mess first.",
-    body: "Price comes up more, but an ad can’t lower it. The mess already has an answer: the brand’s newer food is dry in the bag and only needs water. So that’s the ad.",
+    body: "All three mention the price too, but an ad can’t lower it. The mess already has an answer: the brand’s newer food is dry in the bag and only needs water. So that’s the ad.",
     link: ["See what the brand says", "https://www.thefarmersdog.com/instant"],
   },
   ad: {
