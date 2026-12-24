@@ -2208,6 +2208,8 @@ main + footer.scene[data-scene="s20"] > :is(.fig, .copy), .live main + footer.sc
 .sa__read span { display: block; font-size: var(--text-step--1); margin-top: 4px; }
 .sa__ad { grid-column: 2; grid-row: 1 / span 3; margin: 0; align-self: center; }
 .sa__ad img { display: block; width: 100%; height: auto; box-shadow: 0 1px 2px rgb(60 44 20 / 0.35), 0 24px 34px -14px rgb(60 44 20 / 0.5); }
+.sa__ad figcaption { margin-top: 14px; font-size: var(--text-step-0); line-height: 1.45; }
+.sa__ad figcaption .label { display: block; margin-bottom: 4px; color: var(--gold-ink); }
 .sa__pick { grid-column: 1 / -1; margin-top: clamp(36px, 6svh, 64px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto; column-gap: clamp(28px, 4vw, 64px); align-items: start; padding-top: 22px; border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
 .sa__pick h3 { margin: 0; font-family: var(--font-serif), Georgia, serif; font-weight: 300; font-size: var(--text-step-2); line-height: 1.15; }
 .sa__pick .chapter-audit { margin-top: 0; }

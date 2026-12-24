@@ -2,6 +2,7 @@
 // and the ad that answers it. The words and the picture come from content/sample-audit.ts.
 import { asset } from "@/lib/story/asset";
 import type { SampleAudit as Data } from "@/content/sample-audit";
+import { auditOrPilot } from "@/content/offer";
 import ChapterAudit from "./ChapterAudit";
 
 const away = { target: "_blank", rel: "noopener noreferrer" } as const;
@@ -29,6 +30,7 @@ export default function SampleAudit({ a }: { a: Data }) {
       <figure className="sa__ad">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={asset(a.ad.small)} srcSet={`${asset(a.ad.small)} 720w, ${asset(a.ad.src)} ${a.ad.w}w`} sizes="(max-width: 899px) 88vw, 40vw" width={a.ad.w} height={a.ad.h} alt={a.ad.alt} loading="lazy" decoding="async" />
+        <figcaption><span className="label">{a.ad.concept}</span> {auditOrPilot}</figcaption>
       </figure>
       <div className="sa__pick">
         <h3>{a.pick.title}</h3>

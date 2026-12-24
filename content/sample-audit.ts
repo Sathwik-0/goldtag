@@ -7,7 +7,7 @@ export type Doubt = { q: string; quote: string; source: string; href: string };
 export type SampleAudit = {
   brand: string; label: string; title: string; intro: string; note: string; doubts: Doubt[]; read: string; fair: string;
   pick: { title: string; body: string; link: [string, string] };
-  ad: { src: string; small: string; w: number; h: number; alt: string };
+  ad: { src: string; small: string; w: number; h: number; alt: string; concept: string };
   contactLink: string;
 };
 
@@ -32,6 +32,7 @@ export const sampleAudit: SampleAudit | null = {
   ad: {
     src: "/work/sample-audit.webp", small: "/work/sample-audit-s.webp", w: 1400, h: 1750,
     alt: "A concept ad. Red kitchen scissors hang from a brass nail on a green wall, with a brass tag that says Retired. The headline: Dinner used to need scissors. Now it needs water.",
+    concept: "Concept · Not a client",
   },
   contactLink: "See a real audit before you ask for yours.",
 };

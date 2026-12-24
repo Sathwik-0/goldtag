@@ -19,7 +19,7 @@ export type Scene = {
   film?: string;                  // /films/sNN once frames exist
   holdEnd?: string;
   enter: Transition;
-    copy?: CopyId;
+  copy?: CopyId;
   copySide: "left" | "right" | "center";
   copyAt?: number;                // when the words come in, percent of a screen after the scene starts
   copyFlow?: boolean;             // tall copy scrolls through instead of holding in place

@@ -3,7 +3,7 @@
 // `todo` marks a block Sathwik has not written yet: visible as [TODO] in development, hidden in production.
 // `draft` marks wording that is shown for review at Stop B and is not final.
 
-import { pilotLine } from "./offer";
+import { pilotAnswer, pilotGet, pilotLine, pilotPrice } from "./offer";
 
 export const site = {
   name: "Goldtag",
@@ -109,8 +109,7 @@ export const questions = {
   items: [
     {
       q: "What does the pilot cost?",
-      // the first sentences give way to the price line once content/offer.ts is filled
-      a: `${pilotLine ?? "It depends on how many ads and formats you need. After a short call I send one fixed price."} Nothing starts until you say yes. Ad spend is separate and stays in your own account.`,
+      a: pilotAnswer,
     },
     {
       q: "What do I get?",
@@ -271,8 +270,8 @@ export const pages = {
         then: "It’s yours to keep, hire me or not.",
       },
       {
-        when: "If you want the ads", name: "The pilot", price: "One fixed price", start: pilotLine,
-        get: "A short read of your buyers, then finished ads that answer their biggest doubt, ready to run.",
+        when: "If you want the ads", name: "The pilot", price: pilotPrice, start: pilotLine,
+        get: pilotGet,
         give: "A short call. You run the ads, or give me access and I run them. The ad budget always stays yours.",
         then: "We compare the ads with what you run today. If they don’t beat it, you stop there and keep every one.",
       },
