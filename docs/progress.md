@@ -23,7 +23,7 @@ Athindra: "draft a new fresh agent ... or multiple agents ... tell them to find 
   3. Under the form: "I use your email to send the audit and talk about it. Nothing else."
   4. What the pilot quote says: how many ads, formats, delivery day, rounds of changes, one price; "You approve every ad before it runs."
 - **Dec 24, from his phone screenshots (Chrome showing the desktop layout, about 980 px wide and tall):** he approved everything except scene 15 (bland) and the stretched border above and below scene 13's plan. Fixed: scene 15 has three doubts from scene 8 on slips, a gold thread marks each one answered, the tag is engraved with the wave line and a paw (`lib/story/answers.ts`, tag place measured from the film), and the halo fits the screen (real phones: as far as their 9:16 film reaches). A picture stepped back past its top or foot now melts into plain ground (`beyond` in shaders.ts). The four steps of scene 13 stand in a column when narrow. Wide upright windows: scene 6 words go below the picture, scene 10 words sit on paper. **He approved both pages and the whole upgrade on Dec 24.**
-- **Next:** he merges PR 9, PR 10, PR 11 in that order. Then `FORMSPREE_FORM_ID` in Vercel and a real form test. Then the Work page, when he raises it.
+- **Next:** he merges PR 11, then PR 10, then PR 9 (they are stacked: 11 goes into 10, 10 into 9, 9 into main, so the site changes once, at the end). Then `FORMSPREE_FORM_ID` in Vercel and a real form test. Then the Work page, when he raises it.
 
 ### Site upgrade (branch `site-upgrade`, base `oddbone-landing`, 2026-12-23)
 He gave full authority over wording, layout, structure and look, and asked for the pages that are already live to be improved as far as they can go. No ads and no Work page were added.
