@@ -17,7 +17,7 @@ Athindra: "draft a new fresh agent ... or multiple agents ... tell them to find 
 - **Checked on the build** at 1440x900, 1024x768, 1920x1080, 1366x650, 932x430, 768x1024, 820x1180, 844x390, 390x844, 390x664, 360x640 and 320x568 (not every page at every size): no sideways scroll, one h1 a page, form with made up answers only. The side card click failed once while other tests ran beside it, then passed 16 of 16 alone at 1440x900 and 1024x768. Not tested: real phones, Safari, Firefox, screen readers, smoothness, a real form send. `npm run scrollclip` was run for chapter 1 at 1440x900 and 390x844 (Dec 24): order and look are right; the new clips were not committed, to keep the repo small.
 - **Wording** changed across `content/copy.ts` (free said on the first screen, "most likely stopping", "beat what you run today"); waits for his yes.
 - Left alone: glass section labels and the scroll pace (his decisions).
-- New promises NOT on the site; ask him, add only what he says yes to:
+- **Decided Dec 24: he said no to all four lines below. Do not add them and do not ask again unless he raises it:**
   1. Question "Who have you done this for?": "No pet brand yet, so I have no results to show you, and I won’t pretend I do. That’s why the audit is free. Judge me on what I find about your own brand, then decide."
   2. Question "Are the pets and people in the ads real?": real footage for anything that shows the product working, AI only for scenes and backgrounds. If he can't promise that, drop the word UGC.
   3. Under the form: "I use your email to send the audit and talk about it. Nothing else."
