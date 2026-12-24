@@ -9,7 +9,6 @@ export const mainNav: NavItem[] = [
   { label: "Services", href: "/services", live: true, line: "What you get, and how pricing works", still: "s13_last", at: "6% 50%" },
   { label: "About", href: "/about", live: true, line: "Who does the work", still: "about_terrace", at: "20% 50%" },
   { label: "Contact", href: "/contact", live: true, line: "Send me your brand", still: "s18", at: "8% 50%" },
-  { label: "Hang a Tag", href: "/tags", live: true, line: "Your pet’s name, engraved in gold", still: "s16", at: "50% 50%", foot: false },
   { label: "Explorations", href: "/explorations", live: false },
   { label: "Field Notes", href: "/field-notes", live: false },
 ];

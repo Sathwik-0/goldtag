@@ -4,7 +4,7 @@
 // Folded away, the song goes on. It stops while the tab is hidden, and is gone on /oddbone.
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { music } from "@/content/tags";
+import { music } from "@/content/music";
 import { Record, Turntable } from "./Deck";
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;

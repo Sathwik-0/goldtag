@@ -1,5 +1,5 @@
-// Athindra's side of the tree: list the waiting tags, hang one or leave it out. The key is checked in the database.
-import { check, decide, stored } from "@/lib/tags";
+// Athindra’s side of the wall: list the waiting photos, pin one up or leave it out. The key is checked in the database.
+import { check, decide, stored } from "@/lib/wall";
 
 export async function POST(req: Request) {
   const no = (status: number) => Response.json({ ok: false }, { status, headers: { "Cache-Control": "no-store" } });
