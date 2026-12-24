@@ -2,7 +2,7 @@
 
 ## Now
 
-**Next:** Athindra reviews the Work page on its private preview (branch `work-page`). Its wording needs his yes. PR 12 (go live fix) also waits for his yes.
+**Next:** Athindra reviews branch `fix-home-phone-and-pages` on its private preview: the phone homepage fix and nine different Oddbone sites. Not live until his yes. Everything before it is live.
 
 ### Work page (branch `work-page`, base `go-live`, 2026-12-24)
 He said "build is at a private preview", then "no need to use the present features ... You can create new features or new background also. You have full authority over it."
@@ -71,7 +71,8 @@ Sathwik: "This is the first draft. I wanted to pull up an agent if needed, multi
 - **Approved by Sathwik on 2026-12-23** (page and wording: "Yeah, I approve"). Not tested on a real phone, Safari or Firefox. The Goldtag fonts still load on this route (about 200 KB), left alone so the main site is not touched.
 
 ### Oddbone landing page, version 2 (branch `oddbone-landing`, PR 10)
-- **Nine openings, one for each ad.** `/oddbone/receipt`, `/oddbone/stairs` and so on: the headline, colour and first section match the ad that was tapped (`openings` in `content/oddbone.ts`, `app/oddbone/[ad]/page.tsx`). `/oddbone` and any mistyped name open like FOUND. "You tapped" at the top right opens a picker with all nine (native popover).
+- **Nine sites, one for each ad.** `/oddbone/receipt`, `/oddbone/stairs` and so on. Each has its own opening built from the thing in the ad (`components/odd/Tops.tsx`): poster, till receipt, whiteboard, settings window, review page, lock screen, shop, staircase, shelf of dogs. Its own colours and headline lettering run down the whole page (`app/oddbone/tops.css`), and `after` in `content/oddbone.ts` sets the order of the sections and leaves out one the opening already answers. New renders in `public/oddbone/t`. The approved ads are untouched. The jar now stands beside "It won’t make him a puppy again". The 18 pictures in `public/work/land` are captures of these sites: take them again after any change. `/oddbone` and any mistyped name open like FOUND. "You tapped" opens a picker with all nine.
+- **Home on phones, first scene.** The button, the free line and the small print stand on one soft cream sheet with no hard edge; the top bar stays solid until those words have passed, and the record steps aside while they do.
 - **The jar opens.** Three layers (`jshadow`, `jbody`, `jlid`): the lid lifts, one chew hops out, the lid drops. CSS only, off for reduced motion.
 - **New blue section** from the blank review ad: five star shaped holes anyone can press; the stars drop out again.
 - **"A few" is now a number:** three days' worth (`TRY_DAYS`), shown by the scale, in the questions, at the end and in the checkout note.

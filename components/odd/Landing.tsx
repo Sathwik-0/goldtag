@@ -1,29 +1,19 @@
 "use client";
 // The Oddbone landing page. One offer, one button. Each stop answers one doubt the ads raised:
 // will he eat it, what does it do, how many and how much, what is in it, does it work, who says so, can I stop.
-// `ad` is the ad that was tapped: it sets the opening and which doubt is answered first.
+// `ad` is the ad that was tapped: it sets the opening (Tops.tsx), the colours and lettering, and the order of the stops.
 import Link from "next/link";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/story/asset";
-import { MAX_LB, MIN_LB, PRICE, START_LB, TRY_DAYS, adIds, chewsFor, formula, odd, openings, type AdId, type Opening, type Part } from "@/content/oddbone";
+import { MAX_LB, MIN_LB, PRICE, START_LB, TRY_DAYS, chewsFor, formula, odd, openings, type AdId, type Opening, type Part } from "@/content/oddbone";
 import { Chew, Flight } from "./Chew";
+import { CancelPush, Grid, Pic, StarCard, closes, day, opens, outside, plus, usd, useWeek8 } from "./parts";
+import Tops from "./Tops";
 
 const mg = (n: number) => n.toLocaleString("en-US");
-const usd = (n: number) => (n < 1 ? `${Math.round(n * 100)}¢` : `$${n.toFixed(2)}`);
 const clamp = (n: number) => Math.min(MAX_LB, Math.max(MIN_LB, Math.round(n)));
 const UNIT = 12; // dial: svg units for one pound
 const TICKS = Array.from({ length: 171 }, (_, i) => i);
-
-// browser commands: these buttons open and close their dialog even before the script has loaded, or without it
-const opens = (id: string) => ({ command: "show-modal", commandfor: id });
-const closes = (id: string) => ({ command: "close", commandfor: id });
-const outside = (e: React.MouseEvent<HTMLDialogElement>) => { if (e.target === e.currentTarget) e.currentTarget.close(); };
-
-/* eslint-disable @next/next/no-img-element */
-function Pic({ name, w, h, alt = "", className, eager }: { name: string; w: number; h: number; alt?: string; className?: string; eager?: boolean }) {
-  return <img src={asset(`/oddbone/${name}.webp`)} width={w} height={h} alt={alt} className={className} decoding="async"
-    loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} draggable={false} />;
-}
 
 function Weigh({ lb, setLb }: { lb: number; setLb: (n: number) => void }) {
   const t = odd.weigh;
@@ -152,49 +142,9 @@ function Receipt({ lb }: { lb: number }) {
   );
 }
 
-const day = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const plus = (from: string, n: number) => { const [y, m, d] = from.split("-").map(Number); return new Date(y, m - 1, d + n); };
-
-// Lines drawn with a marker: every one a little uneven. One drawing for the wide board, one for the tall one.
-function line(a: [number, number], b: [number, number], k: number) {
-  const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
-  const nx = -dy / len, ny = dx / len; // across the line
-  const at = (t: number, o: number) => [a[0] + dx * t + nx * o, a[1] + dy * t + ny * o].map((v) => v.toFixed(1)).join(" ");
-  const w = (n: number) => 3.6 * Math.sin(k * 2.4 + n * 1.9);
-  return `M${at(-0.006, w(0))} C${at(0.3, w(1))} ${at(0.62, w(2))} ${at(1.004, w(3))}`;
-}
-function Grid({ cols, rows, className }: { cols: number; rows: number; className: string }) {
-  const W = cols * 250, H = rows * 250;
-  const all = [
-    ...Array.from({ length: rows + 1 }, (_, i) => line([0, i * 250], [W, i * 250], i + 1)),
-    ...Array.from({ length: cols + 1 }, (_, i) => line([i * 250, 0], [i * 250, H], i + 7)),
-  ];
-  return <svg className={`board__grid ${className}`} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">{all.map((d, i) => <path key={d} d={d} data-thin={i % 3 === 1 || undefined} vectorEffect="non-scaling-stroke" />)}</svg>;
-}
-
 function Week8() {
   const t = odd.week8;
-  const [start, setStart] = useState(""); // the day of his first chew, chosen by the owner
-  useEffect(() => {
-    const id = setTimeout(() => setStart((s) => s || iso(new Date())));
-    return () => clearTimeout(id);
-  }, []);
-  const save = () => {
-    const from = start || iso(new Date());
-    const f = (n: number) => iso(plus(from, n)).replace(/-/g, "");
-    const esc = (s: string) => s.replace(/,/g, "\\,");
-    const now = new Date();
-    const stamp = `${now.toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`;
-    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:Oddbone concept", "BEGIN:VEVENT", `UID:week8.${now.getTime()}@oddbone.concept`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${f(49)}`, `DTEND;VALUE=DATE:${f(50)}`,
-      `SUMMARY:${esc(t.calTitle)}`, `DESCRIPTION:${esc(t.calNote)}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
-    const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
-    const l = document.createElement("a");
-    l.href = url;
-    l.download = "week-8.ics";
-    l.click();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-  };
+  const { start, setStart, save } = useWeek8();
   return (
     <section className="wk" aria-labelledby="wk-h">
       <div className="wrap wk__grid">
@@ -233,35 +183,14 @@ function Week8() {
   );
 }
 
-// Five star shaped holes. Anyone can press one, and it will not stay: nobody has tried a chew yet.
 function Review() {
   const t = odd.review;
-  const [n, setN] = useState(0);
-  const [fell, setFell] = useState(0); // how many just dropped out again
-  const [nice, setNice] = useState(false); // the reply waits until they have landed
-  const drop = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(drop.current), []);
-  const give = (k: number) => {
-    clearTimeout(drop.current);
-    setFell(0);
-    setNice(false);
-    setN(k);
-    drop.current = setTimeout(() => { setN(0); setFell(k); drop.current = setTimeout(() => setNice(true), 620 + k * 40); }, 950);
-  };
   return (
     <section className="rev" aria-labelledby="rev-h">
       <div className="wrap rev__grid">
         <h2 id="rev-h" className="big">{t.head[0]} <br className="phone" />{t.head[1]}<br className="wide" /><em>{t.turn}</em></h2>
         <div className="rev__side">
-          <div className="rev__card">
-            <Pic name="rev0" w={1500} h={850} />
-            {[1, 2, 3, 4, 5].map((k) => <span key={k} className="rev__fill" data-on={k <= n || undefined} data-fell={k <= fell || undefined} style={{ "--k": k } as React.CSSProperties}><Pic name="rev1" w={1500} h={850} /></span>)}
-            <p className="rev__who">{t.who}</p>
-            <div className="rev__stars">
-              {t.stars.map((s, i) => <button key={s} type="button" aria-label={`${t.star} ${s}`} onClick={() => give(i + 1)} />)}
-            </div>
-            <p className="rev__say" role="status">{nice ? t.nice : t.blank}</p>
-          </div>
+          <StarCard />
           <p className="rev__dare">{t.dare}</p>
         </div>
         <p className="lead rev__lead">{t.body}</p>
@@ -273,21 +202,12 @@ function Review() {
 
 function Cancel() {
   const t = odd.cancel;
-  const [down, setDown] = useState(false);
-  const [done, setDone] = useState(false);
-  const at = useRef(0); // a double tap must not switch it straight back
   return (
     <section className="can" aria-labelledby="can-h">
       <div className="wrap can__grid">
         <h2 id="can-h" className="big">{t.head[0]}<br />{t.head[1]}</h2>
         <div className="can__side">
-          <button type="button" className="push" aria-label={done ? t.done : t.label} data-down={down || undefined} data-alt={done || undefined}
-            onPointerDown={() => setDown(true)} onPointerUp={() => setDown(false)} onPointerLeave={() => setDown(false)} onPointerCancel={() => setDown(false)}
-            onClick={(e) => { if (e.timeStamp - at.current < 600) return; at.current = e.timeStamp; setDone((d) => !d); }}>
-            <span className="push__face" aria-hidden="true">{t.face[0]}<small>{t.face[1]}</small></span>
-            <Pic name="cancel0" w={1500} h={792} className="up" /><Pic name="cancel1" w={1500} h={792} className="dn" /><Pic name="done0" w={1500} h={792} className="ok" />
-          </button>
-          <p className="can__dare" role="status">{done ? `${t.done} ${t.again}` : t.dare}</p>
+          <CancelPush />
         </div>
         <p className="lead can__lead">{t.body}</p>
         <Chew className="can__chew" turn={-24} />
@@ -296,35 +216,12 @@ function Cancel() {
   );
 }
 
-function Tapped({ ad }: { ad: AdId }) {
-  const t = odd.tapped;
-  const box = useRef<HTMLDialogElement>(null);
-  return (
-    <>
-      <button type="button" className="tapped" aria-label={`${t.label} ${openings[ad].name}`} aria-haspopup="dialog" {...opens("ads")} onClick={() => { if (!box.current?.open) box.current?.showModal(); }}><span>{t.label}</span><b>{openings[ad].name}</b>
-        <Pic name={`ads/${ad}`} w={480} h={600} eager /></button>
-      <dialog id="ads" ref={box} className="ads" aria-labelledby="ads-h" onClick={outside}>
-        <div className="ads__in">
-          <div className="ads__top">
-            <div><h2 id="ads-h">{t.head}</h2><p>{t.body}</p></div>
-            <button type="button" className="quiet" {...closes("ads")} onClick={() => box.current?.close()}>{t.close}</button>
-          </div>
-          <ul>
-            {/* plain links: a tap on an ad is a fresh load too */}
-            {adIds.map((id) => <li key={id}><a href={`/oddbone/${id}`} aria-current={id === ad ? "page" : undefined}><Pic name={`ads/${id}`} w={480} h={600} /><b>{openings[id].doubt}</b><span>{openings[id].name}</span></a></li>)}
-          </ul>
-        </div>
-      </dialog>
-    </>
-  );
-}
-
-const ORDER: Part[] = ["hon", "weigh", "rec", "wk", "rev", "can"];
+// light, dark, light, dark; an odd one out at the end takes the main colour, so it never touches the light questions
+const tone = (i: number, n: number) => (i % 2 ? 3 : i === n - 1 ? 2 : 1);
 
 export default function Landing({ ad }: { ad: AdId }) {
   const open: Opening = openings[ad];
   const [lb, setLb] = useState(START_LB);
-  const stops = open.first ? [open.first, ...ORDER.filter((k) => k !== open.first)] : ORDER;
   const n = chewsFor(lb);
   const dialog = useRef<HTMLDialogElement>(null);
   const stick = useRef<HTMLDivElement>(null);
@@ -357,6 +254,12 @@ export default function Landing({ ad }: { ad: AdId }) {
         <div className="wrap hon__grid">
           <h2 id="hon-h">{odd.honest.head}</h2>
           <p className="lead">{odd.honest.body}</p>
+          <div className="hon__jar">
+            {/* the jar in three parts, so its lid can lift */}
+            <Pic name="jshadow" w={1520} h={1600} className="jar" />
+            <Pic name="jbody" w={1520} h={1600} className="jar" alt={odd.hero.jar} />
+            <Pic name="jlid" w={1520} h={1600} className="jar jar__lid" />
+          </div>
           <Chew className="hon__chew" turn={28} />
         </div>
       </section>
@@ -369,35 +272,16 @@ export default function Landing({ ad }: { ad: AdId }) {
   };
 
   return (
-    <>
+    <div className="site" data-site={ad}>
       <a className="odd-skip" href="#try">{odd.skip}</a>
       <header className="strip"><span>{odd.concept}</span><Link href="/" prefetch={false}>goldtag.</Link></header>
       <div className="stick" ref={stick} inert><span className="mark">{odd.brand}</span><button type="button" className="go" {...opens("order")} onClick={order}>{odd.cta}</button></div>
       <main>
-        <section className="top" aria-labelledby="top-h" data-dark={open.dark || undefined}
-          style={{ "--bg": open.bg, "--ink": open.ink, "--head": open.head2 ?? open.ink } as React.CSSProperties}>
-          <div className="wrap top__grid">
-            <div className="top__bar"><p className="mark">{odd.brand}</p><Tapped ad={ad} /></div>
-            <h1 id="top-h">{open.head.map((l) => <span key={l}>{l} </span>)}</h1>
-            <div className="top__do">
-              <p className="lead">{open.body}</p>
-              <button type="button" id="hero-cta" className="go go--big" {...opens("order")} onClick={order}>{odd.cta}<small>{odd.ctaNote}</small></button>
-            </div>
-            <div className="top__pic">
-              {/* the jar in three parts, so its lid can lift: shadow, body with the chews in it, lid */}
-              <Pic name="jshadow" w={1520} h={1600} eager className="jar" />
-              <Pic name="jbody" w={1520} h={1600} eager className="jar" alt={odd.hero.jar} />
-              <Pic name="jlid" w={1520} h={1600} eager className="jar jar__lid" />
-              {/* the thing from the ad that was tapped, on the same floor */}
-              <Pic name={`p/${ad}`} w={1520} h={1600} eager className="jar" />
-              <Chew className="top__chew" turn={-5} />
-            </div>
-          </div>
-        </section>
+        <Tops ad={ad} lb={lb} setLb={setLb} order={order} />
 
-        {stops.map((k) => <Fragment key={k}>{parts[k]}</Fragment>)}
+        {open.after.map((k, i) => <div key={k} className="tone" data-tone={tone(i, open.after.length)}>{parts[k]}</div>)}
 
-        <section className="ask" aria-labelledby="ask-h">
+        <section className="ask" data-tone="1" aria-labelledby="ask-h">
           <div className="wrap ask__grid">
             <h2 id="ask-h" className="big">{odd.asks.head}</h2>
             <div>
@@ -406,7 +290,7 @@ export default function Landing({ ad }: { ad: AdId }) {
           </div>
         </section>
 
-        <section className="end" aria-labelledby="end-h">
+        <section className="end" data-tone="2" aria-labelledby="end-h">
           <div className="wrap end__grid">
             <h2 id="end-h">{odd.end.head.map((w) => <span key={w}>{w} </span>)}</h2>
             <button type="button" id="try" className="push push--try" aria-label={`${odd.cta}, ${odd.ctaNote}`} data-down={press || undefined}
@@ -446,6 +330,6 @@ export default function Landing({ ad }: { ad: AdId }) {
           <button type="button" className="quiet" {...closes("order")} onClick={() => dialog.current?.close()}>{odd.dialog.back}</button>
         </div>
       </dialog>
-    </>
+    </div>
   );
 }

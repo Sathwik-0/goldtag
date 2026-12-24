@@ -371,7 +371,7 @@ body:has(.wk) .topbar[data-away] .topbar__audit { opacity: 0; visibility: hidden
 }
 @media (max-width: 899px) and (orientation: portrait) { /* the whole opening of the page, down to the foot of the tub, on one screen */
   .wk-land__pic { width: min(100% - var(--gutter), (100svh - var(--bar-h) - 76px) * 0.39); margin-inline: auto; left: calc(var(--gutter) / -2); border-radius: 22px; }
-  .wk-land__pic .label { padding: 9px 12px 10px 58px; font-size: 0.9375rem; }
+  .wk-land__pic .label { padding: 9px 8px 10px 56px; font-size: min(0.9375rem, 3.75vw); letter-spacing: -0.01em; }
   .wk-land__pic img { aspect-ratio: 780 / 1998; object-fit: contain; object-position: 50% 0; }
  }
 @media (min-width: 900px) and (min-height: 480px) { .live .wk-melt--out { --from: #4a1a10; } }
