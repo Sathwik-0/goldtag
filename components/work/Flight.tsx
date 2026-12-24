@@ -19,7 +19,8 @@ function place(i: number, cam: number, W: number, H: number) {
   const d = FIRST + i * GAP - cam;
   if (d < NEAR || d > FAR) return null;
   const tall = W < H;
-  const a = (HUNG[i][1] * Math.PI) / 180;
+  // on wide screens the billboard leaves by the side: it is the nearest piece when the room ends and must not hang over the next words
+  const a = ((!tall && HUNG[i][0] === "dc-billboard" ? 27 : HUNG[i][1]) * Math.PI) / 180;
   // upright screens: above and below the words, never beside them
   const rise = tall ? Math.sign(Math.sin(a)) * Math.max(0.86, Math.abs(Math.sin(a))) : Math.sin(a);
   const h = (tall ? 0.33 : 0.5) * H, w = h / HUNG[i][2];

@@ -1,6 +1,7 @@
 // The five projects of the work page, each in a world of its own. Used whole on /work and one at a time on /work/<project>.
 import Link from "next/link";
 import { projects, workPage as w, type Project, type ProjectId } from "@/content/work";
+import { openings } from "@/content/oddbone";
 import { Art, PieceLink, Tag } from "./Art";
 import Doubts from "./Doubts";
 import Land from "./Land";
@@ -12,7 +13,16 @@ import Snow from "./Snow";
 import Walk from "./Walk";
 import Yours from "./Yours";
 
-function Oddbone({ x }: { x: Project }) {
+/** The colour each world opens on, so the one before it can melt into it. */
+export const ground: Record<ProjectId | "blank", string> = {
+  oddbone: "#f4efe3", "pet-posters": "#9f927d", "other-niches": "#14110d", "diet-coke": "#dedfe1", starbucks: "#0b3a28", blank: "#171410",
+};
+/** Where two grounds meet: one melts into the other instead of stopping at a line. */
+export function Melt({ from, to, className = "" }: { from?: string; to: string; className?: string }) {
+  return <div className={`wk-melt ${className}`} aria-hidden="true" style={{ "--from": from, "--to": to } as React.CSSProperties} />;
+}
+
+function Oddbone({ x, to }: { x: Project; to: string }) {
   return (
     <div id={x.id} className="wk-odd">
       <section className="wk-intro" aria-labelledby="h-oddbone">
@@ -43,7 +53,9 @@ function Oddbone({ x }: { x: Project }) {
           );
         })}
       </section>
+      <Melt className="wk-melt--in" from={ground.oddbone} to={openings.found.bg} />
       <Doubts pieces={x.pieces} />
+      <Melt className="wk-melt--out" to={ground["other-niches"]} />
       <section className="wk-moving" data-bar="dark" aria-labelledby="h-moving">
         <header>
           <h3 id="h-moving" className="h-section">{w.moving.title}</h3>
@@ -53,7 +65,7 @@ function Oddbone({ x }: { x: Project }) {
           {x.pieces.filter((p) => p.video).map((p) => <li key={p.id}><h4>{p.q}</h4><Loop id={p.video!} name={p.title} ratio={p.ratio} /></li>)}
         </ul>
       </section>
-      <Land pieces={x.pieces} />
+      <Land pieces={x.pieces} to={to} />
     </div>
   );
 }
@@ -78,7 +90,7 @@ function Niches({ x }: { x: Project }) {
   );
 }
 
-function Starbucks({ x }: { x: Project }) {
+function Starbucks({ x, to }: { x: Project; to: string }) {
   return (
     <section id={x.id} className="wk-winter" data-bar="dark" aria-labelledby={`h-${x.id}`}>
       <Snow />
@@ -99,25 +111,27 @@ function Starbucks({ x }: { x: Project }) {
           <p className="body-copy">{w.shake.line}</p>
         </div>
       </div>
+      <Melt className="wk-melt--over" to={to} />
     </section>
   );
 }
 
-export function ProjectSection({ id }: { id: ProjectId }) {
-  const x = projects.find((p) => p.id === id)!;
+export function ProjectSection({ id, next }: { id: ProjectId; next: ProjectId | "blank" }) {
+  const x = projects.find((p) => p.id === id)!, to = ground[next];
   switch (id) {
-    case "oddbone": return <Oddbone x={x} />;
-    case "pet-posters": return <Walk project={x} />;
-    case "other-niches": return <Niches x={x} />;
-    case "diet-coke": return <Ring project={x} />;
-    case "starbucks": return <Starbucks x={x} />;
+    case "oddbone": return <Oddbone x={x} to={to} />;
+    case "pet-posters": return <><Walk project={x} /><Melt className="wk-melt--floor" from="#4a3522" to={to} /></>;
+    case "other-niches": return <><Niches x={x} /><Melt from={ground["other-niches"]} to={to} /></>;
+    case "diet-coke": return <><Ring project={x} /><Melt from="#ececee" to={to} /></>;
+    case "starbucks": return <Starbucks x={x} to={to} />;
   }
 }
 
 /** The last frame on the wall is empty: it is for the visitor. */
 export function Blank({ next }: { next?: Project }) {
   return (
-    <section className="wk-blank" data-bar="dark" aria-label={w.blank.line}>
+    <section className="wk-blank" data-bar="dark" aria-label={w.blank.line} data-more={next ? "" : undefined}>
+      <Melt className="wk-melt--dawn" to="#7697b2" />
       <Yours />
       {next && (
         <p className="wk-blank__more">

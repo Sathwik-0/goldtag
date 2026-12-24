@@ -29,7 +29,7 @@ export default async function OneProject({ params }: PageProps<"/work/[project]"
       <main className="wk wk--one" id="main" tabIndex={-1}>
         <h1 className="sr-only">{projects[i].name}</h1>
         <Lens>
-          <ProjectSection id={projects[i].id} />
+          <ProjectSection id={projects[i].id} next="blank" />
           <Blank next={projects[(i + 1) % projects.length]} />
         </Lens>
       </main>

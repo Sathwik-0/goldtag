@@ -8,11 +8,13 @@ import { asset } from "@/lib/story/asset";
 import { src } from "./Art";
 
 const w = workPage.landing;
-export default function Land({ pieces }: { pieces: Piece[] }) {
+export default function Land({ pieces, to }: { pieces: Piece[]; to: string }) {
   const [on, setOn] = useState<AdId>("found");
   const c = openings[on];
   return (
-    <section className="wk-land" aria-labelledby="h-land" data-bar={"dark" in c ? "dark" : undefined} style={{ "--bg": c.bg, "--fg": c.ink } as React.CSSProperties}>
+    <div className="wk-landing" style={{ "--bg": c.bg, "--to": to } as React.CSSProperties}>
+    <div className="wk-melt wk-melt--rise" aria-hidden="true" />
+    <section className="wk-land" aria-labelledby="h-land" data-bar={"dark" in c ? "dark" : undefined} style={{ "--bg": c.bg, "--fg": c.ink, "--to": to } as React.CSSProperties}>
       <div className="wk-land__words">
         <h3 id="h-land" className="h-section">{w.title}</h3>
         <p className="body-copy">{w.body}</p>
@@ -31,10 +33,12 @@ export default function Land({ pieces }: { pieces: Piece[] }) {
       <div className="wk-land__pic">
         <p className="label" aria-live="polite">{pieces.find((x) => x.id === on)!.q}</p>
         <picture key={on}>
-          <source media="(max-width: 899px) and (orientation: portrait)" srcSet={asset(`/work/land/${on}-p.webp`)} width={780} height={1400} />
+          <source media="(max-width: 899px) and (orientation: portrait)" srcSet={asset(`/work/land/${on}-p.webp`)} width={780} height={1998} />
           <img src={asset(`/work/land/${on}.webp`)} alt={`${c.head.join(" ")} ${c.body}`} width={1200} height={750} loading="lazy" decoding="async" />
         </picture>
       </div>
     </section>
+    <div className="wk-melt" aria-hidden="true" />
+    </div>
   );
 }
