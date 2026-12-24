@@ -29,6 +29,7 @@ export const openings = {
   "eaten-worse": { name: "Eaten worse", doubt: "Is it worth the money?", bg: "#b99ff2", ink: "#2b1145", after: ["weigh", "can", "rec", "hon"], head: ["This one’s", "meant to", "be eaten."], body: "90¢ a chew. Under 25 lb that’s one a day, and bigger dogs get two or three. A few come first. If he walks away, you don’t pay." },
   stairs: { name: "The stairs", doubt: "Should I ask my vet?", bg: "#4a1a10", ink: "#ffeec4", dark: true, after: ["rec", "wk", "hon", "weigh"], head: ["Ask your", "vet first.", "Then us."], body: "If stairs got harder, see your vet before you try anything. This is a daily chew that helps support his hips and joints. Everything in it is below, so you can show them." },
   "how-many-chews": { name: "How many", doubt: "How much does he need?", bg: "#ff9340", ink: "#10352e", after: ["weigh", "hon", "rec", "can"], head: ["One, two", "or three", "a day."], body: "It depends how heavy he is. Pick the dog nearest his size and you’ll see his number and his price. A few come first." },
+  just: { name: "Just", doubt: "Isn’t he just old?", bg: "#f4e7cd", ink: "#12362e", after: ["hon", "rec", "weigh", "wk", "can"], head: ["He’s", "just", "getting old."], body: "Ask your vet what would help. Then try a few of our daily hip and joint support chews. If he walks away, you don’t pay." },
 } as const satisfies Record<string, Opening>;
 export type AdId = keyof typeof openings;
 export const adIds = Object.keys(openings) as AdId[];
@@ -43,7 +44,7 @@ export const odd = {
   skip: "Skip to the button",
   tapped: {
     label: "You tapped",
-    head: "Nine ads. Nine sites.",
+    head: "Ten ads. Ten sites.",
     body: "Every ad picks up one doubt. Tap it, and it opens a site made to match, which answers that doubt first.",
     close: "Close",
   },
@@ -66,6 +67,7 @@ export const odd = {
     review: { none: "0", noneOf: "reviews so far", bars: ["5 stars", "4 stars", "3 stars", "2 stars", "1 star"], sort: "Sort by", low: "Lowest first" },
     breakfast: { time: "8:02", from: "Your dog", notes: [["8:00", "Breakfast?"], ["8:01", "Breakfast."], ["8:02", "BREAKFAST."]], now: "now" },
     worse: { slipper: "Your slipper", slipperNote: "Not meant to be eaten", slipperPrice: "$48", eaten: "Already eaten", chew: "One Oddbone chew", chewNote: "Meant to be eaten", sample: "Sample prices", slipperAlt: "A green slipper with its toe chewed off and the stuffing out.", chewAlt: "An Oddbone chew, whole." },
+    just: { he: "He’s", just: "just", excuses: ["getting old.", "being lazy.", "a bit slow."], end: "And he’s got you on the other end.", tug: "Tug the leash" },
     stairs: { alt: "An old dog sits at the bottom of a tall staircase, looking up." },
     many: { pick: "Pick your dog", sizes: ["Under 25 lb", "25 to 60 lb", "Over 60 lb"], day: "a day", guide: "Sample guide. Check with your vet." },
   },
@@ -171,7 +173,7 @@ export const odd = {
   },
   dialog: {
     head: "Checkout would open here.",
-    body: "Oddbone is made up, so there’s nothing to buy. Behind it are nine doubts a dog owner has, an ad for each one, and a page that answers that doubt first. A concept by Athindra.",
+    body: "Oddbone is made up, so there’s nothing to buy. Behind it are ten doubts a dog owner has, an ad for each one, and a page that answers that doubt first. A concept by Athindra.",
     chews: "chews, three days for a",
     dog: "lb dog",
     total: "To pay today",

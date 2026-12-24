@@ -1252,12 +1252,13 @@ svg[data-hang][data-held] { cursor: grabbing !important; }
   color: var(--ink); background: color-mix(in srgb, var(--cream) 92%, transparent);
   outline: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); outline-offset: -5px;
 }
+.cap__line span { display: block; margin-top: 0.3em; font-size: 0.72em; line-height: 1.35; }
 .scene[data-tone="dark"]:not([data-ground="cream"]) .cap__line { color: var(--cream); background: color-mix(in srgb, var(--night) 82%, transparent); outline-color: color-mix(in srgb, var(--gold-light) 55%, transparent); }
 .live .copy--cap { align-items: flex-end; padding-bottom: 10vh; }
 .live .scene .copy--cap .copy__inner { width: auto; }
 .live .scene .copy--cap .copy__inner::before { display: none; }
 @media (max-width: 899px) {
-  .live .copy--cap { padding-bottom: max(9svh, env(safe-area-inset-bottom)); }
+  .live .copy--cap { padding-bottom: max(11.5svh, env(safe-area-inset-bottom)); }
   .live .scene .copy--cap .copy__inner { width: 100%; padding: 0; }
   .cap__line { font-size: var(--text-step-1); }
 }

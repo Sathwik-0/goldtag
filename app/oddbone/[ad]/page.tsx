@@ -1,4 +1,4 @@
-// The same page, opened by one of the nine ads: /oddbone/receipt, /oddbone/stairs and so on.
+// The same page, opened by one of the ten ads: /oddbone/receipt, /oddbone/stairs and so on.
 import Landing from "@/components/odd/Landing";
 import { adIds, type AdId } from "@/content/oddbone";
 import { oddMeta, oddView } from "../meta";

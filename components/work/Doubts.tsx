@@ -1,5 +1,5 @@
 "use client";
-// Nine doubts, nine ads. Laptops: the screen holds still and takes the colour of each ad as you scroll through the
+// Ten doubts, ten ads. Laptops: the screen holds still and takes the colour of each ad as you scroll through the
 // list; a click on a doubt goes straight to it. Phones and calm mode: a strip of cards, the doubt over its ad.
 import { useRef, useState } from "react";
 import { openings, type AdId } from "@/content/oddbone";

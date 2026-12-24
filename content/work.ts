@@ -21,6 +21,7 @@ const oddbone: Piece[] = [
   o("blank-review", "Blank review", "Can I trust the reviews?", "Five empty stars and one line: we left this blank on purpose.", "A new brand has no reviews. Saying so out loud is more believable than a perfect score."),
   o("cancel", "Cancel", "Can I stop when I want?", "The cancel button is the ad. Big, red and hard to miss.", "Most brands hide it. Putting it first answers the fear before it’s even asked.", "cancel"),
   o("stairs", "The stairs", "Should I ask my vet first?", "It says yes. Ask your vet why first, then ask us what’s in the chew.", "The picture is the moment an owner notices. The line sends them to the right person before it sells anything.", "stairs"),
+  o("just", "Just", "Isn’t he just getting old?", "He is. But “just” is the word that lets us off, so his leash goes straight through it. You’re holding the other end.", "It isn’t about the chew. It’s about the owner they want to be: the one who noticed, and asked."),
 ];
 
 const pets: Piece[] = [
@@ -72,7 +73,7 @@ const starbucks: Piece[] = [
 
 export type Project = { id: ProjectId; n: string; name: string; doubt: string; intro: string; note: string; pieces: Piece[]; cover: string };
 export const projects: Project[] = [
-  { id: "oddbone", n: "I", name: "Oddbone", doubt: "Nine doubts. Nine answers.", intro: "A made up brand of hip and joint chews for dogs. I built it to show the whole job: find what stops people, answer each doubt with its own ad, then send every ad to a page that picks up the same doubt.", note: "Concept. Made up brand.", pieces: oddbone, cover: "found" },
+  { id: "oddbone", n: "I", name: "Oddbone", doubt: "Ten doubts. Ten answers.", intro: "A made up brand of hip and joint chews for dogs. I built it to show the whole job: find what stops people, answer each doubt with its own ad, then send every ad to a page that picks up the same doubt.", note: "Concept. Made up brand.", pieces: oddbone, cover: "found" },
   { id: "pet-posters", n: "II", name: "Pet posters", doubt: "Things pet people already know.", intro: "Six posters for four made up pet brands. Each one starts with something you only know if you live with an animal.", note: "Concepts. Made up brands.", pieces: pets, cover: "cat-bed" },
   { id: "other-niches", n: "III", name: "Other niches", doubt: "It works past pets, too.", intro: "Eight made up brands, eight different styles. The question comes first, then the poster answers it.", note: "Concepts. Made up brands.", pieces: niches, cover: "flour" },
   { id: "diet-coke", n: "IV", name: "Diet Coke", doubt: "Would you know it without the name?", intro: "One idea for a brand everyone knows. The o becomes the ring pull, and then it goes everywhere.", note: "Concept. Not a client, and not connected to The Coca-Cola Company.", pieces: dietCoke, cover: "dc-can" },
@@ -101,7 +102,7 @@ export const workPage = {
   },
   doubts: { label: "What they’re thinking", open: "Open the ad" },
   moving: { title: "Three of them move.", line: "The same ads as eight second videos. They play without sound, because that’s how most feeds start.", play: "Play", pause: "Pause" },
-  landing: { title: "Then the site picks up the same doubt.", body: "Pick an ad. It opens a site made to match, and that site answers its doubt first. Nine ads, nine sites, one made up brand.", pick: "Pick an ad", button: "Open this site" },
+  landing: { title: "Then the site picks up the same doubt.", body: "Pick an ad. It opens a site made to match, and that site answers its doubt first. Ten ads, ten sites, one made up brand.", pick: "Pick an ad", button: "Open this site" },
   shake: { title: "Go on. Shake it.", line: "The whole post, in thirteen seconds." },
   lens: { how: "What the ad does", why: "Why I made it this way", prev: "Previous", next: "Next", close: "Close", page: "See the page it opens", of: "of", label: "One piece, large" },
   blank: { title: "What doubt is stopping your buyers?", line: "This one’s blank. It’s for your brand.", under: "Free. Within a week. No call.",
