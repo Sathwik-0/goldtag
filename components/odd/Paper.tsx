@@ -6,7 +6,7 @@ import { asset } from "@/lib/story/asset";
 import { odd } from "@/content/oddbone";
 import { Chew } from "./Chew";
 import { Cta, Head, Pic, type In } from "./parts";
-import { buzz, calm, lift, pull, run, type Body } from "./tear";
+import { air, buzz, calm, crumbs, fallOff, grab, lift, pull, run, tapTear, type Body, type Receipt } from "./tear";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -36,7 +36,8 @@ export function Found({ open, order }: In) {
   };
   const snap = (i: number) => {
     const el = strips()[i];
-    const b = lift(el, (parseFloat(el.style.rotate) || 0) - 1);
+    const b = lift(el, (parseFloat(el.style.rotate) || 0) - 1), o = air(el);
+    crumbs(o, b.x, b.y - b.h / 2 + 6, 7, b.w * 0.8);
     el.removeAttribute("style");
     take(i);
     return b;
@@ -172,8 +173,7 @@ export function Till({ open, order }: In) {
   const t = odd.tops.receipt;
   const [at, setAt] = useState(0);
   const [torn, setTorn] = useState(false);
-  const drop = useRef<HTMLDivElement>(null), feed = useRef<HTMLDivElement>(null);
-  const busy = useRef(false);
+  const drop = useRef<HTMLDivElement>(null), slot = useRef<HTMLDivElement>(null), feed = useRef<HTMLDivElement>(null);
   const parked = useRef<(HTMLElement | null)[]>([null, null]);
   const c = t.copies[at];
 
@@ -187,26 +187,6 @@ export function Till({ open, order }: In) {
     return () => window.removeEventListener("scroll", on);
   }, []);
 
-  const printing = () => drop.current!.getAnimations().some((a) => a.playState === "running" && (a as CSSAnimation).animationName === "feed");
-  const next = () => { setAt((n) => (n + 1) % t.copies.length); setTorn(true); };
-  const lean = (p: number, right: boolean) => {
-    const el = drop.current!;
-    feed.current!.toggleAttribute("data-tearing", p > 0);
-    el.style.transformOrigin = right ? "0 0" : "100% 0";
-    el.style.rotate = p ? `${((right ? 1 : -1) * p * (el.offsetWidth < 500 ? 9 : 6)).toFixed(2)}deg` : "";
-    el.style.translate = p ? `0 ${(p * 6).toFixed(1)}px` : "";
-  };
-  const snap = () => {
-    const el = drop.current!;
-    const b = lift(el, parseFloat(el.style.rotate) || 0);
-    b.node.dataset.copy = String(at);
-    el.style.transition = "none";
-    lean(0, true);
-    next();
-    buzz(18);
-    el.getAnimations().forEach((a) => { a.cancel(); a.play(); }); // the till prints again
-    return b;
-  };
   // yours and the vet's are kept beside the till when there is room; anything else drops off the counter
   const letGo = (b: Body) => {
     const W = b.node.parentElement!.clientWidth, H = b.node.parentElement!.clientHeight, gap = (W - b.w) / 2, copy = Number(b.node.dataset.copy);
@@ -219,18 +199,12 @@ export function Till({ open, order }: In) {
         const k = 58, f = 11.5;
         q.vx += ((x - q.x) * k - q.vx * f) * dt; q.vy += ((y - q.y) * k - q.vy * f) * dt; q.va += ((a - q.a) * k - q.va * f) * dt;
         q.x += q.vx * dt; q.y += q.vy * dt; q.a += q.va * dt; q.s += (s - q.s) * Math.min(1, dt * 7);
+        q.rx = Math.max(-24, Math.min(24, q.vy * -0.02)); q.ry = Math.max(-30, Math.min(30, q.vx * 0.024));
         return Math.abs(x - q.x) + Math.abs(y - q.y) < 0.6 && Math.abs(q.vx) + Math.abs(q.vy) < 6 && Math.abs(q.s - s) < 0.003;
-      }, () => old?.remove());
+      }, () => { b.flat?.(); old?.remove(); });
       return;
     }
-    const way = Math.sign(b.a || 1);
-    run(b, (q, dt) => {
-      q.vy += (1900 - q.vy * 1.1) * dt;
-      q.vx += (Math.sin(q.t * 5) * 420 - q.vx * 1.2) * dt;
-      q.va += (way * 40 + Math.cos(q.t * 5) * 120 - q.va * 1.4) * dt;
-      q.x += q.vx * dt; q.y += q.vy * dt; q.a += q.va * dt;
-      return q.y - q.h * 0.7 > H;
-    }, () => b.node.remove());
+    fallOff(b);
   };
   useEffect(() => {
     // what is kept beside the till was placed for this width
@@ -240,45 +214,20 @@ export function Till({ open, order }: In) {
     return () => window.removeEventListener("resize", on);
   }, []);
 
-  const down = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.button || busy.current || calm() || (e.target as Element).closest(".go")) return;
-    const el = drop.current!;
-    if (printing()) return;
-    const r = el.getBoundingClientRect(), right = e.clientX > r.left + r.width / 2;
-    busy.current = true;
-    el.style.transition = "none";
-    pull(e, r.width < 500 ? 74 : 104, {
-      tear: (p) => lean(p, right),
-      snap,
-      back() { busy.current = false; el.style.transition = ""; lean(0, right); },
-      drop(b) { busy.current = false; letGo(b); },
-    });
-  };
-  const tap = async () => {
-    if (busy.current) return;
-    if (calm()) return next();
-    if (printing()) return;
-    busy.current = true;
-    const el = drop.current!, t0 = performance.now();
-    el.style.transition = "none";
-    await new Promise<void>((ok) => {
-      const go = (now: number) => { const p = Math.max(0, Math.min(1, (now - t0) / 300)); lean(p * p, true); if (p < 1) requestAnimationFrame(go); else ok(); };
-      requestAnimationFrame(go);
-    });
-    const b = snap();
-    b.vx = 60; b.vy = 40; b.va = 20;
-    letGo(b);
-    busy.current = false;
-  };
+  const till = (): Receipt => ({
+    paper: drop.current!, slot: slot.current,
+    torn(b) { if (b) b.node.dataset.copy = String(at); setAt((n) => (n + 1) % t.copies.length); setTorn(true); },
+    print() { drop.current!.getAnimations().forEach((a) => { a.cancel(); a.play(); }); }, // the till prints again
+    land: letGo,
+  });
 
   return (
     <div className="till">
-      <div className="till__slot"><Pic name="slot" w={1400} h={260} eager /></div>
+      <div className="till__slot" ref={slot}><Pic name="slot" w={1400} h={260} eager /></div>
       <div className="till__feed" ref={feed} data-hold="">
-        <i className="till__stub" aria-hidden="true" />
-        <div className="till__drop" ref={drop} data-copy={at} onPointerDown={down}>
+        <div className="till__drop" ref={drop} data-copy={at} onPointerDown={(e) => grab(e, till())}>
           <div className="till__paper">
-            <button type="button" className="till__tear" onClick={tap}><span>{t.tear}</span></button>
+            <button type="button" className="till__tear" onClick={() => tapTear(till())}><span>{t.tear}</span></button>
             <Head open={c.head ? { ...open, head: c.head } : open} />
             <p className="till__body">{c.body ?? open.body}</p>
             {[c.rows, c.pay].map((d, i) => <dl key={i}>{d.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className={v === "None" ? "circled" : undefined}>{v}</dd></div>)}</dl>)}
