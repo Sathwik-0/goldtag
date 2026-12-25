@@ -1742,7 +1742,7 @@ svg[data-hang][data-held] { cursor: grabbing !important; }
 @media (prefers-reduced-motion: no-preference) { .audit-form[data-sent] > * { animation: page-rise 600ms var(--ease-out) both; } }
 
 /* gold for small words: the palette's deep gold, a shade darker, so it passes 4.5 to 1 on cream and parchment */
-:root { --gold-ink: #755618; }
+:root { --gold-ink: #6b4e14; }
 .sv-offer dt, .cs-steps h3 { color: var(--gold-ink); }
 @media (hover: hover) and (pointer: fine) { .cs-doubts__list summary:hover { color: var(--gold-ink); } }
 /* the ruler already shows how far the chapter has run; its number said nothing to a buyer */
@@ -2188,6 +2188,12 @@ main + footer.scene[data-scene="s20"] > :is(.fig, .copy), .live main + footer.sc
 @media (max-width: 899px) {
   .radio { transition: opacity 260ms var(--ease-out), visibility 0s; }
   html[data-words] .radio:not(:focus-within) { opacity: 0; visibility: hidden; transition: opacity 200ms var(--ease-out), visibility 0s 200ms; }
+}
+
+/* phones: the record sits on the first screen of Home and at the footer only, so it never covers words, unless it plays or is open */
+@media (max-width: 599px) {
+  body:not(:has(.hero__btn)) .radio:not([data-foot], [data-on], [data-open], :focus-within),
+  .radio:not([data-top], [data-foot], [data-on], [data-open], :focus-within) { opacity: 0; visibility: hidden; }
 }
 
 /* ---------- the sample audit (components/story/SampleAudit.tsx): quotes on paper slips, a gold thread to the ad ---------- */

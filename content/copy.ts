@@ -8,8 +8,8 @@ import { pageAnswer, pagePrice, pilotAnswer, pilotGet, pilotLine, pilotPrice } f
 export const site = {
   name: "Goldtag",
   wordmark: "goldtag.",
-  homeTitle: "Goldtag | Ads and pages for pet wellness brands that answer buyers’ doubts", // approved 2026-12-22
-  description: "I read what pet owners ask and worry about before they buy, then make the ads and pages that answer it. Start with a free audit.", // search and link previews, 2026-12-23
+  homeTitle: "Goldtag | Ads and pages for pet brands worth trusting", // approved 2026-12-22
+  description: "Why aren’t more people buying? Find out free. You get the 3 most likely reasons, and 1 ad idea for the biggest. For pet food, wellness and pet product brands.", // search and link previews, 2026-12-23
   longLine: "Understand what makes people choose. Create work that gives them a reason.",
   skipLink: "Skip to the free audit",
   skipToMain: "Skip to the page",
@@ -26,11 +26,11 @@ export const topBar = {
 export const hero = {
   headline: "They almost bought. I find out why they didn’t.",
   subline:
-    "I read what your customers ask and worry about before they buy, then make the ads and pages that answer it. For pet wellness brands.",
-  button: "Find what stops my buyers",
-  free: "Free. Within a week. No call.", // 2026-12-23: right under the button, on the first screen
+    "I make ads and pages from what pet owners say, to turn strangers into regulars. For pet brands worth trusting.",
+  button: "Find out why, free",
+  free: "In a week. No call.", // 2026-12-23: right under the button, on the first screen
   underButton:
-    "You get the 3 doubts most likely stopping your buyers, in pet owners’ own words, and one ad concept that answers the biggest. No ad account access. Yours to keep, hire me or not.",
+    "You get the 3 most likely reasons people don’t buy, in pet owners’ own words, and 1 ad idea for the biggest. No ad account access. Yours to keep, hire me or not.",
   scroll: "Scroll",
   hold: "Pause",
   play: "Play",
@@ -51,7 +51,7 @@ export const method: Record<"s04" | "s05" | "s06", Block> = {
   s04: {
     label: "Customer research",
     headline: "I find it.",
-    body: "Your buyers already wrote down why they chose you, and what almost stopped them. I read all of it and sort every reason and every doubt.",
+    body: "Your buyers already wrote down why they chose you, and what almost stopped them. I read all of it and find the doubt that matters most.",
   },
   s05: {
     label: "Static ads, UGC and Meta campaigns",
@@ -61,12 +61,12 @@ export const method: Record<"s04" | "s05" | "s06", Block> = {
   s06: {
     label: "Pilot first",
     headline: "You keep what sells.",
-    body: "Start with one small paid test. Keep running the ads that beat what you run today.",
+    body: "Start with one small paid test. Keep the ads that beat what you run today, and drop the rest.",
   },
 };
 
 export const selectedWork = {
-  headline: "See it done.",
+  headline: "Ads for people who talk to their pets.",
   cardLine: "Concepts · Not clients",
   seeAll: "See all work",
 } as const;
@@ -93,8 +93,8 @@ export const terms = {
 } as const;
 
 export const fit = {
-  whoTitle: "Who I take on",
-  who: "Pet food, treat, supplement and wellness brands that already sell and already have pet owners talking. If there isn’t enough to learn from yet, I’ll tell you before you pay.",
+  whoTitle: "For pet brands worth trusting",
+  who: "You make pet food, treats, supplements or products. You already sell, and pet owners already talk about you. If there isn’t enough to learn from yet, I’ll tell you before you pay.",
   notFitTitle: "Not a fit",
   notFit: "Probably not a fit if your products aren’t for pets, or you need ads by tomorrow.",
   me: "I’m Athindra, an independent creative strategist in Hyderabad.",
@@ -136,9 +136,9 @@ export const questions = {
 } as const;
 
 export const auditForm = {
-  headline: "Get your Almost Bought Audit.",
-  lead: "Stop guessing. Be the brand that knows its buyers.", // homepage only; from the cut scene 17, his line of 2026-12-24
-  body: "It’s free. Tell me your brand, and I’ll read what pet owners say about it and your rivals. You get the 3 doubts most likely stopping your buyers and one ad concept that answers the biggest.",
+  headline: "Why aren’t more people buying?",
+  lead: "Find out free. Be the brand that knows its buyers.", // homepage only; from the cut scene 17, his line of 2026-12-24
+  body: "Tell me your brand, and I’ll read what pet owners say about it and your rivals. You get the 3 most likely reasons people don’t buy, and 1 ad idea for the biggest.",
   fields: {
     name: "Name",
     email: "Work email",
@@ -147,8 +147,8 @@ export const auditForm = {
     emailLike: "name@brand.com", // the browser shows it when the address is not complete
   },
   sending: "Sending",
-  search: "Tell me your brand and get the 3 doubts most likely stopping your buyers, and one ad concept that answers the biggest. Free, within a week.",
-  button: "Send for my audit",
+  search: "Tell me your brand and get the 3 most likely reasons people don’t buy, and 1 ad idea for the biggest. Free, within a week.",
+  button: "Find out why",
   // {email} is replaced with SITE_EMAIL; the sentence after "Or" is dropped when SITE_EMAIL is not set
   underButton: "Your audit comes by email within a week. No call, no ad account access. Yours to keep, hire me or not.",
   orWrite: "Or write to {email}.",
@@ -160,14 +160,14 @@ export const auditForm = {
 } as const;
 
 export const footer = {
-  tagline: "Not ads that shout. Ads that answer.",
+  tagline: "Ads for people who\ntalk to their pets.",
   otherWork: "Other work",
 } as const;
 
 export const pages = {
   creativeStrategy: {
     headline: "Find the doubt. Make the ad that answers it.",
-    line: "How I go from what pet owners write to an ad you can test.",
+    line: "Not ads that shout. Ads that answer. Here’s how I get there.",
     // new wording, 2026-12-23: waiting for Athindra's yes (title, hint, the three answers, list titles, close)
     doubts: {
       title: "Every doubt needs its own answer.",
@@ -185,7 +185,7 @@ export const pages = {
       { ...method.s05, listTitle: "What I make", list: ["Static ads", "Short videos", "The hooks that open them", "Versions you can test against each other"] },
       { ...method.s06, listTitle: "How we judge it", list: ["One number, picked before the ads go live", "Compared with what you run today", "The ads that beat it stay"] },
     ],
-    close: { title: "Which doubt is stopping your buyers?", under: "I’ll tell you within a week. It’s free.", more: ["See what you get at each step", "/services"] },
+    close: { title: "Why aren’t more people buying?", under: "I’ll tell you within a week. It’s free.", more: ["See what you get at each step", "/services"] },
   },
   about: {
     opening: "I’m Athindra, an independent creative strategist in Hyderabad.",
@@ -195,10 +195,10 @@ export const pages = {
     // His rules: never call him CTO or founder, never name a company, no mention of study
     story: {
       title: "How I got into this",
-      lead: "I build things. The biggest one so far is a voice agent that handles admissions calls for schools and colleges.",
-      body: "To build it, I had to work out the questions parents and students ask before they apply, and make sure each one got a clear answer. That’s when it clicked for me.",
-      turn: "People rarely say no because they don’t want it. They say no because something they asked went unanswered.",
-      end: "Ads work the same way.",
+      lead: "People rarely say no because they don’t want it. They say no because something they asked went unanswered.",
+      body: "I learned that building a voice agent that handles admissions calls for schools and colleges. I had to work out what parents and students ask before they apply, and make sure each question got a clear answer.",
+      turn: "Pet owners ask too. When nobody answers, they wait.",
+      end: "So my ads answer first.",
     },
     why: {
       title: "Why pet brands",
@@ -247,7 +247,7 @@ export const pages = {
         "If the ads don’t beat what you run today, you stop there.",
       ],
     },
-    close: { title: "Tell me your brand. I’ll find the doubt.", under: "It’s free, and yours to keep.", more: ["See how I find it", "/creative-strategy"] },
+    close: { title: "Tell me your brand. I’ll tell you why people wait.", under: "It’s free, and yours to keep.", more: ["See how I find it", "/creative-strategy"] },
   },
   contact: {
     // new wording, 2026-12-23: waiting for Athindra's yes
@@ -255,7 +255,7 @@ export const pages = {
       title: "What happens after you send it",
       items: [
         ["I read.", "Reviews, comments and questions from pet owners, about your brand and your rivals. If there isn’t enough to learn from, I’ll tell you."],
-        ["You get it within a week.", "The 3 doubts most likely stopping your buyers, in pet owners’ own words, and one ad concept that answers the biggest."],
+        ["You get it within a week.", "The 3 most likely reasons people don’t buy, in pet owners’ own words, and 1 ad idea for the biggest."],
         ["You decide.", "It’s yours to keep, hire me or not. If you want more, we talk."],
       ],
     },
@@ -269,7 +269,7 @@ export const pages = {
     offers: [
       {
         when: "Start here", name: "Almost Bought Audit", price: "Free",
-        get: "The 3 doubts most likely stopping your buyers, in pet owners’ own words, and one ad concept that answers the biggest. Within a week.",
+        get: "The 3 most likely reasons people don’t buy, in pet owners’ own words, and 1 ad idea for the biggest. Within a week.",
         give: "Your brand website. No call, no ad account access.",
         then: "It’s yours to keep, hire me or not.",
       },

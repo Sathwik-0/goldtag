@@ -11,8 +11,8 @@ import WallLink from "./wall/WallLink";
 import StillPicture from "./story/StillPicture";
 import { scenes } from "@/lib/story/scenes";
 
-// "Not ads that shout. Ads that answer." on two lines, one sentence each
-const taglineLines = footer.tagline.split(/(?<=\.)\s+/);
+// two lines: on one line it runs into the woman's head on phones
+const taglineLines = footer.tagline.split("\n");
 
 export function StoryFooter() {
   const email = siteEmail();
