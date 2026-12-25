@@ -88,6 +88,10 @@ function Terms() {
       <p className="label">{terms.disclosureLabel}</p>
       <p className="body-copy">{terms.meta}</p>
       <p className="body-copy">{terms.honesty}</p>
+      <hr className="rule" />
+      <h3 className="h-small">{terms.landing.title}</h3>
+      <p className="body-copy">{terms.landing.body}</p>
+      <p className="body-copy terms__more"><Link className="link" href="/services#landing-page">{terms.landing.more}</Link></p>
     </div>
   );
 }
