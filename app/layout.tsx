@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   ),
   title: { default: "Goldtag", template: "%s · Goldtag" },
   description: site.description,
-  openGraph: { images: [{ url: "/og.jpg", width: 1200, height: 630 }], siteName: "Goldtag", type: "website", url: "./" },
+  openGraph: { images: [{ url: "/og.jpg?v=2", width: 1200, height: 630 }], siteName: "Goldtag", type: "website", url: "./" },
   twitter: { card: "summary_large_image" },
 };
 

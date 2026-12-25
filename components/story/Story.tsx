@@ -13,7 +13,7 @@ import ChapterNav from "./ChapterNav";
 import { hero } from "@/content/copy";
 import { scenes } from "@/lib/story/scenes";
 import { setupMotion, ease, dur, gap, move, push, handover } from "@/lib/motion";
-import { createEngine, arriveShare, DUSK, type Engine } from "@/lib/story/engine";
+import { createEngine, arriveShare, dusk as duskFor, type Engine } from "@/lib/story/engine";
 import { startDiag, diag, note } from "@/lib/story/diag";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
@@ -46,8 +46,10 @@ export default function Story({ children }: { children: React.ReactNode }) {
       html.classList.toggle("big-text", parseFloat(getComputedStyle(html).fontSize) > 22);
 
       const mm = gsap.matchMedia();
-      mm.add({ phone: "(max-width: 899px)", desk: "(min-width: 900px)" }, (mctx) => {
+      mm.add({ phone: "(max-width: 899px)", short: "(max-width: 599px)", desk: "(min-width: 900px)" }, (mctx) => {
         const phone = Boolean(mctx.conditions?.phone);
+        const short = Boolean(mctx.conditions?.short); // phones: less scrolling where there are no words
+        const DUSK = duskFor(short);
         const sections = gsap.utils.toArray<HTMLElement>(".scene", root.current);
         const figs = sections.map((s) => s.querySelector<HTMLElement>(".fig")!);
         const topbar = document.getElementById("topbar");
@@ -94,7 +96,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
         const startEngine = (skipArrival: boolean) => {
           if (!canvasRef.current) return;
           engine = createEngine({
-            canvas: canvasRef.current, sections, phone, skipArrival,
+            canvas: canvasRef.current, sections, phone, short, skipArrival,
             onArrived: revealHero, onFail: failGl,
             onRestored: () => {
               // a browser under memory pressure can take the canvas away and give it back; give up after three times
@@ -159,13 +161,13 @@ export default function Story({ children }: { children: React.ReactNode }) {
             // phones, scene 18: the Herald's band is in place before the form's words climb out from behind it
             const arrive = phone && sec.dataset.scene === "s18"
               ? { trigger: sec, start: "top 92%", end: "top 48%", scrub: true }
-              : { trigger: sec, start: `top ${arriveShare(sec.dataset.scene!, phone) * 100}%`, end: "top top", scrub: true };
+              : { trigger: sec, start: `top ${arriveShare(sec.dataset.scene!, phone, short) * 100}%`, end: "top top", scrub: true };
             if (kind === "rise") {
               fig.dataset.wipe = kind;
               gsap.set(fig, { autoAlpha: 1 });
               gsap.fromTo(fig, { "--wipe": "0%" }, {
                 "--wipe": "118%", ease: ease.scrub,
-                scrollTrigger: { ...arrive, start: "top 80%" },
+                scrollTrigger: { ...arrive, start: short ? arrive.start : "top 80%" },
               });
             } else {
               gsap.fromTo(fig, { autoAlpha: 0 }, { autoAlpha: 1, ease: "none", scrollTrigger: arrive });
@@ -176,7 +178,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
               gsap.fromTo(figs[i - 1].querySelectorAll(".pic"), { scale: 1 }, {
                 scale: phone ? 1.35 : 1.8, ease: ease.scrub,
                 transformOrigin: pf ? `${((pf[0] + pf[2]) / 2) * 100}% ${((pf[1] + pf[3]) / 2) * 100}%` : "50% 50%",
-                scrollTrigger: { ...arrive, start: "top 80%" },
+                scrollTrigger: { ...arrive, start: short ? arrive.start : "top 80%" },
               });
             }
           }
@@ -184,7 +186,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
           // 2. scenes with two stills crossfade from first to last early in the scene
           // the words leave just before the next picture starts to arrive: how much of the screen the next scene has reached
           const next = sections[i + 1]?.dataset;
-          const out = next?.chapter === "footer" ? 98 : (next?.scene === "s18" ? DUSK + arriveShare("s17", phone) : arriveShare(next?.scene ?? "", phone)) * 100 + 8;
+          const out = next?.chapter === "footer" ? 98 : (next?.scene === "s18" ? DUSK + arriveShare("s17", phone) : arriveShare(next?.scene ?? "", phone, short)) * 100 + 8;
           const dusk = fig.querySelector(".dusk");
           if (dusk) {
             const falls = (DUSK - 0.2) * 100;
@@ -201,7 +203,8 @@ export default function Story({ children }: { children: React.ReactNode }) {
             });
             copyIn = 50;
           }
-          const at = scenes.find((x) => x.id === sec.dataset.scene)?.copyAt;
+          const own = scenes.find((x) => x.id === sec.dataset.scene);
+          const at = (short ? own?.short?.copyAt : undefined) ?? own?.copyAt;
           if (at !== undefined) copyIn = at;
 
           // 2b. no dead holds: the painting keeps a slow push in for as long as it is on screen, toward the
@@ -249,7 +252,7 @@ export default function Story({ children }: { children: React.ReactNode }) {
                 if (next?.scene !== "sample" && (from > 1 || to < -1)) {
                   gsap.fromTo(inner, { y: from }, {
                     y: to, ease: "none",
-                    scrollTrigger: { trigger: sec, start: `top -${(copyIn || 0) + 20}%`, end: `bottom ${out + 27}%`, scrub: true },
+                    scrollTrigger: { trigger: sec, start: `top -${(copyIn || 0) + (short ? 8 : 20)}%`, end: `bottom ${out + (short ? 8 : 27)}%`, scrub: true },
                   });
                 }
               }

@@ -2190,6 +2190,14 @@ main + footer.scene[data-scene="s20"] > :is(.fig, .copy), .live main + footer.sc
   html[data-words] .radio:not(:focus-within) { opacity: 0; visibility: hidden; transition: opacity 200ms var(--ease-out), visibility 0s 200ms; }
 }
 
+/* phones: less scrolling in the stretches that have no words (lib/story/scenes.ts, short); the words stay as long as before */
+@media (max-width: 599px) {
+  .live .scene[data-short] { height: calc(var(--screens-s) * 100svh); }
+  .live .scene[data-scene="s13"] { --flow-top: 175svh; --screens-m: 1 !important; }
+  .live .scene[data-scene="s13"] .copy { padding-bottom: 60svh; }
+  .live .scene[data-scene="sample"] .copy { padding-bottom: 30svh; }
+}
+
 /* phones: the record sits on the first screen of Home and at the footer only, so it never covers words, unless it plays or is open */
 @media (max-width: 599px) {
   body:not(:has(.hero__btn)) .radio:not([data-foot], [data-on], [data-open], :focus-within),

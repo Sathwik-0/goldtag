@@ -11,6 +11,8 @@ type Opts = {
   canvas: HTMLCanvasElement;
   sections: HTMLElement[];
   phone: boolean;
+  /** a phone (599 px and narrower): the stretches with no words are shorter, the words stay as long */
+  short: boolean;
   /** the arrival has already been seen on this visit: start with the sharp painting */
   skipArrival?: boolean;
   /** the arrival has finished (or could not run): the hero words may come in */
@@ -28,17 +30,20 @@ const PHONE_FILMS = FILMS.filter((f) => f !== "s18");
 const FIRST = "s12"; // the first scene the canvas paints on phones
 // Scene 17 has no section and no words any more: its film of dusk falling is the way from the questions to the form.
 // It plays over the last part of scene 16, this many screens before the form's top reaches the top.
-export const DUSK = 1.75;
+export const dusk = (short: boolean) => (short ? 1.45 : 1.75);
 type Pt = { x: number; y: number };
 const BOWL: Pt = { x: 0.578, y: 0.632 }; // the bowl in s01, image uv: the first scroll's flash and breakup start here
 const TREE: Pt = { x: 0.62, y: 0.27 }; // the potted olive in s14: scene 16 looks up into its branches
 // a scene arrives over the last 80% of a screen before its top reaches the top (Story.tsx uses the same share).
 // Phones: the ads come in over the hero's own words, so they wait a little longer. The terms take longer: the last
 // picture clears to bare paper first, then the engraving is drawn on it.
-export const arriveShare = (id: string, phone: boolean) => (id === "s17" ? 0.3 : id === "s13" ? 1.1 : phone && id === FIRST ? 0.65 : 0.8);
+export const arriveShare = (id: string, phone: boolean, short = false) => (short && SHORT_ARRIVE[id]) || (id === "s17" ? 0.3 : id === "s13" ? 1.1 : phone && id === FIRST ? 0.65 : 0.8);
+// phones: the hand overs between two paintings, where nothing can be read, take less scrolling
+const SHORT_ARRIVE: Record<string, number> = { s04: 0.5, s05: 0.5, s06: 0.5, s13: 0.7, s14: 0.5, s16: 0.5 };
 const ARRIVAL_MS = 1500; // the hero comes into focus from coarse pixels (HANDOFF: about 1.5 s)
 // scenes whose words need a quiet picture: the film runs over this many screens, then holds
 const SPAN: Record<string, number> = { s05: 1.5, s06: 1.9, s13: 2, s17: 2.2, s18: 1.2 };
+const SHORT_SPAN: Record<string, number> = { ...SPAN, s05: 1.05, s06: 1.3, s13: 1.4 };
 // the stills that stand in for a film's start and end while its frames stream in
 const ENDS: Record<string, [string, string]> = {
   s04: ["s03_last", "s04_last"], s05: ["s05_first", "s05_last"], s06: ["s06_first", "s06_last"],
@@ -54,7 +59,7 @@ const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
-export function createEngine({ canvas, sections, phone, skipArrival = false, onArrived, onFail, onRestored }: Opts) {
+export function createEngine({ canvas, sections, phone, short, skipArrival = false, onArrived, onFail, onRestored }: Opts) {
   const comp = Compositor.create(canvas);
   if (!comp) {
     diag.engine("off: no WebGL2 canvas, still story shown (see webgl2)");
@@ -102,11 +107,11 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
       T[s.dataset.scene!] = r.top + window.scrollY;
       Hs[s.dataset.scene!] = r.height;
     }
-    T.s17 = T.s18 - DUSK * H;
-    Hs.s17 = DUSK * H;
+    T.s17 = T.s18 - dusk(short) * H;
+    Hs.s17 = dusk(short) * H;
     wake();
   };
-  const AR = (id: string) => arriveShare(id, phone);
+  const AR = (id: string) => arriveShare(id, phone, short);
   const arrive = (id: string, y: number) => clamp((y - (T[id] - AR(id) * H)) / (AR(id) * H));
   // how far the scene's own film has run: from its top at the top of the screen until the next scene starts arriving
   // laptops: scene 6 steps back toward the right as it plays, so the man clears the words (its cream ground carries on)
@@ -129,8 +134,11 @@ export function createEngine({ canvas, sections, phone, skipArrival = false, onA
   };
   const fitted = (id: string, l: Layer, p: number): Layer =>
     id === "s06" ? { ...l, ...s06Room(p) } : id === "s13" ? s13Fit(l, p) : l;
+  const span_ = short ? SHORT_SPAN : SPAN;
+  // the share of the scene's end in which the next picture is already arriving; s17 ends as the form's own layout takes over
+  const tail = (id: string) => (short && id !== "s17" ? AR(ORDER[ORDER.indexOf(id) + 1] ?? "") : 0.8);
   const film = (id: string, y: number) =>
-    clamp((y - T[id]) / Math.max(1, SPAN[id] ? Math.min(SPAN[id] * H, Hs[id] - 0.8 * H) : Hs[id] - 0.8 * H));
+    clamp((y - T[id]) / Math.max(1, span_[id] ? Math.min(span_[id] * H, Hs[id] - tail(id) * H) : Hs[id] - tail(id) * H));
   const span = (y: number, from: number, to: number) => clamp((y - from) / Math.max(1, to - from));
   // the slow push in on scenes that are one painting; films carry their own movement
   const heldZoom = (id: string, y: number) => {

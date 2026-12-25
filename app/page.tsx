@@ -31,10 +31,11 @@ export default function Home() {
             data-ground={s.ground}
             data-side={s.copySide}
             data-flow={s.copyFlow ? "" : undefined}
+            data-short={s.short ? "" : undefined}
             data-label={s.label ?? ""}
             data-chapter={s.chapter}
             data-dup={duplicate ? "" : undefined}
-            style={{ "--screens": s.screens, "--screens-m": phoneScreens(s.screens) } as React.CSSProperties}
+            style={{ "--screens": s.screens, "--screens-m": phoneScreens(s.screens), ...(s.short ? { "--screens-s": s.short.screens } : {}) } as React.CSSProperties}
           >
             <figure className="fig" data-near={i < 2 ? "" : undefined}>
               {s.stills.map((name, k) => (

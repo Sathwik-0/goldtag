@@ -2,7 +2,15 @@
 
 ## Now
 
-**Next:** Athindra's notes on the Buddy video, then the Goldtag photos. PRs 16 to 21 are merged and live. On 2026-12-24 he approved three older lines being changed to match the $250 pilot (terms, the path, What do I get?), to go live at once.
+**Next:** Athindra checks the preview of branch `launch-words` and merges it. The launch film is dropped (his decision, 2026-12-25); four posts replace it.
+
+### Words that match the launch posts, and phone fixes (branch `launch-words`, 2026-12-25)
+From his brief: 27 lines changed exactly as he wrote them, in `content/copy.ts`, `content/offer.ts` and HANDOFF.md. The free offer says reasons people don't buy; the method says doubts.
+- **Footer line** on two lines, split at the line break in the copy. **Label colour** `--gold-ink` is now `#6b4e14`.
+- **Record player on phones (599 px and narrower):** only on the first screen of Home and at the footer, unless it plays or is open.
+- **Link preview picture:** words over the sky, painting unchanged. Its address ends in `?v=2` so apps fetch the new one.
+- **Shorter phone story:** 26.7 to 22.4 screens at 390x844, 22.8 at 360x740. Only stretches with no words were cut, on 599 px and narrower: `short` in `lib/story/scenes.ts`, `SHORT_ARRIVE`, `SHORT_SPAN` and `dusk()` in `lib/story/engine.ts`. Laptop is the same 27.6. Not the 20 he asked for: going lower would cut into reading time or rush the films, so he decides.
+- **Checked on the build** in Chrome at 390x844, 360x740 and 1440x900: six pages, record player, footer and first screen clear of the painted women, audit button landing, the story forwards and backwards at 390, no sideways scroll, no script errors. Not tested: real phones, Safari, Firefox, smoothness.
 
 ### Pages as a service (branch `pages`, 2026-12-24)
 His words: the launch video should promote pages and ads, and the site should be updated to match.
