@@ -22,6 +22,7 @@ export type Scene = {
   copy?: CopyId;
   copySide: "left" | "right" | "center";
   copyAt?: number;                // when the words come in, percent of a screen after the scene starts
+  short?: { screens: number; copyAt?: number }; // phones (599 px and narrower): less scrolling where there are no words
   copyFlow?: boolean;             // tall copy scrolls through instead of holding in place
   chapterEnd?: boolean;           // last words of a chapter: the audit button repeats under them
   ground: Ground;
@@ -52,17 +53,17 @@ export const scenes: Scene[] = [
     alt: "",
   } satisfies Scene] : []),
   {
-    id: "s04", frame: [0.46, 0.20, 0.76, 0.56], num: 4, chapter: "method", label: chapters.method, mode: "still", finalMode: "scrub", screens: 2.4,
+    id: "s04", frame: [0.46, 0.20, 0.76, 0.56], num: 4, chapter: "method", label: chapters.method, mode: "still", finalMode: "scrub", screens: 2.4, short: { screens: 1.75 },
     stills: ["s04_last"], enter: "paperDraw", copy: "s04", copySide: "left", ground: "cream", tone: "light",
     alt: "An old olive tree on a marble terrace, its branches hung with many small brass tags.",
   },
   {
-    id: "s05", frame: [0.52, 0.33, 0.655, 0.60], num: 5, chapter: "method", label: chapters.method, mode: "still", finalMode: "scrub", screens: 2.7,
+    id: "s05", frame: [0.52, 0.33, 0.655, 0.60], num: 5, chapter: "method", label: chapters.method, mode: "still", finalMode: "scrub", screens: 2.7, short: { screens: 1.6, copyAt: 55 },
     stills: ["s05_first", "s05_last"], enter: "crossfade", copy: "s05", copyAt: 125, copySide: "left", ground: "cream", tone: "light",
     alt: "Among the brass tags on the olive tree one tag turns gold, and a hand holds the golden tag up against a cream ground.",
   },
   {
-    id: "s06", frame: [0.48, 0.20, 0.97, 0.93], num: 6, chapter: "method", label: chapters.method, mode: "still", finalMode: "scrub", screens: 3.2,
+    id: "s06", frame: [0.48, 0.20, 0.97, 0.93], num: 6, chapter: "method", label: chapters.method, mode: "still", finalMode: "scrub", screens: 3.2, short: { screens: 1.95, copyAt: 55 },
     stills: ["s06_first", "s06_last"], enter: "crossfade", copy: "s06", copyAt: 115, chapterEnd: true, copySide: "left", ground: "cream", tone: "light",
     alt: "A young man in green velvet kneels and clips the golden tag onto a golden retriever’s collar. The dog trots off, the tag flashing.",
   },
@@ -73,12 +74,12 @@ export const scenes: Scene[] = [
     alt: "A hand coloured engraving: a crew lowers the golden bowl onto a plinth with a winch. Seen from above, it becomes a framed plan with a Greek key border and a paw print in each corner.",
   },
   {
-    id: "s14", frame: [0.48, 0.08, 0.72, 0.55], num: 14, chapter: "terms", label: chapters.terms, mode: "still", finalMode: "scrub", screens: 2.2,
+    id: "s14", frame: [0.48, 0.08, 0.72, 0.55], num: 14, chapter: "terms", label: chapters.terms, mode: "still", finalMode: "scrub", screens: 2.2, short: { screens: 1.35, copyAt: 15 },
     stills: ["s14_first", "s14_last"], enter: "crossfade", copy: "fit", chapterEnd: true, copySide: "left", ground: "sky", tone: "light",
     alt: "A woman in sage green prunes a small potted olive tree hung with golden tags; a cut branch falls away in pixels.",
   },
   {
-    id: "s16", num: 16, chapter: "questions", label: chapters.questions, mode: "still", finalMode: "still", screens: 4.4,
+    id: "s16", num: 16, chapter: "questions", label: chapters.questions, mode: "still", finalMode: "still", screens: 4.4, short: { screens: 3.7 },
     stills: ["s16"], enter: "crossfade", copy: "questions", chapterEnd: true, copySide: "center", ground: "cream", tone: "light",
     alt: "Looking straight up through olive branches hung with golden tags to a cloud in the sky.",
   },

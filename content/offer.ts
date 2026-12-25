@@ -17,4 +17,4 @@ export const pageAnswer =
   "Yes. The ad brings the doubt, and the page answers it before anything else. Pages aren’t part of the $250 pilot. I send one fixed price after a short call, and nothing starts until you say yes.";
 
 // under the finished ad of the sample audit
-export const auditOrPilot = "The free audit gives you the concept. Finished ads like this one come with the pilot.";
+export const auditOrPilot = "The free audit gives you the idea. Finished ads like this one come with the pilot.";

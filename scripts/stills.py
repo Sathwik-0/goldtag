@@ -51,8 +51,8 @@ def hero():
     print(f"hero poster_portrait.webp: {k} KB")
     # Open Graph 1200 x 630 from the hero, keeping the bowl and figures
     tw = round(h * 1200 / 630); tw = min(tw, w); x = min(max(round(0.5 * w - tw / 2), 0), w - tw)
-    src.crop((x, 0, x + tw, h)).resize((1200, 630), Image.LANCZOS).save("public/og.jpg", quality=84, optimize=True)
-    print(f"og.jpg: {os.path.getsize('public/og.jpg') // 1024} KB")
+    src.crop((x, 0, x + tw, h)).resize((1200, 630), Image.LANCZOS).save("/tmp/og_base.png")
+    print("og base: /tmp/og_base.png (public/og.jpg has words set over this painting since 2026-12-25; do not overwrite it)")
 
 
 def loop(src, dst):

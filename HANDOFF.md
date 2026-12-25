@@ -189,18 +189,19 @@ goldtag. on the left, MENU in the middle, ALMOST BOUGHT AUDIT on the right. Mono
 ### Home hero (scene 1)
 
 - Headline: They almost bought. I find out why they didn’t.
-- Subline: I read what your customers ask and worry about before they buy, then make the ad that answers it. For pet wellness brands.
-- Button: FIND WHAT STOPS MY BUYERS
-- Line under the button: Within a week: the 3 doubts that stopped your buyers, in their own words, and one ad concept that answers the biggest. No call, no ad account access. Yours to keep, hire me or not.
+- Subline: I make ads and pages from what pet owners say, to turn strangers into regulars. For pet brands worth trusting.
+- Button: Find out why, free
+- Right under the button: In a week. No call.
+- The offer: You get the 3 most likely reasons people don’t buy, in pet owners’ own words, and 1 ad idea for the biggest. No ad account access. Yours to keep, hire me or not.
 - A small SCROLL cue at the bottom.
 
 ### Method, Doubt to Gold (scenes 4, 5, 6)
 
 | Scene | Label | Headline | Body |
 | --- | --- | --- | --- |
-| 4 | CUSTOMER RESEARCH | I find it. | Your buyers already wrote down why they chose you, and what almost stopped them. I read all of it and sort every reason and every doubt. |
+| 4 | CUSTOMER RESEARCH | I find it. | Your buyers already wrote down why they chose you, and what almost stopped them. I read all of it and find the doubt that matters most. |
 | 5 | STATIC ADS, UGC AND META CAMPAIGNS | I make it. | I pick the one reason worth saying and turn it into ads: images, short videos and the hooks that open them. |
-| 6 | PILOT FIRST | You keep what sells. | Start with one small paid test. Keep the ads that earn their place. |
+| 6 | PILOT FIRST | You keep what sells. | Start with one small paid test. Keep the ads that beat what you run today, and drop the rest. |
 
 ### The Work (scenes 8 to 12)
 
@@ -209,7 +210,7 @@ goldtag. on the left, MENU in the middle, ALMOST BOUGHT AUDIT on the right. Mono
 | 8 | (none) | Every ad starts with something a dog owner actually said. | No hand off from a research team to a creative team. The person who reads your reviews makes your ads. |
 | 9 | CUSTOMER RESEARCH | Research and ads are one job here. | Every ad I make points back to something a customer said. If I can’t point to it, it stays out. |
 | 10 | FINISHED ADS | Static ads and UGC, made to be tested. | Static ads and UGC, with the hooks that open them, made in versions you can test against each other. If you want, I run them as Meta campaigns too. |
-| 12 | (none) | See it done. | Cards: the concept ad image, a title, one line on the doubt it answers, a mono line such as CONCEPT · NOT A CLIENT · 2027, link See the concept, button SEE ALL WORK |
+| 12 | (none) | Ads for people who talk to their pets. | Cards: the concept ad image, a title, one line on the doubt it answers, a mono line such as CONCEPT · NOT A CLIENT · 2027, link See the concept, button SEE ALL WORK |
 
 ### The Terms (scenes 13 and 14)
 
@@ -222,7 +223,7 @@ goldtag. on the left, MENU in the middle, ALMOST BOUGHT AUDIT on the right. Mono
   - Meta line: Want me to run your Meta campaigns too? I can, with your access. The ad budget always stays yours.
   - Honesty line: I don’t promise sales numbers. I show you what the tests say, even when it’s too early to tell.
 - Scene 14, left side:
-  - Who I take on: I take on a few brands at a time. Pet wellness brands that already sell and already have dog owners talking. If there isn’t enough to learn from yet, I’ll tell you before you pay.
+  - For pet brands worth trusting: You make pet food, treats, supplements or products. You already sell, and pet owners already talk about you. If there isn’t enough to learn from yet, I’ll tell you before you pay.
   - Not a fit: Probably not a fit if your products aren’t for dogs, or you need ads by tomorrow.
   - Then: I’m Sathwik, an independent creative strategist in Hyderabad. Link: More about me.
 
@@ -241,10 +242,11 @@ So five questions show at launch.
 
 ### Almost Bought Audit form (scene 18 and /contact)
 
-- Headline: Get your Almost Bought Audit.
-- Body: It’s free. Tell me your brand, and I’ll read what dog owners say about it and your rivals. Within a week you get the 3 doubts that stopped your buyers and one ad concept that answers the biggest.
+- Headline: Why aren’t more people buying?
+- Under it, home only: Find out free. Be the brand that knows its buyers.
+- Body: Tell me your brand, and I’ll read what pet owners say about it and your rivals. You get the 3 most likely reasons people don’t buy, and 1 ad idea for the biggest.
 - Fields: Name · Work email · Brand website · What do people ask or worry about before they buy from you? (optional)
-- Button: SEND FOR MY AUDIT
+- Button: Find out why
 - Under the button: I read every message and reply within a week. Or write to \[SITE\_EMAIL\].
 - After sending: Thanks. I’ll reply within a week. (Sirius brightens and this replaces the line under the button.)
 - On error: Something went wrong. Please try again, or write to \[SITE\_EMAIL\].
@@ -252,7 +254,7 @@ So five questions show at launch.
 ### Footer (scene 20 and every page)
 
 - Big wordmark: goldtag.
-- Tagline under it: Not ads that shout. Ads that answer.
+- Tagline under it, always on two lines: Ads for people who / talk to their pets.
 - Main links: Creative Strategy · Work · Services · About · Contact · Explorations · Field Notes
 - Quiet row: OTHER WORK · Websites and Automation · AI Projects · GTM Engineering · Roofing Lead Recovery
 - Bottom line in mono: GOLDTAG · HYDERABAD, INDIA on the left, \[SITE\_EMAIL\] on the right.
@@ -263,12 +265,27 @@ So five questions show at launch.
 ### Other fixed lines
 
 - Long line (Creative Strategy headline and the home meta description): Understand what makes people choose. Create work that gives them a reason.
-- Creative Strategy line under it: I help pet wellness brands understand what customers value, what makes them hesitate, and where their messaging misses the mark.
+- Creative Strategy line under it: Not ads that shout. Ads that answer. Here’s how I get there.
+- Creative Strategy, end: Why aren’t more people buying?
 - About opening: I’m Sathwik, an independent creative strategist in Hyderabad. \[TODO: a short paragraph in his words\]
 - About principles: evidence over assumptions, clarity over complexity, curiosity over convention.
 - Contact: Or write to \[SITE\_EMAIL\].
 - 404 headline (**draft**): This page wandered off.
 - Skip link (hidden until focused): Skip to the free audit
+
+### Wording of 2026-12-25 (approved by Athindra, matches the launch posts)
+
+Rule: the free offer talks about “reasons people don’t buy”. The method talks about “doubts”. Keep both.
+
+- Browser tab: Goldtag | Ads and pages for pet brands worth trusting
+- Search and link previews: Why aren’t more people buying? Find out free. You get the 3 most likely reasons, and 1 ad idea for the biggest. For pet food, wellness and pet product brands.
+- Contact, search text: Tell me your brand and get the 3 most likely reasons people don’t buy, and 1 ad idea for the biggest. Free, within a week.
+- Contact, step 2: The 3 most likely reasons people don’t buy, in pet owners’ own words, and 1 ad idea for the biggest.
+- Services, free audit: the same line, then Within a week.
+- About, story: People rarely say no because they don’t want it. They say no because something they asked went unanswered. / I learned that building a voice agent that handles admissions calls for schools and colleges. I had to work out what parents and students ask before they apply, and make sure each question got a clear answer. / Pet owners ask too. When nobody answers, they wait. / So my ads answer first.
+- About, end: Tell me your brand. I’ll tell you why people wait.
+- Under the sample ad: The free audit gives you the idea. Finished ads like this one come with the pilot.
+- Link preview picture (public/og.jpg): goldtag. / Why aren’t more people buying? / Find out free.
 
 ### Scene captions (approved by Sathwik, 2026-12-22)
 
@@ -400,7 +417,7 @@ Pear’s quality comes from three things, in this order: paintings that look lik
 10. **Cloud fly through.** The canopy parts and the camera flies up through halftone clouds into night.
 11. **The application.** A robed man points up; lines join stars into a constellation and the form sits inside it: name, work email, one open question, SEND THE APPLICATION, and a promise of a reply within a week.
 12. **Stars fall.** The camera drops to a sapling; the stars float down onto its branches as small lights.
-13. **Footer.** Morning: a woman waters the tree, a man in laurels prunes it, the lights become golden pears, the scene loops softly. The painting fills the frame; the big wordmark sits centred above the tree with the tagline (“Not ads that shout. Ads that answer.”) under it, and one tiny mono line runs along the foot (see Footer).
+13. **Footer.** Morning: a woman waters the tree, a man in laurels prunes it, the lights become golden pears, the scene loops softly. The painting fills the frame; the big wordmark sits centred above the tree with the tagline (“Ads for people who talk to their pets.”) under it, and one tiny mono line runs along the foot (see Footer).
 
 ### The quality bar, as checks you can see in a screenshot
 
@@ -526,7 +543,7 @@ Honesty rules on every page: no invented results, clients, logos, quotes or numb
 | Work | /work | s11\_last | \[TODO\] |
 | Services | /services | s13\_last | \[TODO\] |
 | About | /about | about\_terrace.png (recommended) or s14\_last, ask at Stop B | \[TODO\] |
-| Contact | /contact | s18 | Get your Almost Bought Audit. |
+| Contact | /contact | s18 | Why aren’t more people buying? |
 | Explorations | /explorations | s08 | \[TODO\] |
 | Field Notes | /field-notes | s08 | \[TODO\] |
 | Footer only pages | /websites-automation, /ai-projects, /gtm-engineering, /roofing-lead-recovery | s08 | \[TODO\] |
@@ -715,7 +732,7 @@ Targets: about 25 KB a frame at 1440. If a scene misses it, lower -q for that sc
 
 - Each still to public/stills/sNN.webp at 2560 wide (cwebp, quality about 78) and a portrait crop sNN\_portrait.webp at 1080 x 1920 centred on the scene’s focus point. The hero still for first paint stays under 220 KB at desktop size and 120 KB on phone, so also make a 1600 wide hero version for first paint.
 - Hero loop to public/hero/loop.mp4: `ffmpeg -y -i art/clips/s01_loop.mp4 -an -vf "scale=1600:-2" -c:v libx264 -crf 27 -preset slow -pix_fmt yuv420p -movflags +faststart public/hero/loop.mp4`, under 2 MB. Poster: public/hero/poster.webp from the cleaned s01.png.
-- Open Graph image: 1200 x 630 crop of the cleaned hero, as public/og.jpg.
+- Open Graph image: 1200 x 630 crop of the cleaned hero with the wordmark, “Why aren’t more people buying?” and “Find out free.” set over the sky on the left, as public/og.jpg.
 - Footer loop: same as the hero loop from s20\_loop.mp4, to public/hero/footer-loop.mp4, under 2 MB.
 
 ## Working in the cloud session
