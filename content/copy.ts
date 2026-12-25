@@ -90,6 +90,12 @@ export const terms = {
   meta: "Want me to run your Meta campaigns too? I can, with your access. The ad budget always stays yours.",
   honesty:
     "I don’t promise sales numbers. I show you what the tests say, even when it’s too early to tell.",
+  // the landing page block at the end of the terms, 2026-12-25; opens the service on /services
+  landing: {
+    title: "Need somewhere better to send the click?",
+    body: "I also write, design and build landing pages that answer the questions your ads raise, so visitors understand the product and feel more confident about buying.",
+    more: "See the landing page service",
+  },
 } as const;
 
 export const fit = {
@@ -116,7 +122,7 @@ export const questions = {
       a: "A short read of your buyers: their reasons, their doubts and the words they use. Then 6 finished static ads made from it, ready to run.",
     },
     {
-      q: "Do you make pages too?",
+      q: "Do you make landing pages too?",
       a: pageAnswer,
     },
     {
@@ -281,10 +287,16 @@ export const pages = {
       },
       {
         // 2026-12-24: the video sells pages, so the site does too. The example is the Found ad and its page, both on /work
-        when: "If the ad needs a page", name: "The page", price: pagePrice, example: { href: "/oddbone/found", label: "Open this page", note: "Concept. Made up brand." },
-        get: "One page that picks up the same doubt as the ad and answers it first. I write it, design it and build it.",
-        give: "A short call, your product photos and the facts I can use.",
-        then: "Your ad and your page tell the same story.",
+        when: "If the ad needs a page", name: "The landing page", example: { href: "/oddbone/found", label: "Open this page", note: "Concept. Made up brand." },
+        // Athindra's own words, 2026-12-25; this one says I need and Price where the others say You give and Then
+        about: [
+          "When an ad raises a question or doubt, the page it opens should answer it.",
+          "I write, design and build landing pages that continue the conversation your ad starts, helping potential customers understand the product and feel more confident about buying.",
+        ],
+        labels: { give: "I need", then: "Price" },
+        get: "One finished landing page built around an agreed product, audience and advertising angle.",
+        give: "A short discovery call, product information, photos and approved brand claims.",
+        then: pagePrice,
       },
       {
         when: "Only if the pilot earns it", name: "Monthly", price: "Agreed after the pilot",

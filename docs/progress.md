@@ -2,7 +2,10 @@
 
 ## Now
 
-**Next:** Athindra checks the preview of branch `launch-words` and merges it. The launch film is dropped (his decision, 2026-12-25); four posts replace it.
+**Next:** nothing waiting on the site. PRs up to 23 are live, and the landing page wording below goes live on his yes of 2026-12-25. The launch film is dropped; four posts replace it.
+
+### The landing page (branch `landing-page-words`, 2026-12-25)
+His words, approved from screenshots before the commit. Services: The page is now The landing page, with rows You get, I need and Price, and no gold price line. Home: a short block at the end of the terms links to it. The question says landing pages. Checked on the build in Chrome at 360x740, 390x844 and 1440x900. Not tested: real phones, Safari, Firefox.
 
 ### Words that match the launch posts, and phone fixes (branch `launch-words`, 2026-12-25)
 From his brief: 27 lines changed exactly as he wrote them, in `content/copy.ts`, `content/offer.ts` and HANDOFF.md. The free offer says reasons people don't buy; the method says doubts.

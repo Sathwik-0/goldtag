@@ -54,17 +54,18 @@ export default function Services() {
         />
 
         {p.offers.map((o, i) => (
-          <section key={o.name} className="sv-offer" aria-labelledby={`sv-${i}`}>
+          <section key={o.name} id={"about" in o ? "landing-page" : undefined} className="sv-offer" aria-labelledby={`sv-${i}`}>
             <OfferPlate art={art[i]} />
             <div className="sv-offer__copy">
               <p className="label">{o.when}</p>
               <h2 id={`sv-${i}`} className="h-section">{o.name}</h2>
-              <p className="script sv-offer__price">{o.price}</p>
+              {"price" in o && <p className="script sv-offer__price">{o.price}</p>}
               {"start" in o && o.start && <p className="body-copy">{o.start}</p>}
+              {"about" in o && o.about.map((t) => <p key={t} className="body-copy sv-offer__about">{t}</p>)}
               <dl>
                 <div><dt className="label">{p.rows.get}</dt><dd>{o.get}</dd></div>
-                <div><dt className="label">{p.rows.give}</dt><dd>{o.give}</dd></div>
-                <div><dt className="label">{p.rows.then}</dt><dd>{o.then}</dd></div>
+                <div><dt className="label">{"labels" in o ? o.labels.give : p.rows.give}</dt><dd>{o.give}</dd></div>
+                <div><dt className="label">{"labels" in o ? o.labels.then : p.rows.then}</dt><dd>{o.then}</dd></div>
               </dl>
               {"example" in o && o.example && (
                 <p className="sv-offer__example">

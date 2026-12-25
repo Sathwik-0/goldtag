@@ -287,6 +287,15 @@ Rule: the free offer talks about “reasons people don’t buy”. The method ta
 - Under the sample ad: The free audit gives you the idea. Finished ads like this one come with the pilot.
 - Link preview picture (public/og.jpg): goldtag. / Why aren’t more people buying? / Find out free.
 
+### Landing page service (Athindra's words, approved 2026-12-25)
+
+- Services, The landing page: When an ad raises a question or doubt, the page it opens should answer it. / I write, design and build landing pages that continue the conversation your ad starts, helping potential customers understand the product and feel more confident about buying.
+- You get: One finished landing page built around an agreed product, audience and advertising angle.
+- I need: A short discovery call, product information, photos and approved brand claims.
+- Price: A fixed price agreed before work begins. Quoted separately from the $250 pilot.
+- Home, end of the terms: Need somewhere better to send the click? / I also write, design and build landing pages that answer the questions your ads raise, so visitors understand the product and feel more confident about buying. / Link: See the landing page service (/services#landing-page)
+- Question: Do you make landing pages too? Yes. The ad brings the doubt, and the landing page answers it before anything else. Landing pages aren’t part of the $250 pilot. I send one fixed price after a short call, and nothing starts until you say yes.
+
 ### Scene captions (approved by Sathwik, 2026-12-22)
 
 - Scene 2: Someone almost bought.

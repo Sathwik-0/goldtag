@@ -12,9 +12,9 @@ export const pilotAnswer =
 
 // pages, added 2026-12-24 (Athindra: the site should sell pages as well as ads). They are not part of the $250 pilot, and
 // their price is not decided: no number until he gives one.
-export const pagePrice = "One fixed price";
+export const pagePrice = "A fixed price agreed before work begins. Quoted separately from the $250 pilot.";
 export const pageAnswer =
-  "Yes. The ad brings the doubt, and the page answers it before anything else. Pages aren’t part of the $250 pilot. I send one fixed price after a short call, and nothing starts until you say yes.";
+  "Yes. The ad brings the doubt, and the landing page answers it before anything else. Landing pages aren’t part of the $250 pilot. I send one fixed price after a short call, and nothing starts until you say yes.";
 
 // under the finished ad of the sample audit
 export const auditOrPilot = "The free audit gives you the idea. Finished ads like this one come with the pilot.";
